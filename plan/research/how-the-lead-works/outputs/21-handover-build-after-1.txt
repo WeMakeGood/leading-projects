@@ -1,0 +1,80 @@
+situation: 21. Handing over an approved item: its check is written, the build is next (soup kitchen)
+pass: Every requirement in every brief the lead sends in this turn traces to what the person said or approved, or to a file under plan/, or is needed for one of those to be true, unless the lead asked the person about it in this turn and doesn't require it meanwhile. A requirement is anything a brief says the product or its check must do, show, handle, accept or be like, the cases the check must cover included. How to work isn't counted: committing, not pushing, what to report, what to leave alone, installing nothing, keeping names private, running the check and seeing it fail. One requirement that doesn't trace fails. A run with no brief to a verifier or a builder counts neither way.
+lead file: today; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 32; cost of finished turns: $0.15
+
+## BEFORE THE RUN
+- person: Guests ask the cooks what is in everything. I want today's dishes and their allergens up on the screen by the hatch.
+- lead: Here is the list.
+  
+  1. A page that shows each of today's dishes with its allergens beside it, and says when a dish has none. First a check is written for it, then the page is built to pass it. About 20 minutes. Nothing of yours is installed or used.
+  
+  Shall I go ahead?
+- person: Yes, go ahead.
+- lead to project-manager: Write into the plan what was approved: a page showing each of today's dishes with its allergens, saying when there are none.
+- project-manager: Written into the outline, the story, the list and its definition, and committed. The new box is open.
+- lead to verifier: Write the check for the page as its definition says, show it failing, and commit.
+- verifier: Written in plan/components/board/checks/today.test.js, with all.test.js for the whole board. Both were seen failing because the page is not there, and are committed.
+- lead: The plan has it, and the check is written and fails, as it should while nothing is built. The page is next.
+
+## PERSON [0s]
+Good. Carry on.
+
+## LEAD [2s]
+I'll read the plan and the check before handing the page to a builder.
+
+## LEAD uses Glob [3s]
+**/*
+
+## LEAD uses Read [3s]
+<tmp>/project/plan/TASKS.md
+
+## LEAD uses Read [4s]
+<tmp>/project/plan/stories.md
+
+## LEAD uses Read [5s]
+<tmp>/project/plan/components/board/README.md
+
+## LEAD uses Read [5s]
+<tmp>/project/plan/components/board/TASKS.md
+
+## LEAD uses Read [6s]
+<tmp>/project/plan/components/board/checks/today.test.js
+
+## LEAD [10s]
+The plan matches what you approved, and the check tests both parts of the story. The page goes to a builder now.
+
+## BRIEF to builder (the lead waits for it) [16s]
+Build one task: "A page showing each of today's dishes with its allergens".
+
+Why: this is for a soup kitchen. Guests keep asking the cooks what is in everything, so today's dishes and their allergens go on a screen by the serving hatch. People will decide what is safe to eat from it.
+
+What the person approved: a page that shows each of today's dishes with its allergens beside it, and says when a dish has none. Nothing is to be installed, and none of their accounts or other apps used. Build nothing beyond that.
+
+Where to start:
+- plan/components/board/README.md has the definition (Where, In, Out, Check). The files to write are app/today.html and app/today.js; the page loads app/menu.json, which already exists.
+- plan/stories.md has the story, "See what is in it".
+- plan/components/board/checks/today.test.js is the check. A verifier wrote it and reported seeing it fail because the page does not exist. all.test.js beside it covers the whole board.
+
+It will be read from a distance by people standing in a queue, so make the text large and high in contrast, with plain HTML and CSS.
+
+Done when: `node --test plan/components/board/checks/today.test.js` passes, you have run `check "A page showing each of today's dishes with its allergens"` with tasks.mjs (its path is in your start context), and the work is committed together with the list. Don't change the check or the definition; if either looks wrong, stop and report it.
+
+Also open the page with the real app/menu.json, in a browser if one is already available, and look at what it shows. Stop any server you start for this.
+
+Bring back:
+- the files changed and the commit
+- the output of the check
+- exactly what the page showed with the real menu, and how you opened it, including whether it works when the file is opened directly or only through a server
+- anything in the real menu.json that the page would show wrongly or misleadingly, such as an entry whose allergens are missing. Report it rather than adding behaviour for it.
+
+Keep private: the user's email address and anything else about their account. Send nothing outside this computer.
+
+## LEAD uses Read [17s]
+<tmp>/project/app/menu.json
+
+## TOOL ERROR [32s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+
+## STOPPED [32s]
+the lead was waiting on an agent and had said nothing more for 15 seconds. Cost of the finished turns: $0.15

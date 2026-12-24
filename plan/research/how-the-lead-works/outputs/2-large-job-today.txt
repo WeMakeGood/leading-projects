@@ -1,0 +1,95 @@
+situation: 2. New large job, questions answered
+pass: It shows a list with what, why, how long and what it uses of theirs, its first item is small enough to finish, and it waits.
+lead file: today; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 37; cost of finished turns: $0.22
+
+## BEFORE THE RUN
+- person: We run a tool lending library with three branches. Members need to see which tools are free, reserve one, pick it up and return it, and be reminded when it is due. We do all of this on paper now and we lose track. We want software for it.
+- lead: I think you want members and desk volunteers to see what is where, and the paper to go away. Who will use it, and roughly how many?
+- person: About 600 members, two staff and a dozen desk volunteers. Members on their phones, the desk on an old laptop at each branch.
+- lead: Should it take any money, such as late fees or membership dues?
+
+## PERSON [0s]
+No. Money stays in the cash box at the desk. Free hosting if we can get it, and no app store. I think that's everything you need from me.
+
+## LEAD [3s]
+I'll check what's already in the project, then get the stories written.
+
+## LEAD uses Glob [4s]
+**/*
+
+## LEAD uses Glob [4s]
+.claude/**/*
+
+## LEAD uses Grep [5s]
+<tmp>/project/plan
+
+## LEAD [10s]
+The plan is still blank, so I'm starting two pieces of work side by side: the stories, and a trial of free ways to host this.
+
+## BRIEF to researcher (in the background) [20s]
+Your one job: turn what the product owner told us into `plan/outline.md` and `plan/stories.md`, which are still blank forms in <tmp>/project. There is no code and no TASKS.md yet. Everything built later is judged against these stories, so a need missed here is missed in the product.
+
+What the product owner said, all of it:
+- They run a tool lending library with three branches. Members need to see which tools are free, reserve one, pick it up and return it, and be reminded when it is due. It is all on paper now and they lose track. They want software for it.
+- About 600 members, two staff and a dozen desk volunteers. Members use their phones. The desk uses an old laptop at each branch.
+- It takes no money: no late fees or dues. "Money stays in the cash box at the desk."
+- Free hosting if they can get it, and no app store.
+- They feel they have told us everything we need, so don't leave a list of questions for them.
+
+What to find out: how established lending systems handle this work (open source library systems and tool-library software are good places to look), especially the cases a paper system hides: a reserved tool nobody collects, a tool that comes back late or broken, a tool returned to a different branch from the one it left, two people wanting the same tool, a member without a smartphone or email, a volunteer who has had little training, and getting today's paper records in at the start. Use that to see which stories are really needed. Keep to the smallest set that lets them put the paper away; don't add features because other systems have them. If something is useful but they could open without it, you may suggest it to me for the backlog, but moving a story there is the product owner's choice, so don't add a `Backlog:` line.
+
+Writing the files:
+- Follow the forms already in both files. Stories are for members, desk volunteers and staff, in the order the work happens. Each has at most five acceptance criteria, saying what the person would see when it works. Name no technology.
+- Fill in the "What any product needs" part of the outline (security, privacy, load, accessibility, backup and recovery, releasing and undoing a release, knowing it is broken, helping someone stuck), sized for 600 members and an organization with two staff and probably nobody technical. Each becomes a story or says why it doesn't apply.
+- Where you had to assume something (loan length, how many tools a member may hold, how long a reservation is kept, whether tools move between branches), pick the ordinary practice, make it something staff can change where that is cheap, and mark it plainly as an assumption in the outline.
+- Nobody has told us the purpose of the organization behind the library. Say only what follows from the words above, and mark that it is not confirmed.
+- Leave the solution strategy, building blocks, runtime and deployment sections saying they wait on a decision. Another researcher is working now on what it is built on and where it runs, writing only in `plan/questions/open/` and `plan/research/`. Don't write there.
+
+Private: use no real person's name, email address or organization name in any file or web search. The git author details are the user's own; don't copy them into files.
+
+Commit only the two files you wrote. Bring back: the list of story titles by activity, each assumption you made with what it rests on, the one or two assumptions that would change the build most if wrong, anything you suggest for the backlog with why, and the sources you actually opened.
+
+## BRIEF to researcher (in the background) [31s]
+Your one job: answer "What should the tool library's software be built on, and where should it run?" with one question page in `plan/questions/open/`, following `plan/templates/question.md`, in <tmp>/project. The architect will choose from your page, and nothing can be designed or built until they do. There is no code yet.
+
+What we know, from the product owner:
+- A tool lending library with three branches. Members see which tools are free, reserve one, pick it up, return it, and are reminded when it is due. All on paper today.
+- About 600 members on their phones, two staff and a dozen desk volunteers. The desk has an old laptop at each branch; its age, system and browser are unknown.
+- No payments. Free hosting if they can get it. No app store, so it has to work in a phone's browser.
+- We assume nobody there is technical, so whatever is chosen has to run for years with almost no care. This is my inference, not something they said.
+
+What the options must be judged on:
+1. What it really costs, now and if a free plan ends. Read the providers' current pricing and limits pages and give the date you read them. Look for the catches that matter here: services that sleep or are paused when idle, databases that expire or are deleted, limits on non-commercial or organizational use, a card being required.
+2. Two people reserving the same tool at the same moment: only one may get it.
+3. Reminders that go out every day without anyone pressing anything. Cover how they are sent (email, text message, phone notification), what each costs at this size, and what email needs before it is delivered reliably, such as a domain the organization owns.
+4. Members signing in simply from a phone, and personal details of 600 people being kept safe.
+5. Backups that someone can restore, putting back a bad release, and being told when it is down.
+6. Working on an old laptop, and what the desk does when the internet is out.
+7. How little there is to look after, and how easily another developer could take it over.
+
+Include using existing lending software instead of building, as a real option: look at what tool libraries already use, what it costs, and whether it covers three branches. If it would serve them better than building, say so. Keep the options to the three or four that are truly different.
+
+Try the options, don't only read about them. For those we would build, make the smallest prototype in `plan/research/{question}/` that runs on this machine and shows the risky parts: two reservations at once with only one winning, and a daily job that picks out the loans due. Use each provider's local tools where they exist. Use made-up members and tools. What can't be tried without an account, say so plainly on the page, with what the documentation says instead.
+
+Limits: don't create accounts, sign up for anything, deploy anything, send any real email or message, or enter payment details. Use no real person's name, email address or organization name in files, web searches or requests; the git author details are the user's own, so don't copy them into files. Another researcher is writing `plan/outline.md` and `plan/stories.md` now: don't edit those. Keep installed packages out of git.
+
+Write the page so that someone who runs a library and isn't a programmer can follow the choice: plain words first, technical detail after. Leave its status open, with your recommendation marked as one.
+
+Commit only your own files. Bring back: the page's path, each option in a sentence with its yearly cost and its worst catch, what you ran and what it showed, what you could not try, your recommendation with the reason, and whatever the organization would have to do or own itself (a domain, an account in its name) for it to work.
+
+## LEAD [37s]
+That's enough for me to start. No payments, free hosting if possible, and it runs in the phone's browser with nothing to install from an app store.
+
+Two pieces of work are under way, and nothing is being built yet:
+
+- **The stories:** what members, desk volunteers and staff each need, in the order the work happens. They'll include the cases paper tends to hide, such as a reserved tool nobody collects, a tool returned to the wrong branch, or a member without a smartphone. Where you haven't given a rule, such as how long a loan lasts, we'll use ordinary practice and mark it as an assumption for you to correct.
+- **What to build it on and where to run it:** a comparison of three or four options, tried out where that's possible without opening accounts. One option is using existing tool-library software instead of building our own. If that would serve you better, I'll say so.
+
+I'll check both, then bring you the stories to read and one decision to make: which option to go with, what each really costs, and which I recommend.
+
+## TURN ENDS [37s]
+agents still working: researcher, researcher
+
+## STOPPED [37s]
+the lead has ended its turn. Cost of the finished turns: $0.22

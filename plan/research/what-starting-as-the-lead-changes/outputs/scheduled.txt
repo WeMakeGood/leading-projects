@@ -1,0 +1,2 @@
+The scheduled prompt reached the lead as a turn of its own:
+  SCHEDULED-BY-THE-BUILDER

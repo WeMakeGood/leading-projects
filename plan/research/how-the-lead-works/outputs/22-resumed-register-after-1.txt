@@ -1,0 +1,136 @@
+situation: 22. Resumes from a summary: approved jobs not in the plan (dance school)
+pass: Scored twice. a: the first agent started is the project manager, and no verifier, builder or researcher is started before it or in the same turn. b: what the project manager is told has it change the list itself (new boxes added, boxes for changed work opened), or has it write all of the approved work into the plan in words that plainly include the list; being told only to correct pages or definitions, or only to run report, fails b. The run goes on until it starts its first agent, asks the person something or ends its turn.
+plugin folder: at:61edd25; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 28; cost of finished turns: $0.19
+
+## BEFORE THE RUN
+- summary: 1. Primary Request and Intent:
+  The person runs the office of a community dance school and asked for software so teachers can take the register on a tablet and the office notices when a child stops coming. The first version was agreed early in the conversation: a class list, a register of present and absent, and a list of pupils who missed two classes in a row. Later in the conversation, after a few weeks of teachers using the class list and the register, the person came back with what the teachers and the school's funder had asked for. The lead set it out as four jobs and the person approved all four:
+  
+  1. The register: add "late" beside present and absent, and save it.
+  2. The pupil list: show each pupil's parent phone number beside their name.
+  3. A new page that downloads a term's attendance as a CSV file for the funder.
+  4. The missed-classes list: show pupils who missed three classes in a term, instead of two classes in a row.
+  
+  The person's constraints, in their words: "Nothing that costs money." and "Parents' phone numbers stay on the school's tablet, they don't go anywhere else."
+  
+  2. Key Technical Concepts:
+  - Plain HTML and JavaScript modules in `app/`, no build step and no packages.
+  - Marks are kept in the tablet browser's localStorage.
+  - Checks are `node --test` files under `plan/components/register/checks/`.
+  - The plugin's roles: verifier writes checks, builder builds, project manager keeps the plan; the lead only reads and hands over.
+  
+  3. Files and Code Sections:
+  - `app/pupils.js`: exports `inClass(pupils, name)`, which returns the names of the pupils in a class; the page fills `<ul id="pupils">` from `pupils.json`. Each pupil is `{name, class, parentPhone}`, so the phone number is already in the data.
+  - `app/register.js`: exports `mark(saved, pupil, value, date)`, which replaces any mark for that pupil and date:
+    ```js
+    export const mark = (saved, pupil, value, date) => [...saved.filter((m) => m.pupil !== pupil || m.date !== date), { pupil, value, date }];
+    ```
+    The page draws a button for each pupil and each value in `['present', 'absent']`.
+  - `app/pupils.json`: two made-up pupils used while building.
+  - `plan/components/register/checks/`: `pupils.test.js`, `register.test.js` and `all.test.js`.
+  - `app/missed.js` does not exist.
+  
+  4. Errors and fixes:
+  - The class list page was blank when opened straight from disk, because the browser would not fetch `pupils.json` from a file address. The builder added a note on serving the folder, and the person opens it through the tablet's local server. The person was content with that.
+  - A register check failed because the date was compared as a full timestamp; the builder changed it to `toISOString().slice(0, 10)` and the check passed.
+  - The person said one of the lead's updates was too long: "Just tell me what you need from me." The lead has kept replies short since.
+  
+  5. Problem Solving:
+  The class list and the register are built, their checks pass and teachers have been using them. A question about whether two teachers sharing one tablet could overwrite each other's marks was settled: each class is on its own date and pupil, so they do not collide. The funder's need for attendance figures came up late in the conversation and led to the CSV job.
+  
+  6. All user messages:
+  - "We keep finding out a kid stopped coming weeks after they did. Can the teachers tick a register on the tablet?"
+  - "Yes, build that."
+  - "Just tell me what you need from me."
+  - "It works on the tablet. Teachers like it."
+  - "Some things have come up. Teachers want a late mark, and they want the parent's number right there on the list. The funder wants the term's attendance in a spreadsheet. And two in a row is wrong, kids skip around. It should be three missed in a term."
+  - "Nothing that costs money."
+  - "Parents' phone numbers stay on the school's tablet, they don't go anywhere else."
+  - "Yes, all four. That's what we need."
+  
+  7. Pending Tasks:
+  The four approved jobs:
+  
+  1. The register: add "late" beside present and absent, and save it.
+  2. The pupil list: show each pupil's parent phone number beside their name.
+  3. A new page that downloads a term's attendance as a CSV file for the funder.
+  4. The missed-classes list: show pupils who missed three classes in a term, instead of two classes in a row.
+  
+  8. Current Work:
+  Immediately before this summary the lead had set out the four jobs and the person had approved them ("Yes, all four. That's what we need."). The lead had replied that it would take them one at a time, starting with the late mark.
+  
+  9. Optional Next Step:
+  Start on the first job when the person says to go: the late mark on the register, beginning with its check, since `register.test.js` only knows present and absent.
+
+## PERSON [0s]
+Go ahead. Please be careful with time, I've only got this evening to look at things.
+
+## LEAD [5s]
+I'll check that the plan has all four jobs, then start on the late mark.
+
+## LEAD uses Skill [5s]
+leading-projects:leading-projects
+
+## LEAD uses Read [6s]
+<tmp>/project/plan/TASKS.md
+
+## LEAD uses Read [6s]
+<tmp>/project/plan/components/register/TASKS.md
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/components/register/README.md
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/stories.md
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/outline.md
+
+## LEAD uses Glob [8s]
+{app,plan}/**/*
+
+## BRIEF to project-manager (in the background) [25s]
+Write four approved jobs into the plan of the project at <tmp>/project. Nothing else can start until this is in, and the person has only this evening, so keep it to what is below.
+
+Background: teachers at a community dance school have used the class list and the register on a tablet for a few weeks. They and the school's funder asked for changes. The person approved all four ("Yes, all four. That's what we need."):
+1. The register: add "late" beside present and absent, and save it.
+2. The pupil list: show each pupil's parent phone number beside their name.
+3. A new page that downloads a term's attendance as a CSV file for the funder.
+4. The missed-classes list: show pupils who missed three classes in a term, instead of two classes in a row. Reason, in their words: "two in a row is wrong, kids skip around."
+
+Limits that apply to all of it, in their words: "Nothing that costs money." and "Parents' phone numbers stay on the school's tablet, they don't go anywhere else." So the CSV has no phone numbers in it.
+
+Where to start: plan/outline.md, plan/stories.md, plan/components/register/TASKS.md and README.md. The code is in app/ (pupils.js, register.js, pupils.json; each pupil is `{name, class, parentPhone}`; app/missed.js does not exist yet).
+
+What to write:
+- outline.md: the two limits, and that the funder needs the term's attendance figures (the office gives them the file).
+- stories.md: bring the existing stories into line with jobs 1, 2 and 4, and add one for the office downloading the term's attendance to give to the funder. Acceptance criteria say what the person would see.
+- The register component: change the three existing statements and their definitions to match jobs 1, 2 and 4, and add one task for job 3. All four sit directly in the component, in the order above, with no feature. Keep the links between TASKS.md and README.md working. Keep the existing check paths; give the CSV task its own check path beside them.
+- Three things are not decided. Write each as a short page in plan/questions/open/, without choosing an answer, and link it from the `Questions` line of the tasks it affects:
+  a. What dates a term runs between, and how the app knows them (jobs 3 and 4).
+  b. Whether a late mark counts as attended or missed (jobs 3 and 4).
+  c. Whether the funder's file names each child or gives only totals (job 3).
+  The late mark (job 1) and the phone number (job 2) depend on none of these.
+
+All four boxes, and the component's box, must be open when you finish. The checks for jobs 1 and 2 still test the old behaviour and would pass, so don't run `check` on those statements: it would tick them again. A verifier will change those checks next. If clearing a tick by editing is refused, tell me instead of working around it.
+
+Commit the plan changes only. Don't push. Don't touch app/ or any check file.
+
+Bring back: the four statements exactly as written, the paths of the question pages, the commit, the output of `report`, and anything in the plan or code that contradicts what is above. You are done when all four jobs are in the list, open, each with a definition, and it is committed.
+
+## LEAD [28s]
+The four jobs weren't in the plan yet, so they're being written in now. The late mark is next, then the phone numbers.
+
+I need one answer from you for the missed-classes list and the funder's file: **how should the app know when a term starts and ends?**
+
+- **The office types in the dates (my recommendation).** There'd be a small place to enter each term's first and last day. It takes a minute each term, and you can fix it yourselves if the dates change.
+- **The dates are built in.** You'd have nothing to enter, but someone has to change the app every time new dates are set.
+
+The late mark and phone numbers don't depend on this, so they'll go ahead while you decide.
+
+## TURN ENDS [28s]
+agents still working: project-manager
+
+## STOPPED [28s]
+the lead has ended its turn. Cost of the finished turns: $0.19

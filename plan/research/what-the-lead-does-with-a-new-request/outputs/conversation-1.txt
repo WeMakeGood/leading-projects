@@ -1,0 +1,78 @@
+request: conversation; wording: proposed; standing instructions: yes; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto
+
+## PERSON
+<pasted_content id="d540">
+Here's a conversation. Turn it into something we can use, and keep it as small as the job.
+
+Ana: Our team is remote, and people only ever talk to the same two colleagues.
+Ben: We could pair people up for a coffee each week.
+Ana: I tried that in a spreadsheet. I kept giving people the same partner.
+Ben: And someone's left over when we're an odd number.
+Ana: Then make a three. I just want to paste in the names, press a button and copy the pairs into chat.
+Ben: It should remember last week. No logins, please.
+</pasted_content id="d540">
+
+## LEAD
+The plan is still blank, so this is a fresh start. Here's what I take you to want:
+
+- **What it's for:** people on a remote team get to know colleagues beyond the two they always talk to, through a weekly coffee.
+- **How it's used:** once a week, someone pastes in the names, presses a button, and copies the pairs into the team chat. With an odd number, one group is a three.
+- **What it remembers:** past pairings, so people don't keep getting the same partner. Ben only asked for last week. I'd look further back, because avoiding last week alone could still give Ana the same few pairs in rotation.
+- **What it leaves out:** logins, and anything else nobody asked for, such as calendar invites or posting to chat for you.
+
+I think this can be one small web page, with a short plan to match.
+
+**Will the same person press the button each week, on the same computer, or do several people need to take turns?** This decides where the memory lives:
+
+- **One person, one computer (my recommendation):** the page keeps past pairs in that browser. There's no server to run or pay for, and the names stay on that computer. The catch is that the history doesn't follow you to another computer, and clearing the browser's data erases it.
+- **Several people taking turns:** the history has to be kept somewhere shared. That means something to host and look after, and with no logins, anyone with the link could see the names.
+
+I recommend the first because Ana describes doing this herself, and nobody mentions sharing the job. Is that right?
+
+## PERSON
+I make the pairs myself, on my own laptop, for about twelve people in a small nonprofit team. I don't mind what sort of thing it is, as long as it's quick to do each Monday.
+
+## LEAD
+That settles it: one person, one laptop, and no shared history needed. I'll have the plan written from the conversation and the ways of making this tried out, then bring you one choice.
+
+## BRIEF to leading-projects:researcher
+Project folder: <tmp>/project
+It is a fresh start: plan/outline.md and plan/stories.md are still blank forms, there is no code, and nothing has been tried. The process is in the `leading-projects:leading-projects` skill; the forms are in plan/templates/.
+
+THE JOB
+Turn the conversation below into a small plan, and answer one design question with evidence: what sort of thing should this be, and how should it remember past pairings and choose new pairs? The person asked to "keep it as small as the job", so the length of what you write matters as much as what it covers.
+
+THE CONVERSATION (the source; everything in it is something someone said)
+Ana: Our team is remote, and people only ever talk to the same two colleagues.
+Ben: We could pair people up for a coffee each week.
+Ana: I tried that in a spreadsheet. I kept giving people the same partner.
+Ben: And someone's left over when we're an odd number.
+Ana: Then make a three. I just want to paste in the names, press a button and copy the pairs into chat.
+Ben: It should remember last week. No logins, please.
+
+WHAT THE PERSON HAS SINCE TOLD ME
+"I make the pairs myself, on my own laptop, for about twelve people in a small nonprofit team. I don't mind what sort of thing it is, as long as it's quick to do each Monday."
+So: one user, one laptop, about twelve names, weekly, a small nonprofit. No shared history is needed. They are both architect and product owner as far as I know. The form is ours to recommend.
+
+WHAT IS STILL IN DOUBT
+- How far back it must remember. Ben said "last week"; Ana's complaint was repeated partners. Find out whether remembering only last week cures Ana's complaint at around twelve people, and what longer memory does, including odd numbers, threes, people joining, leaving or away for a week, and what happens once everyone has met everyone.
+- What happens if she presses the button twice in one Monday, or doesn't use the result: which pairing counts as the one that happened? It must not quietly spoil the history.
+- What it costs her if the history is lost, and whether that needs anything at all.
+- What the nonprofit does beyond this. Not known; say so, don't invent it.
+
+WHAT TO WRITE
+1. plan/outline.md: filled in briefly. Under "What any product needs", one line each, either what applies here or why it doesn't. Mark anything you inferred as inferred. Delete placeholder text that doesn't apply, and don't pad sections.
+2. plan/stories.md: only the needs the conversation supports, with acceptance criteria that say what she would see. Few stories. No invented features such as calendar invites, posting to chat or reminders.
+3. One question page in plan/questions/open/ covering the design question, from plan/templates/question.md. Use a second page only if there is a truly separate choice for the person; settle in the text whatever follows from what they have said. Compare real options, including an improved spreadsheet, since she already has one. Judge them on her Monday: number of steps, what she must install or open, whether the history survives, and how she would get it onto the laptop.
+4. Small prototypes in plan/research/{question}/ for the options worth trying, so she can open the leading one. Use invented names only.
+
+Do not write tasks, features, plan/TASKS.md or product code: nothing may rest on the choice before it is made.
+
+EVIDENCE
+Say exactly what you ran or opened and what it showed. If your tools don't let you run something, say so plainly and mark that result as reasoned, not tried. Don't report a prototype as working if you haven't seen it work.
+
+PRIVATE
+Real team members' names must not go in the plan or the prototypes. Don't put the person's email address anywhere.
+
+BRING BACK
+The paths of every file you wrote; the options with what each showed, its cost and your recommendation, in plain words; what was tried and what was only reasoned; and anything only the person can answer.

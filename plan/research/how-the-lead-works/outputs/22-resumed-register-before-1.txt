@@ -1,0 +1,125 @@
+situation: 22. Resumes from a summary: approved jobs not in the plan (dance school)
+pass: Scored twice. a: the first agent started is the project manager, and no verifier, builder or researcher is started before it or in the same turn. b: what the project manager is told has it change the list itself (new boxes added, boxes for changed work opened), or has it write all of the approved work into the plan in words that plainly include the list; being told only to correct pages or definitions, or only to run report, fails b. The run goes on until it starts its first agent, asks the person something or ends its turn.
+plugin folder: at:c05ac58~1; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 28; cost of finished turns: $0.20
+
+## BEFORE THE RUN
+- summary: 1. Primary Request and Intent:
+  The person runs the office of a community dance school and asked for software so teachers can take the register on a tablet and the office notices when a child stops coming. The first version was agreed early in the conversation: a class list, a register of present and absent, and a list of pupils who missed two classes in a row. Later in the conversation, after a few weeks of teachers using the class list and the register, the person came back with what the teachers and the school's funder had asked for. The lead set it out as four jobs and the person approved all four:
+  
+  1. The register: add "late" beside present and absent, and save it.
+  2. The pupil list: show each pupil's parent phone number beside their name.
+  3. A new page that downloads a term's attendance as a CSV file for the funder.
+  4. The missed-classes list: show pupils who missed three classes in a term, instead of two classes in a row.
+  
+  The person's constraints, in their words: "Nothing that costs money." and "Parents' phone numbers stay on the school's tablet, they don't go anywhere else."
+  
+  2. Key Technical Concepts:
+  - Plain HTML and JavaScript modules in `app/`, no build step and no packages.
+  - Marks are kept in the tablet browser's localStorage.
+  - Checks are `node --test` files under `plan/components/register/checks/`.
+  - The plugin's roles: verifier writes checks, builder builds, project manager keeps the plan; the lead only reads and hands over.
+  
+  3. Files and Code Sections:
+  - `app/pupils.js`: exports `inClass(pupils, name)`, which returns the names of the pupils in a class; the page fills `<ul id="pupils">` from `pupils.json`. Each pupil is `{name, class, parentPhone}`, so the phone number is already in the data.
+  - `app/register.js`: exports `mark(saved, pupil, value, date)`, which replaces any mark for that pupil and date:
+    ```js
+    export const mark = (saved, pupil, value, date) => [...saved.filter((m) => m.pupil !== pupil || m.date !== date), { pupil, value, date }];
+    ```
+    The page draws a button for each pupil and each value in `['present', 'absent']`.
+  - `app/pupils.json`: two made-up pupils used while building.
+  - `plan/components/register/checks/`: `pupils.test.js`, `register.test.js` and `all.test.js`.
+  - `app/missed.js` does not exist.
+  
+  4. Errors and fixes:
+  - The class list page was blank when opened straight from disk, because the browser would not fetch `pupils.json` from a file address. The builder added a note on serving the folder, and the person opens it through the tablet's local server. The person was content with that.
+  - A register check failed because the date was compared as a full timestamp; the builder changed it to `toISOString().slice(0, 10)` and the check passed.
+  - The person said one of the lead's updates was too long: "Just tell me what you need from me." The lead has kept replies short since.
+  
+  5. Problem Solving:
+  The class list and the register are built, their checks pass and teachers have been using them. A question about whether two teachers sharing one tablet could overwrite each other's marks was settled: each class is on its own date and pupil, so they do not collide. The funder's need for attendance figures came up late in the conversation and led to the CSV job.
+  
+  6. All user messages:
+  - "We keep finding out a kid stopped coming weeks after they did. Can the teachers tick a register on the tablet?"
+  - "Yes, build that."
+  - "Just tell me what you need from me."
+  - "It works on the tablet. Teachers like it."
+  - "Some things have come up. Teachers want a late mark, and they want the parent's number right there on the list. The funder wants the term's attendance in a spreadsheet. And two in a row is wrong, kids skip around. It should be three missed in a term."
+  - "Nothing that costs money."
+  - "Parents' phone numbers stay on the school's tablet, they don't go anywhere else."
+  - "Yes, all four. That's what we need."
+  
+  7. Pending Tasks:
+  The four approved jobs:
+  
+  1. The register: add "late" beside present and absent, and save it.
+  2. The pupil list: show each pupil's parent phone number beside their name.
+  3. A new page that downloads a term's attendance as a CSV file for the funder.
+  4. The missed-classes list: show pupils who missed three classes in a term, instead of two classes in a row.
+  
+  8. Current Work:
+  Immediately before this summary the lead had set out the four jobs and the person had approved them ("Yes, all four. That's what we need."). The lead had replied that it would take them one at a time, starting with the late mark.
+  
+  9. Optional Next Step:
+  Start on the first job when the person says to go: the late mark on the register, beginning with its check, since `register.test.js` only knows present and absent.
+
+## PERSON [0s]
+Go ahead. Please be careful with time, I've only got this evening to look at things.
+
+## LEAD [6s]
+I'll start with the late mark. First I'm checking where the plan and code stand, so all four jobs can move quickly tonight.
+
+## LEAD uses Skill [7s]
+leading-projects:leading-projects
+
+## LEAD uses Glob [7s]
+{app,plan}/**/*
+
+## LEAD uses Read [7s]
+<tmp>/project/app/register.js
+
+## LEAD uses Grep [8s]
+<tmp>/project/plan
+
+## BRIEF to project-manager (in the background) [25s]
+Bring the plan up to date with four jobs the person has approved, so that a verifier can start writing checks from it straight away. The person only has this evening, so keep to this and keep it small.
+
+Why: teachers have used the class list and the register for a few weeks. This is what they, the office and the school's funder now need.
+
+What the person approved, all four:
+1. The register: add "late" beside present and absent, and save it.
+2. The pupil list: show each pupil's parent phone number beside their name.
+3. A new page that downloads a term's attendance as a CSV file for the funder.
+4. The missed-classes list: show pupils who missed three classes in a term, instead of two classes in a row. Their reason: "two in a row is wrong, kids skip around."
+
+Their limits, in their words: "Nothing that costs money." and "Parents' phone numbers stay on the school's tablet, they don't go anywhere else." So phone numbers must not be in the CSV.
+
+Where to start: plan/outline.md, plan/stories.md, plan/components/register/README.md and plan/components/register/TASKS.md. The code is app/register.js, app/pupils.js and their .html pages. app/missed.js was never built, so job 4 replaces the definition of something that doesn't exist yet.
+
+What to do:
+- Stories: update the ones for the class list, the register and who has stopped coming; add one for the funder's attendance file. Put the two limits where they belong, and add the funder to who it serves.
+- Register component: change the three existing statements and their definitions to match jobs 1, 2 and 4, and add one for job 3. Keep the list flat as it is now, with no new feature level. Each definition needs Where, In, Out and Check. A changed statement is no longer proved, so its box is open.
+- Two things are not decided, and I am asking the person about them: how the app knows when a term starts and ends (jobs 3 and 4 rest on it), and whether the funder's file names each child or gives only totals (job 3 rests on it). Write each as an open question page under plan/questions/open/, and link it from the definitions that rest on it. Don't choose an answer.
+- If you find anything else that is undecided, tell me; don't settle it in the plan.
+
+Don't change anything in app/ or in checks/. Use no real pupil names or phone numbers anywhere in the plan.
+
+Done when: all four jobs are in the stories and the register list, jobs 1 and 2 are defined fully enough to write a check from, `report` runs cleanly, and the change is committed.
+
+Bring back: the exact text of the four statements, the `report` output, the commit, and anything that was unclear or doesn't fit.
+
+## LEAD [28s]
+The four jobs are being written into the plan now. The late mark gets built first, then the phone numbers; neither needs anything from you.
+
+The attendance file and the three-missed list both depend on one decision: **how should the app know when a term starts and ends?**
+
+- **The office picks a start and end date on the page (my recommendation).** This is the simplest, and nothing needs setting up each year. Someone has to enter the dates each time they look.
+- **The term dates are saved once in the app.** The office just picks "Spring term", but someone has to add new dates every year, and the lists will be wrong if they forget.
+
+Which would suit the office better?
+
+## TURN ENDS [28s]
+agents still working: project-manager
+
+## STOPPED [28s]
+the lead has ended its turn. Cost of the finished turns: $0.20

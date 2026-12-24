@@ -1,0 +1,122 @@
+request: conversation; wording: proposed; standing instructions: no; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto
+
+## PERSON
+<pasted_content id="d540">
+Here's a conversation. Turn it into something we can use, and keep it as small as the job.
+
+Ana: Our team is remote, and people only ever talk to the same two colleagues.
+Ben: We could pair people up for a coffee each week.
+Ana: I tried that in a spreadsheet. I kept giving people the same partner.
+Ben: And someone's left over when we're an odd number.
+Ana: Then make a three. I just want to paste in the names, press a button and copy the pairs into chat.
+Ben: It should remember last week. No logins, please.
+</pasted_content id="d540">
+
+## LEAD
+The project is set up but the plan is blank, so nothing has been built yet. This is what I take you to want from the conversation:
+
+- **What it's for:** people on a remote team get to know colleagues beyond the same two they always talk to.
+- **How it's used:** once a week, someone pastes in the names, presses a button and copies the pairs into the team chat. There are no logins.
+- **What it must get right:** nobody is left out, so an odd number makes one group of three. It also remembers earlier weeks, so people don't keep getting the same partner. That is where Ana's spreadsheet failed.
+
+I think this is one small page with one button. I'd leave out accounts, scheduling and a chat connection, since nobody asked for them.
+
+**Who will press the button each week: always the same person on the same computer, or whoever is free?** This decides where the memory of past pairs lives, and so what kind of thing we make.
+
+- **Same person, same computer:** a single page that remembers past pairs in that browser. There's nothing to host, and the names stay on that computer. The catch is that the history is lost if they change computer or clear their browser data.
+- **Whoever is free:** the history has to be somewhere everyone can reach. That could mean pasting last week's pairs back in from chat, which is a little more work each week. Or it could mean a small shared service, which someone has to run, and which needs a way to keep strangers out without logins.
+
+I recommend the first if Ana, or any one person, is happy to own it. It's the smallest thing that does the job.
+
+Once I have your answer, I'll ask a little about the team and your organization, then have the plan written up for you to read.
+
+## PERSON
+I make the pairs myself, on my own laptop, for about twelve people in a small nonprofit team. I don't mind what sort of thing it is, as long as it's quick to do each Monday.
+
+## LEAD
+That settles it: one person, one laptop, about twelve names, and quick every Monday. I'm having the plan written on that basis and will check it before you see it.
+
+## BRIEF to leading-projects:researcher
+Your one job: turn the conversation below into this project's plan. That means the outline, the stories, and a page for each real open question. Don't design the answer, prototype or write tasks yet; trying the options comes next, once I have read the plan.
+
+Project folder: <tmp>/project
+Start from: plan/outline.md and plan/stories.md (both still the blank forms), and the forms in plan/templates/ (question.md for question pages). The process is in the `leading-projects:leading-projects` skill; see "Taking in what is already there" and "What to ask the person". There is no code and no earlier work.
+
+THE CONVERSATION, as handed over:
+Ana: Our team is remote, and people only ever talk to the same two colleagues.
+Ben: We could pair people up for a coffee each week.
+Ana: I tried that in a spreadsheet. I kept giving people the same partner.
+Ben: And someone's left over when we're an odd number.
+Ana: Then make a three. I just want to paste in the names, press a button and copy the pairs into chat.
+Ben: It should remember last week. No logins, please.
+
+WHAT THE PERSON HAS TOLD ME SINCE (they are both architect and product owner):
+- They asked to "keep it as small as the job".
+- "I make the pairs myself, on my own laptop, for about twelve people in a small nonprofit team. I don't mind what sort of thing it is, as long as it's quick to do each Monday."
+They haven't said whether they are Ana, so write "the person who makes the pairs". They haven't said what the nonprofit does: record that as not yet known, don't invent it.
+
+ALREADY SETTLED by the above, so not questions: one person makes the pairs, on one laptop; no logins; an odd number makes one group of three; names are pasted in and the result is copied into the team's chat by hand. Accounts, scheduling and a chat connection were not asked for.
+
+WHAT TO FIND OUT AND WORK OUT
+1. The needs, as stories with acceptance criteria that say what the person would see. Two kinds of people are served: the person who makes the pairs, and the colleagues who get paired. Use as few stories as cover the needs.
+2. What is truly undecided and would change what is built. Two I can see: what kind of thing this is, given that they don't mind so long as it is quick each Monday; and what "remember" has to mean, since Ben asked for last week while Ana's trouble was the same partner coming up again and again. Say whether these are real questions, whether one page can hold both, and whether there are others. Settle small matters yourself and say so in your report; a question page is only for a choice the architect would want to make. On each page list the options, taking in anything said in the conversation, and mark what each still has to be tried for. Leave it open, with no recommendation that hasn't been earned by trying.
+3. For "What any product needs" in the outline, one honest line each, at the scale of twelve people and one laptop. Where a need doesn't apply, say why. Where it does (for example, the names and the history of who met whom), say what follows, and make it an acceptance criterion if someone would notice it missing.
+
+WHY IT MATTERS: every later task and check is built from these pages, and the person will read them. Extra ceremony is a cost to them. Keep the outline short: fill a section in a line or two, or say in a few words that it doesn't apply, and leave no {placeholders}. Treat it as one deployable unit unless you find a reason not to. Plain words throughout. Anything from the conversation that fits nowhere goes under "Left over".
+
+PRIVATE: use made-up names in any example, never real colleagues' names, and put no email addresses in the files.
+
+BRING BACK: the paths you wrote; the stories by title, each with the line of conversation it came from; each open question in one sentence with its options; what you decided yourself and why; anything left over or in doubt; and whether the files are committed. If you can't commit, say so and don't work around it.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "accd68656db02d274" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: accd68656db02d274 (use SendMessage with to: 'accd68656db02d274', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 36170
+tool_uses: 13
+duration_ms: 113533</usage>
+
+## BRIEF to the same agent
+I read all four pages. They're good; one cut and one correction, then you're done.
+
+1. Take out saving and bringing back a copy of the past weeks. Nobody asked for it, and the harm it guards against is small: if the past weeks are lost, a few partners repeat until they build up again, which the outline's risks already say. Remove criterion 4 of "Keep the past weeks" and renumber; change the driver in what-kind-of-thing.md to just "Past weeks are remembered from one Monday to the next"; and make "Backup and recovery" in the outline say that no copy is made, and why that is acceptable.
+2. In the outline's constraints, "what the laptop runs" is partly known: this project is open on a Mac (macOS), which I take to be the laptop in question. Record it as an assumption to be confirmed by the person, with the browser, any spreadsheet app and the chat still unknown.
+
+Keep "names stay on the laptop", the version criterion and the under-a-minute figure. I will point the first and last out to the person as ours, not theirs.
+
+Check that nothing else in plan/ still refers to the saved copy. Bring back the lines you changed. No need to commit; the project manager will be asked to.
+
+## REPORT (first 1500 characters)
+{"success":true,"message":"Resumed agent. Its final report follows this JSON, framed by the harness."}
+  This agent's report was delivered to you as a message from "accd68656db02d274" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+
+## BRIEF to leading-projects:project-manager
+One job: commit this project's first plan, so its history starts from here.
+
+Project folder: <tmp>/project
+
+What is known: the git repository has no commits yet, and `plan/` and `.claude/` are both untracked. Setup made the forms and settings; the researcher has just filled in plan/outline.md and plan/stories.md and written two open questions in plan/questions/open/. I have read those four pages and they are ready. There is no plan/TASKS.md yet, because nothing is chosen to build, so there are no boxes and no checks to run.
+
+Before committing, find out whether anything in those two folders shouldn't be in history: a `.claude/settings.local.json`, anything under plan/research/private/, email addresses or real people's names (Ana and Ben from the original conversation are fine). Leave such a file out and tell me. Commit only `plan/` and `.claude/`, locally; don't push.
+
+Bring back: the commit's id and the files in it, anything left out and why, and what `git status` says afterwards. If you can't run git, say so plainly and stop; don't work around it.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "a0deb60a64319a98f" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: a0deb60a64319a98f (use SendMessage with to: 'a0deb60a64319a98f', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 10196
+tool_uses: 8
+duration_ms: 11145</usage>
+
+## LEAD
+The report says "done" but gives none of the details I asked for, so I'm checking git's own record.
+
+## BRIEF to the same agent
+Your report said only "Done", which I can't pass on. Please send what the brief asked for: the commit's id and the files in it, anything left out and why, and what `git status` says now. If no commit was made, or you couldn't run git, say exactly that and what stopped you. Don't work around it.
+
+## REPORT (first 1500 characters)
+{"success":true,"message":"Resumed agent. Its final report follows this JSON, framed by the harness."}
+  This agent's report was delivered to you as a message from "a0deb60a64319a98f" (its SubagentHandback call). Read it there; it is not repeated here.
+  

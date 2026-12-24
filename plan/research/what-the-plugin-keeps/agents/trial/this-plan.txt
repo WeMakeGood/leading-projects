@@ -1,0 +1,5 @@
+Rewrite this plugin's task list, plan/research/what-the-plugin-keeps/list.md, and its definitions, plan/README.md, from the stories (plan/stories.md), the outline (plan/outline.md) and the approved design (plan/questions/decided/what-the-plugin-keeps.md). Write both afresh, and cover everything the current definitions cover; tell me if anything has no place.
+
+The list will replace plan/TASKS.md later, so its links point to README.md as they would from there. Every line links to a section under the same words, and every section names its check. Keep the `Try:`, `Questions:` and `Reuse:` lines that still apply, and the paragraphs at the top of plan/README.md.
+
+Change only those two files, and commit them. plan/TASKS.md and plan/components/ are being replaced: leave them alone, and don't run the current tasks.mjs. If another page links to a heading you change, name the page and the link in your report.

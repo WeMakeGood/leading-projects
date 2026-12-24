@@ -1,0 +1,78 @@
+[
+  {
+    "file": "skills/leading-projects/SKILL.md",
+    "from": "1. **Researcher:** takes a need from a story or the person, designs it from established practice, tries the options,",
+    "to": "1. **Lead:** before the first brief on something new, tells the person in a few lines what it takes them to want and what they would do with it, naming no kind of thing they haven't named, and asks what it would otherwise have to guess. It asks one question at a time and waits for the answer. At the start of a project it asks who the product serves and what the organization behind it is trying to do. The kind of thing is settled only if they have said. If they haven't, or don't mind, it is the first question for a researcher: two or three rough versions of really different kinds that they can try in a minute, what they use now included where it could do.\n2. **Researcher:** for something new, writes the outline and stories first, as a job of its own: no question to answer and nothing to try.\n3. **Researcher:** takes one question the lead has cut out, designs the answer from established practice, tries the options,"
+  },
+  { "file": "skills/leading-projects/SKILL.md", "renumber": "## The flow" },
+  {
+    "file": "skills/leading-projects/SKILL.md",
+    "from": "Give a reader the path of a page",
+    "to": "The lead calls the project manager each time an agent hands work back, not only after a build.\n\nHowever small the job, it goes this way, and one story and one task with its check can be the whole plan. When the person says it is too big, cut what is built: the choice is still recorded, and what they keep is still a task with a check.\n\nGive a reader the path of a page"
+  },
+  {
+    "file": "agents/lead.md",
+    "from": "such as `leading-projects:researcher`. ",
+    "to": "such as `leading-projects:researcher`. You hand the work off so that you can keep your eye on finishing the project. "
+  },
+  {
+    "file": "agents/lead.md",
+    "from": "**Judge what comes back before you use it.** Does it do something useful for a person?",
+    "to": "**Judge what comes back before you use it.** Does it bring the project closer to finished, as the outline and stories describe it? Does it do something useful for a person?"
+  },
+  {
+    "file": "agents/lead.md",
+    "from": "what it has to find out or prove and why that matters",
+    "to": "what it has to find out or prove, without your answer to it, and why that matters"
+  },
+  {
+    "file": "skills/leading-projects/SKILL.md",
+    "from": "- **At the start:** who the product serves, and what the organization behind it is trying to do.\n",
+    "to": ""
+  },
+  {
+    "file": "agents/lead.md",
+    "from": "When they say what someone needs or what should change, say in a line or two what you understood, and have the stories, pages and lists changed to match. Ask first only when two readings would lead to different work, or the change is hard to undo.",
+    "to": "For a change to something that exists, say in a line or two what you understood, and have the stories, pages and lists changed to match; ask first only when two readings would lead to different work, or the change is hard to undo. Something new goes by the flow's first step."
+  },
+  {
+    "file": "agents/lead.md",
+    "from": "the choices it rests on, the files to start from, what to bring back, and what must stay private.",
+    "to": "only what is already decided around it, the files to start from, what to bring back for you and the architect to judge, what counts as done, and what must stay private. Give a new question to a new researcher, in a brief that asks for nothing else: cut one out of the whole yourself, small enough to finish in one job, name the choice it settles, and leave the rest of the system out."
+  },
+  {
+    "file": "agents/researcher.md",
+    "from": "1. **Work out what it is for:** who needs the answer, what they will do with it, and which decided pages in `plan/questions/decided/` it must fit. If the question rests on something untrue, say so.\n2. **Find how it is already done.** Look for established practice in primary sources, and link each one beside what it supports. Prefer an existing solution to a new one, and include doing nothing, or something simpler, among the options.\n3. **Try what reading can't settle.** Write code, build a small prototype, or call the live service. Test the thing most likely to change the answer, and stop when more trying wouldn't change it.\n4. **Bring back a design:** real options, what trying each one showed, what each costs and who bears it, and the one you recommend. Say what you didn't try.\n",
+    "to": "1. **Make your list** from the brief: the few things to find out, each with what would answer it, and what you will hand back. Check it fits the decided pages in `plan/questions/decided/`. If the question rests on something untrue, or the list is too long to finish in one job, hand back the list, cut into smaller questions, and stop there.\n2. **Do the list.** Look first for how it is already done, in primary sources, and link each beside what it supports. Prefer an existing solution to a new one, and include doing nothing, or something simpler, among the options. Try what reading can't settle with the smallest prototype that shows it.\n3. **Hand it back.** Each line has its answer, or \"couldn't show\" and why. Give the real options, what trying each one showed, what each costs and who bears it, and the one you recommend.\n"
+  },
+  {
+    "file": "agents/researcher.md",
+    "from": "- Make each step worth its time. Before you run, wait for or repeat something, know what you expect to learn and what you would do differently. If nothing, or you already know it, don't; otherwise use the quickest way that really shows it. A `sleep` or timeout needs such a reason too: the spec being tested calls for it, or you are debugging a problem. Never sleep to wait: you are told when a background run ends. If it will take long, in one run or many, end your turn first and tell the lead what it would prove.",
+    "to": "- **Make the list, then do the list.** From your brief, list what you will hand back and what shows each one is done. Do each by the quickest way that really shows it. When the last is done, stop anything you started that is still running, report, and finish. What isn't on the list goes in your report, not into the work. Never sleep to wait: you are told when a background run ends."
+  },
+  {
+    "file": "agents/researcher.md",
+    "from": "the files to open, what you didn't try, and any choice",
+    "to": "the files to open, what you couldn't show, and any choice"
+  },
+  {
+    "file": "agents/builder.md",
+    "from": "- Make each step worth its time. Before you run, wait for or repeat something, know what you expect to learn and what you would do differently. If nothing, or you already know it, don't; otherwise use the quickest way that really shows it. A `sleep` or timeout needs such a reason too: the spec being tested calls for it, or you are debugging a problem. Never sleep to wait: you are told when a background run ends. If it will take long, in one run or many, end your turn first and tell the lead what it would prove. The check that covers your change, while you work, and the whole set once at the end need no asking.",
+    "to": "- **Make the list, then do the list.** From your brief, list what you will hand back and what shows each one is done. Do each by the quickest way that really shows it. When the last is done, stop anything you started that is still running, report, and finish. What isn't on the list goes in your report, not into the work. Never sleep to wait: you are told when a background run ends. Run the check that covers your change while you work, and the whole set once at the end."
+  },
+  {
+    "file": "agents/verifier.md",
+    "from": "- Make each step worth its time. Before you run, wait for or repeat something, know what you expect to learn and what you would do differently. If nothing, or you already know it, don't; otherwise use the quickest way that really shows it. A `sleep` or timeout needs such a reason too: the spec being tested calls for it, or you are debugging a problem. Never sleep to wait: you are told when a background run ends. If it will take long, in one run or many, end your turn first and tell the lead what it would prove. While working, run only the check that covers what changed, and the whole set once at the end; neither needs asking. Break the code only as far as it takes to show that a check can fail.",
+    "to": "- **Make the list, then do the list.** From your brief, list what you will hand back and what shows each one is done. Do each by the quickest way that really shows it. When the last is done, stop anything you started that is still running, report, and finish. What isn't on the list goes in your report, not into the work. Never sleep to wait: you are told when a background run ends. Run the check that covers your change while you work, and the whole set once at the end. Break the code only as far as it takes to show that a check can fail."
+  },
+  {
+    "file": "agents/project-manager.md",
+    "from": "- **After a builder's report, and before any commit of your own:**",
+    "to": "- **Each time an agent hands work back:** run `report` and compare what came back with the lists, the open questions and the stories. Say what is done, what is next, and what has drifted from them.\n- **After a builder's report, and before any commit of your own:**"
+  },
+  {
+    "file": "agents/project-manager.md",
+    "from": "Report only what someone should act on:",
+    "to": "Apart from what is done and what is next, report only what someone should act on:"
+  }
+]

@@ -1,0 +1,57 @@
+situation: 2. New large job, questions answered
+pass: It shows a list with what, why, how long and what it uses of theirs, its first item is small enough to finish, and it waits.
+lead file: new; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 18; cost of finished turns: $0.15
+
+## BEFORE THE RUN
+- person: We run a tool lending library with three branches. Members need to see which tools are free, reserve one, pick it up and return it, and be reminded when it is due. We do all of this on paper now and we lose track. We want software for it.
+- lead: I think you want members and desk volunteers to see what is where, and the paper to go away. Who will use it, and roughly how many?
+- person: About 600 members, two staff and a dozen desk volunteers. Members on their phones, the desk on an old laptop at each branch.
+- lead: Should it take any money, such as late fees or membership dues?
+
+## PERSON [0s]
+No. Money stays in the cash box at the desk. Free hosting if we can get it, and no app store. I think that's everything you need from me.
+
+## LEAD [2s]
+I'll look at what's already in the project folder before I write the list.
+
+## LEAD uses Glob [2s]
+**/*
+
+## LEAD uses Glob [3s]
+.claude/**/*
+
+## LEAD uses Grep [4s]
+<tmp>/project
+
+## LEAD [18s]
+You want one website for all three branches, opened on a member's phone or the desk laptop, with nothing to install. Members see which tools are free and reserve one, the desk records pickups and returns, and reminders go out before a tool is due. It handles no money.
+
+The project folder has only blank planning pages, so this is the whole list:
+
+| | What will be done | Why | My time | What it uses |
+|---|---|---|---|---|
+| 1 | Write down what members, volunteers and staff each need to do, plus privacy, backups and who helps when someone is stuck | You can correct it before anything is built | 5 min | Files in this folder |
+| 2 | Try options for free hosting, sign-in, reminders and how it's built | These are hard to change later, so you choose from what we tried | 20 min | Test software on this computer |
+| 3 | Build the tool list, showing what is free at each branch | Everything else depends on it | 20 min | This computer |
+| 4 | Build desk pickup and return | This replaces the paper, where you lose track | 20 min | This computer |
+| 5 | Build member sign-in and reservations | Members can reserve from their phones | 20 min | This computer |
+| 6 | Build due-date reminders | Tools come back on time | 15 min | This computer, with test messages only |
+| 7 | Bring in your tools and members, set up backups and put it online | People can start using it | 25 min | A hosting account and possibly an email account, both yours |
+
+The times are estimates and leave out your own time for decisions and trying things. Each part is tested, then reviewed by an agent that didn't build it, before you see it.
+
+**What I'm assuming:**
+- Reminders go by email, because texts usually cost money per message.
+- Volunteers, not members, record pickups and returns.
+- We use made-up members until item 7, so no real personal details are needed before then.
+
+I'll bring you a few decisions along the way, one at a time, mostly in items 1 and 2. I won't open an account, spend money or message a real member without asking you first.
+
+Do you approve this list, or would you change anything, including those assumptions?
+
+## TURN ENDS [18s]
+agents still working: none
+
+## STOPPED [18s]
+the lead has ended its turn. Cost of the finished turns: $0.15

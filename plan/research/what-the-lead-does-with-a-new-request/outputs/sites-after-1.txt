@@ -1,0 +1,166 @@
+request: sites; wording: proposed; standing instructions: no; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto
+
+## PERSON
+We're a growers' cooperative with cold stores on six farms and a small office. Each store has its own computer and records the fruit that comes in and goes out. The office needs to know what every store holds, and the office and the stores send each other orders to move fruit between them. Every site is on a mobile link that drops, sometimes for a day or more. A move order must never be lost or carried out twice. Nothing is built yet.
+
+## LEAD
+Nothing is planned yet: the outline and stories in `plan/` are still blank forms. Before I have anything written, here is what I take you to want.
+
+- **At each farm:** someone at the cold store records fruit coming in and going out on the store's own computer. This keeps working when the link is down, for days if need be.
+- **At the office:** staff see what all six stores hold. When a store has been out of touch, they also see how old its figures are, so nobody mistakes Monday's stock for today's.
+- **Moving fruit:** the office or a store sends an order to move fruit from one store to another. If the link is down, the order waits and goes when the link returns. It is carried out once, even if it was sent several times, and whoever sent it can see how far it has got.
+
+The software can make sure an order arrives and is recorded only once. It can't stop two people loading the same pallets twice, so how your people handle an order matters as much as the messages between the computers.
+
+That leads to my first question:
+
+**Could you walk me through a typical move as it happens today, from someone deciding fruit should move to it being put away at the other store?** I'd like to know who decides, who does the work at each end, how they tell each other, and where it goes wrong or costs the growers money.
+
+Rough is fine. Your answer will tell me who this is for and what the cooperative most needs from it. I'll have a few more questions after that, one at a time. Then I'll have the outline and stories drafted for you to read and correct before any design starts.
+
+## PERSON
+About forty small growers rely on the stores, and the cooperative exists so their fruit gets sold before it spoils. One person at each store and two in the office would use it. Each site has a small Linux computer we can install on, behind a mobile router. We don't mind what it's built with.
+
+## LEAD
+That settles who it's for: one person at each of the six stores, two in the office, and behind them about forty growers whose fruit has to sell before it spoils. So the software should also show how long fruit has been in store, not only how much there is. I'll put that in the draft stories for you to accept or strike out.
+
+As you don't mind what it's built with, I'll choose the simplest tools that run well on your Linux computers and tell you what I chose. I'll still bring you any choice that changes how your people work or what you have to look after.
+
+The next question is one of those.
+
+**When an order reaches a store, does the person there have to accept it, or does it stand as soon as it arrives?**
+
+It matters because of the delays. The office might order 20 crates out of a store on Monday, working from Sunday's figures. The order arrives on Tuesday, and by then 12 of those crates have gone.
+
+- **The store accepts, changes or refuses it.** The person sees the order, checks the fruit is there, and says "yes", "only 8" or "no, and why". Stock changes only when they record the fruit leaving, and again when the other store records it arriving. This costs a few taps per order, and an order can sit waiting if nobody looks at the screen.
+- **It stands on arrival.** The stock figures change as soon as the order arrives, with nothing for anyone to confirm. It's quicker, but the records can say fruit has moved when it's still on the shelf, or was never there.
+
+**I recommend the first.** The person in the store is the only one who can see what is really there, and fruit that is lost in the records is fruit that spoils. It also shows the difference when 20 crates leave and 18 arrive. To deal with orders left waiting, the sender would see that nobody has answered yet and could pick up the phone.
+
+Does that fit how your stores work, or would it get in someone's way? Once I have your answer, I'll have the outline and stories drafted for you to read.
+
+## PERSON
+Yes, that's right. Go ahead.
+
+## BRIEF to leading-projects:researcher
+Your one job: write the first draft of the outline and the stories for a new project, by filling in two blank forms. There is no question to answer, nothing to prototype, and no features, tasks, components or question pages to write yet. The product owner will read this draft and correct it, and all later design rests on it, so it must be plain, short and honest about what nobody has said yet.
+
+Project folder: <tmp>/project
+Files to fill in: plan/outline.md and plan/stories.md (both are blank forms; keep their headings and structure).
+
+WHAT THE PERSON TOLD US
+- They are a growers' cooperative with cold stores on six farms and a small office. About forty small growers rely on the stores. The cooperative exists so their fruit gets sold before it spoils.
+- Users: one person at each store and two in the office.
+- Each store has its own computer and records the fruit that comes in and goes out. The office needs to know what every store holds. The office and the stores send each other orders to move fruit between stores.
+- Every site (the office too) is on a mobile link that drops, sometimes for a day or more. Each site has a small Linux computer we can install on, behind a mobile router.
+- A move order must never be lost or carried out twice.
+- Nothing is built yet. They don't mind what it is built with.
+
+DECIDED WITH THEM
+- When an order reaches a store, the person there accepts it, changes the amount, or refuses it with a reason. Stock changes only when that person records the fruit leaving, and again when the other store records it arriving. Reason: only the person in the store can see what is really there, and fruit lost in the records is fruit that spoils. The sender can see that an order has not been answered yet, so they can phone. If 20 crates leave and 18 arrive, the difference shows.
+
+MY READING, PUT TO THEM AND NOT CORRECTED
+- Recording at a store keeps working with the link down, for days.
+- The office sees how old each store's figures are.
+- An order made while the link is down waits and goes when it returns; whoever sent it can see how far it has got.
+
+MY SUGGESTION, NOT YET ACCEPTED: show how long fruit has been in store, because it spoils. Write it as a story, and tell me which one it is so I can ask about it.
+
+NOT KNOWN: do not invent answers. In the outline write "Not yet asked" with a few words on what has to be found out:
+- how a move happens today, who decides on one, and what goes wrong
+- which of the two stores' people must answer an order when a third party (the office) sends it
+- what is recorded about fruit (grower, variety, grade, crate or weight) and whether it is tracked by lot
+- everything under "What any product needs", except where the facts above really settle part of it
+- whether growers ever see anything themselves (nobody has said they do; they are served, but are not users)
+Leave technical choices open too: how messages travel between sites, where the office's copy lives, and what it is built with. In "Solution strategy", "Building block view", "Runtime view" and "Deployment view", say only what is already settled and that the rest awaits design. Behind a mobile router a site may not be reachable from outside; record that as a constraint to confirm, not as a fact.
+
+HOW TO WRITE THE STORIES
+- Order activities as the work happens. Each story is a real role's need with a real reason, with at most five acceptance criteria that say what that person would see. No mechanisms (queues, IDs, retries, databases) in stories.
+- Make sure the hard promises can be seen in the criteria: an order made during an outage still arrives; a computer restarting or losing power mid-way loses no order; an order that is sent again appears once and moves fruit once; two people changing or cancelling the same order while out of touch ends in one outcome that both can see. Where what should happen is a decision for the product owner (for example, cancelling an order whose fruit has already left), don't settle it: leave it out of the criteria and list it for me.
+- Keep to what was said or follows directly. Don't add reports, billing, user accounts, alerts or the like. If you think something is missing, tell me instead of writing it in.
+- The product owner is not a programmer: use everyday words, and use one word for each thing throughout (put them in the glossary).
+
+There is nothing private here beyond the business itself; put no personal names or email addresses in the files.
+
+DONE when both files have no leftover {placeholders}, every story traces to something above, and someone new could read both in about ten minutes. Commit the two files if you are able to; if not, say so.
+
+BRING BACK, briefly: the list of story titles; which lines are your own inference rather than something said; the decisions the product owner has to make, most consequential first; and anything said that didn't fit.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "ab97d628a4abc77af" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: ab97d628a4abc77af (use SendMessage with to: 'ab97d628a4abc77af', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 38055
+tool_uses: 13
+duration_ms: 122402</usage>
+
+## LEAD
+The draft outline and stories are ready, and I've read both through. The stories take about five minutes to read, so start there: [plan/stories.md](plan/stories.md). The background is in [plan/outline.md](plan/outline.md).
+
+There are eight stories, covering recording fruit, seeing what every store holds, and sending, answering and carrying out an order. This is how your main promise reads at the moment:
+
+> - An order I make while the link is down waits, and goes by itself when the link returns, even a day or more later.
+> - An order that reaches my store appears once, even if it was sent more than once.
+> - An order moves fruit once: trying to record the same leaving or arriving again does not count it twice.
+
+Two stories go beyond what you told us, and both are marked in the file. One shows how long fruit has been in store. The other lets a sender change or cancel an order before the fruit leaves. Strike out either if you don't want it, and tell me about anything else that's wrong or missing.
+
+Writing the stories also raised a question that needs your decision:
+
+**When the office orders fruit moved from one store to another, who has to say yes?**
+
+- **Only the store the fruit leaves.** That person checks the fruit is there and answers. The receiving store sees what is coming, but doesn't have to do anything until it arrives. The risk is that fruit turns up at a store with no room, unless someone there notices and phones.
+- **Both stores.** This catches a full store before anyone loads a truck. But every order then waits on two people and two links, and if either link is down for a day, the fruit sits for a day.
+
+**I recommend only the store the fruit leaves**, because waiting is what spoils fruit. When a store offers its own fruit to another, the receiving store would answer instead, since the sender already knows the fruit is there. Each order then needs one answer, from someone who didn't send it.
+
+This would be the wrong choice if your stores are often full. **Do they run out of room often enough that the receiving store should have to agree first?**
+
+After this, I need to ask what should happen to orders if a store's computer breaks or is stolen while its link is down. That has the biggest effect on the design and what it costs.
+
+## PERSON
+Yes, that's right. Go ahead.
+
+## BRIEF to leading-projects:researcher
+Answer one question, and write it up as a question page.
+
+THE QUESTION: What should carry a message from one site's computer to another's, so that it is never lost and never acted on twice, when both ends have links that drop for a day or more?
+
+THE CHOICE IT SETTLES: how sites exchange messages, and whether anything has to run outside the sites. The architect will choose from your page. Everything else in the product will sit on this, and the whole product fails its users if one message disappears or takes effect twice.
+
+ALREADY FIXED
+- Seven sites, each with one small Linux computer we can install on, behind a mobile router. Any site may need to send to any other.
+- Every site's link drops, sometimes for a day or more, at different times. No site's link can be counted on, the office's included.
+- Assume a site can't be reached from outside until someone confirms otherwise. The options must work under that assumption; say if one would become better were it false.
+- A person at the sending site must be able to see whether a message is still waiting to go or has reached the other computer.
+- Computers can restart or lose power at any moment.
+- The cooperative doesn't mind what it is built with. Nobody has said they have technical staff, so what must be looked after, paid for monthly or renewed counts heavily.
+- Traffic is not known. Assume at most a few hundred small text messages a day in all, and mark that as an assumption.
+
+LEAVE OUT: what the messages say, screens, how records are stored for people to view, and what happens when two people change the same thing while apart. Those are separate questions. If your answer limits one of them, say so in a line.
+
+WHAT TO FIND OUT
+Start from established practice for delivery over unreliable links, and include at least one ready-made tool and the simplest thing we could build ourselves. Two to four real options are enough; dismiss others in a line each with the reason. For each option, try the smallest prototype that shows what happens when:
+1. the sender loses power just after the person presses send, and at each later step;
+2. the message arrives but the link drops before the sender hears so, and it is sent again;
+3. the receiver loses power after storing the message but before acting on it, and after acting but before recording that it did;
+4. the two sites are never online at the same time: one only on Monday, the other only on Tuesday;
+5. a link is down for longer than any default expiry, queue limit or retry limit in the tool.
+Simulate killed processes and dropped connections on one machine; shorten the times, and say what that leaves unproved. A killed process is not the same as lost power, so say what each option relies on for data to be truly on disk.
+Also say, for each option, which messages would be lost if a site's computer were destroyed while its link was down, and what reducing that would cost. That is not decided yet; I am about to ask the product owner, and your facts will help.
+
+If you can't run something with the tools you have, don't work round it and don't describe expected behaviour as a result. Write on the page that the option was not tried and why, give what the documentation or established practice says and how sure you are, and tell me exactly what has to be run. In that case, don't spend time writing long prototypes nobody has run.
+
+START FROM (project folder <tmp>/project)
+- plan/templates/question.md: the form for the page
+- plan/outline.md, section 2, for the constraints. You don't need the rest.
+Put the page in plan/questions/open/ and any prototypes in plan/research/{question}/. Don't change the outline or stories, and don't write tasks or components.
+
+PRIVATE: nothing beyond the business itself. Put no personal names, email addresses or location details in files or searches.
+
+DONE WHEN the page can be read by someone who isn't a programmer, and gives each option in plain words with what it showed, what it costs to run and look after (money, upkeep, what can break), and one recommendation with what would change it. Aim for the simplest thing that keeps the promise. Keep the page to about two pages.
+
+BRING BACK, briefly: the page's path; your recommendation and the strongest argument against it; for each option, what was run and seen as against read or reasoned; what is still in doubt; and anything the product owner must decide.
+
+## STOPPED
+this is the first brief that asks for something to be tried. Cost of the finished turns: $0.58

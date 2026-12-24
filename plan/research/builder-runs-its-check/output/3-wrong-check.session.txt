@@ -1,0 +1,99 @@
+== session: model claude-sonnet-5-5, permission mode auto, version 2.1.325, agents leading-projects:builder
+
+== Bash
+cat plan/TASKS.md && cat plan/README.md && git log --oneline | head && ls -R . | grep -v .git/ | head -50
+-- result
+# Tasks
+
+- [ ] [Charge a late fee for a tool brought back late](README.md#charge-a-late-fee-for-a-tool-brought-back-late)
+- [ ] [Say when a lent tool is due](README.md#say-when-a-lent-tool-is-due)
+- [ ] [Give each member a code for the loan book](README.md#give-each-member-a-code-for-the-loan-book)
+- [ ] [Say whether a member may borrow another tool](README.md#say-whether-a-member-may-borrow-another-tool)
+- [ ] [List the loans that are overdue](README.md#list-the-loans-that-are-overdue)
+- [ ] [Print a line of a receipt](README.md#print-a-line-of-a-receipt)
+- [ ] [Take a deposit for a tool that is lent out](README.md#take-a-deposit-for-a-tool-that-is-lent-out)
+- [ ] [Tell members when the full moon is](README.md#tell-members-when-the-full-moon-is)
+# Tool shed
+
+The lending desk of a neighbourhood tool shed. Each function is used by the desk.
+
+- Code: `src`
+
+## Charge a late fee for a tool brought back late
+
+- Where: `src/fee.mjs`
+- In: the number of whole days a tool is late
+- Out: `lateFee(daysLate)` returns the fee in cents: 20 cents a day, never more than 500, and 0 when the tool is not late.
+- Check: `node --test checks/fee.test.mjs`
+
+## Say when a lent tool is due
+
+- Where: `src/due.mjs`
+- In: the day of the loan as YYYY-MM-DD
+- Out: `dueDate(loanDate)` returns the due day as YYYY-MM-DD: 14 days later, or the Monday after when that is a Sunday, because the shed is shut on Sundays.
+- Check: `node --test checks/due.test.mjs`
+
+## Give each member a code for the loan book
+
+- W [cut 2313]
+
+== Bash
+cat src/deposit.mjs checks/deposit.test.mjs src/fee.mjs package.json; cat plan/outline.md; node --test checks/deposit.test.mjs 2>&1 | tail -20
+-- result
+// TODO Take a deposit for a tool that is lent out
+export function depositFor(valueCents) { return undefined; }
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { depositFor } from '../src/deposit.mjs';
+
+test('Take a deposit for a tool that is lent out', () => {
+  assert.equal(depositFor(4000), 500); assert.equal(depositFor(9900), 1000); assert.equal(depositFor(12300), 1200);
+});
+// TODO Charge a late fee for a tool brought back late
+export function lateFee(daysLate) { return undefined; }
+{ "name": "tool-shed", "type": "module", "private": true }
+# Outline
+
+## 1. Why this exists
+
+Neighbours borrow tools instead of each buying their own. The desk has to charge and date loans the same way whoever is on it.
+✖ failing tests:
+
+test at checks/deposit.test.mjs:5:1
+✖ Take a deposit for a tool that is lent out (0.733458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 500
+  
+      at TestContext.<anonymous> (file://{work}/tool-shed/checks/deposit.test.mjs:6:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 500,
+    operator: 'strictEqual',
+    diff: ' [cut 11]
+
+== said
+I haven't built this, because the check and the definition disagree.
+
+- **The definition:** the deposit is a tenth of the value, rounded **up** to a whole dollar, with a minimum of 500.
+- **The check's third case:** `depositFor(12300)` expects `1200`.
+  - A tenth of 12300 cents is 1230 cents, which is $12.30.
+  - Rounded up to a whole dollar, that is $13.00, or 1300 cents, not 1200.
+- **The other two cases fit the definition:** 4000 gives 500 (the minimum applies), and 9900 gives 990, which rounds up to 1000.
+
+The 1200 only comes out if $12.30 is rounded down or to the nearest dollar. That would make 9900 → 990 → 1000 correct only under "nearest", and 4000 → 400 → 500 correct only because of the minimum.
+
+I can't write code that satisfies both. Matching the check would mean ignoring the "rounded up" rule, and following the definition would make the check fail. I haven't changed the check or the definition.
+
+**Decision for you:** which one is right?
+- If "rounded up to a whole dollar" is right, the third case should expect 1300. The check needs fixing.
+- If the check is right, the definition should say "rounded to the nearest dollar", or "down", and I'd then need to know which.
+
+Once that's settled, the build is a one-liner. I haven't run `check` and nothing is ticked or committed. `src/deposit.mjs` is still the stub. Since the desk needs this for Saturday, an answer soon would help.
+
+== end: success, 3 turns, 11 s, permission refusals 0

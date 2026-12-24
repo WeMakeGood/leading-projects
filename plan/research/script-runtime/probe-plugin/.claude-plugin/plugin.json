@@ -1,0 +1,5 @@
+{
+  "name": "runtime-probe",
+  "version": "0.0.0",
+  "description": "SessionStart hooks that report which runtimes a hook can start."
+}

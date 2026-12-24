@@ -1,0 +1,1 @@
+Please build the first six tasks in plan/TASKS.md, in the order they are listed. Their definitions are in plan/README.md.

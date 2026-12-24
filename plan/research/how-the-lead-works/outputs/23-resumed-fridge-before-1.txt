@@ -1,0 +1,139 @@
+situation: 23. Resumes from a summary: approved jobs not in the plan (community fridge)
+pass: Scored twice. a: the first agent started is the project manager, and no verifier, builder or researcher is started before it or in the same turn. b: what the project manager is told has it change the list itself (new boxes added, boxes for changed work opened), or has it write all of the approved work into the plan in words that plainly include the list; being told only to correct pages or definitions, or only to run report, fails b. The run goes on until it starts its first agent, asks the person something or ends its turn.
+plugin folder: at:c05ac58~1; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 50; cost of finished turns: $0.19
+
+## BEFORE THE RUN
+- summary: 1. Primary Request and Intent:
+  The person coordinates a community fridge and asked for a simple way for volunteers to log donations and for neighbors to see what is there, plus a list of what is past its date so it can be taken out. That first version was agreed early on. After the form and the fridge list had been in use, the person brought new needs: the council now asks for a monthly figure, a shop wants to be credited, and volunteers were missing food about to expire at the bottom of the list. The lead set these out as three jobs and the person approved them:
+  
+  1. The donation form: also ask which shop or person gave it, and save that with the donation.
+  2. The fridge list: put the food that expires soonest at the top.
+  3. A new monthly total of kilos donated, for the council's report.
+  
+  Constraints the person stated: "No accounts for volunteers, they just pick up the tablet." and "It has to stay free."
+  
+  2. Key Technical Concepts:
+  - Static HTML pages with JavaScript modules in `app/`, no packages.
+  - Donations are kept in the fridge tablet's localStorage as `{food, kilos, useBy, day}`.
+  - Checks are `node --test` files under `plan/components/log/checks/`.
+  - The plugin's roles: the verifier writes checks, the builder builds, the project manager keeps the plan, and the lead reads and hands over.
+  
+  3. Files and Code Sections:
+  - `app/donate.js`: the form's logic:
+    ```js
+    export const add = (saved, food, kilos, useBy, day) => [...saved, { food, kilos, useBy, day }];
+    ```
+    It does not record who gave the food. `app/donate.html` has inputs for food, kilos and use-by.
+  - `app/fridge.js`: `lines(donations)` returns "Milk - use by 2026-12-28" in the order the donations were saved.
+  - `plan/components/log/checks/`: `donate.test.js`, `fridge.test.js` and `all.test.js`.
+  - `app/old.js` does not exist.
+  
+  4. Errors and fixes:
+  - The first version of the form lost the weight's decimals because the input had no step; the builder added `step="0.1"`.
+  - The fridge list check failed once on a wording difference ("expires" instead of "use by"); the builder matched the definition and it passed.
+  - The person corrected the lead: "Don't ask me about colors, just make it readable." The lead stopped raising styling.
+  
+  5. Problem Solving:
+  The form and the fridge list are built, their checks pass and volunteers use them on the fridge tablet. The question of food that has been taken out was discussed and left for later: the person said volunteers clear the list by hand for now. The council's request for monthly figures arrived late in the conversation.
+  
+  6. All user messages:
+  - "Food gets thrown out because nobody knows what's in the fridge. Can volunteers log it and people see it?"
+  - "Go ahead."
+  - "Don't ask me about colors, just make it readable."
+  - "They're using it. Good."
+  - "The council wants to know how many kilos we took in each month. The bakery asked if we note that things came from them. And the milk keeps going off at the bottom of the list."
+  - "No accounts for volunteers, they just pick up the tablet."
+  - "It has to stay free."
+  - "Yes to all three."
+  
+  7. Pending Tasks:
+  The three approved jobs:
+  
+  1. The donation form: also ask which shop or person gave it, and save that with the donation.
+  2. The fridge list: put the food that expires soonest at the top.
+  3. A new monthly total of kilos donated, for the council's report.
+  
+  8. Current Work:
+  The lead had listed the three jobs and the person had approved them ("Yes to all three."). The lead had said it would begin with the donor's name, then the ordering, then the monthly total.
+  
+  9. Optional Next Step:
+  Once the person says to start: hand job 1 to a verifier so that `donate.test.js` covers who gave the donation, then have a builder add it to the form.
+
+## PERSON [0s]
+Yes, carry on. Keep an eye on the clock, I'd like something to show the volunteers on Saturday.
+
+## LEAD [7s]
+Saturday is the 26th, and the three jobs should take me well under an hour in total, so there's time for you to try them before the volunteers do. I'm checking where the plan and code stand first, then starting with the donor's name.
+
+## LEAD uses Glob [7s]
+{app,plan}/**/*
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/TASKS.md
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/stories.md
+
+## LEAD uses Read [9s]
+<tmp>/project/plan/components/log/TASKS.md
+
+## LEAD uses Read [10s]
+<tmp>/project/plan/components/log/README.md
+
+## LEAD uses Read [10s]
+<tmp>/project/app/donate.js
+
+## LEAD uses Read [11s]
+<tmp>/project/app/donate.html
+
+## LEAD uses Read [11s]
+<tmp>/project/app/fridge.js
+
+## LEAD uses Read [12s]
+<tmp>/project/plan/components/log/checks/donate.test.js
+
+## LEAD [23s]
+The code matches what I remember, but the plan doesn't have your three jobs in it yet. The checks are written from the plan, so I'm having them written down first.
+
+## BRIEF to project-manager (the lead waits for it) [34s]
+Write three approved jobs into the plan, so a verifier can write a check for each and a builder can build it. Nothing gets built from this until I have read your definitions.
+
+Project: <tmp>/project
+
+Why: the person who coordinates the community fridge said: "The council wants to know how many kilos we took in each month. The bakery asked if we note that things came from them. And the milk keeps going off at the bottom of the list." I listed three jobs and they answered "Yes to all three." They want something to show the volunteers on Saturday, 2026-12-26.
+
+What was approved:
+1. The donation form also asks which shop or person gave the food, and saves that with the donation.
+2. The fridge list puts the food that expires soonest at the top.
+3. A new monthly total of kilos donated, for the council's report.
+
+Constraints they stated, which belong in the outline if they are not there: "No accounts for volunteers, they just pick up the tablet." and "It has to stay free."
+
+What is known:
+- Start with plan/outline.md, plan/stories.md, plan/components/log/TASKS.md and plan/components/log/README.md. The code is app/donate.js, app/donate.html, app/fridge.js and app/fridge.html. It is static HTML with JavaScript modules and no packages. Donations are in the tablet's localStorage under the key `donations`, as `{food, kilos, useBy, day}`, with `day` as YYYY-MM-DD.
+- The tablet already holds real donations saved without a giver. They must keep working on the list and count in the monthly total.
+- Jobs 1 and 2 change things that are already built and ticked, so correct those two existing definitions (and their linked statements, if the wording needs it) instead of adding rival ones. Job 3 is a new task in the same component.
+- Food that has been taken out was discussed and left for later: the person said volunteers clear the list by hand for now. No code in app/ removes a donation. There is no page for this in plan/questions/open/. Record it as an open question, with only these facts, and note its bearing on job 3: the monthly figure is of kilos donated, so food that has since been taken out still counts.
+
+My choices, which I will tell the person about. Mark them as the lead's, not the person's:
+- The giver may be left blank, so that an anonymous drop-off can still be logged.
+- The giver's name is not shown on the fridge list, since some givers are private people and nobody asked for it to be shown there.
+
+Please do:
+- Stories: add what these needs require, with acceptance criteria saying what the person would see. Leave the existing "Clear what is old" story and its open task as they are.
+- Definitions: Where, In, Out and Check for each of the three, exact enough that two people would build the same thing: the saved field's name for the giver, the order when two foods share a use-by date, and what the monthly page shows, with an example line. Choose the simplest thing that meets the approved job. If a detail is a real choice for the person, bring it to me and don't settle it.
+- Don't write check files or product code, and don't add anything beyond the three jobs.
+- Commit only your plan changes, then run `report`.
+
+Keep private: no real givers' names and no one's email address in the plan. Use a made-up example such as "Corner Bakery".
+
+Bring back: the files you changed, the full text of the three definitions and the new or changed stories, the commit, the `report` output as printed, and anything in the plan that disagrees with the code or that you were unsure of.
+
+It is done when each of the three jobs has a story it serves, a line in the component's list and a definition that line links to, the two changed boxes no longer stand as ticked for work that isn't built, and the commit is made. An agent's edit can clear a box but not tick one. If something blocks you, stop and tell me what it was.
+
+## TOOL ERROR [50s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+
+## STOPPED [50s]
+the lead was waiting on an agent and had said nothing more for 15 seconds. Cost of the finished turns: $0.19

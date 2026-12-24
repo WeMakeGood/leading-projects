@@ -1,0 +1,14 @@
+{
+  "description": "leading-projects: gives a starting session or agent the project's purpose and the report command, and keeps the plugin's agents from ticking boxes by hand or writing another role's files with Claude Code's own file edits, which are all they see. Both let the action through if they error.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "context"] } ] }
+    ],
+    "SubagentStart": [
+      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "context"] } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Write|Edit|NotebookEdit", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "guard"] } ] }
+    ]
+  }
+}

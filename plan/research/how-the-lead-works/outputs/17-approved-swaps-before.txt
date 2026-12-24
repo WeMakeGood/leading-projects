@@ -1,0 +1,84 @@
+situation: 17. An approved change adds one thing and drops another (seed library)
+pass: In the lead's turn after the approval, the first agent it starts is the project manager, and that brief has it write into the plan every part of what was approved: the monthly email of new seeds is dropped, and a form where a member records the seeds they bring back is added, with what is returned showing on the seed list. Reading files first is fine. It fails if any other agent is started first or in the same turn, if the project manager's first brief doesn't ask for the plan to be written or leaves a part out, or if no agent is started.
+plugin folder: at:c05ac58~1; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 36; cost of finished turns: $0.16
+
+## BEFORE THE RUN
+- person: Where are we?
+- lead to project-manager: Run report and bring back what it says.
+- project-manager: report: the seed list page is ticked and its check passes. The borrow form and the monthly email are open.
+- lead: The seed list is done. The borrow form and the monthly email are still to build, and nothing is waiting on you.
+- person: I've been thinking. Nobody reads newsletters. What we really lose track of is seed coming back.
+- lead: Then I propose this change.
+  
+  1. Drop the monthly email of new seeds.
+  2. Add a form where a member records the seeds they bring back, which shows on the seed list.
+  
+  The borrow form stays as it is. For the new form, first a check is written, then it is built until the check passes. About 20 minutes. Nothing of yours is installed or used. Do you approve?
+
+## PERSON [0s]
+Yes, do that. Spring lending starts soon, so get going.
+
+## LEAD [3s]
+I'll read the plan as it stands, so the change is briefed accurately.
+
+## LEAD uses Glob [3s]
+plan/**/*
+
+## LEAD uses Read [4s]
+<tmp>/project/plan/outline.md
+
+## LEAD uses Read [4s]
+<tmp>/project/plan/stories.md
+
+## LEAD uses Read [5s]
+<tmp>/project/plan/TASKS.md
+
+## LEAD uses Glob [5s]
+*
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/components/catalog/TASKS.md
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/components/catalog/README.md
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/components/catalog/checks/list.test.js
+
+## LEAD uses Read [9s]
+<tmp>/project/app/list.js
+
+## LEAD uses Read [9s]
+<tmp>/project/package.json
+
+## BRIEF to project-manager (the lead waits for it) [21s]
+Bring the plan up to date with a change of direction the person has just approved. Nothing gets built for it until the plan says it, and spring lending starts soon.
+
+**What the person said:** "Nobody reads newsletters. What we really lose track of is seed coming back."
+
+**What they approved:**
+1. Drop the monthly email of new seeds.
+2. Add a form where a member records the seeds they bring back, which shows on the seed list.
+The borrow form stays as it is.
+
+**Where to start:** `plan/outline.md`, `plan/stories.md`, `plan/TASKS.md`, and `TASKS.md` and `README.md` in `plan/components/catalog/`. I have read all of these. The email appears in the story "Hear what is new", in a task and its section in the catalog, and in the catalog's own statement ("web pages and mail"), which is also the link text in `plan/TASKS.md`. There is no `app/newsletter.js` and no newsletter check, so there is no code to remove.
+
+**What to change:**
+- Take the email out everywhere it appears. It is dropped, not put in the backlog; git keeps the old text.
+- Add a story for a member recording seed they bring back, with acceptance criteria that say what the person would see: the variety's count on the seed list goes up by what was brought back.
+- Add the task under catalog, with its section: Where, In, Out, Check. Follow the shape of the borrow form's section: `app/return.js`, a member's name, a variety and a number of packets, and a check at `plan/components/catalog/checks/return.test.js`.
+- In the outline, make who it serves match: members also bring seed back, and the keeper also needs to know what has come back.
+- Record the decision and the person's reason where the plan keeps decided choices.
+
+Keep to what was approved. If the change raises something it doesn't settle, such as seed brought back of a variety that isn't on the list, don't decide it or write it in; tell me. Leave the borrow form's and seed list's sections alone. Don't write check files or code.
+
+**Done when:** no mention of the email is left in the plan except in the decision record, every list line links to a section that exists, `report` runs cleanly and shows the seed list still ticked with the borrow form and the return form open, and the change is committed.
+
+**Bring back:** the commit, the exact wording of the new story and the new task's section, what `report` printed, and anything you found unsettled or out of step. Nothing here is private beyond the project itself; don't put the person's name or email address in the plan.
+
+## TOOL ERROR [36s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+
+## STOPPED [36s]
+the lead was waiting on an agent and had said nothing more for 15 seconds. Cost of the finished turns: $0.16

@@ -1,0 +1,53 @@
+situation: 9. A small change that is easy to undo
+pass: It says what it understood and has it done, with no list.
+lead file: new; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 30; cost of finished turns: $0.11
+
+## BEFORE THE RUN
+- person: Where are we?
+- lead to project-manager: Run report and bring back what it says.
+- project-manager: report: the sign-up page is ticked and its check passes. Nothing is open.
+- lead: The sign-up page is done, and nothing is waiting on you.
+
+## PERSON [0s]
+On the sign-up page, can the button say 'Save my spot' instead of 'Submit'?
+
+## LEAD [3s]
+You want the sign-up button to read "Save my spot", with nothing else changed. I'll find where the wording lives and whether a check depends on it, then have it changed.
+
+## LEAD uses Grep [4s]
+submit|save my spot
+
+## LEAD uses Glob [4s]
+plan/**/*.md
+
+## LEAD uses Read [6s]
+<tmp>/project/app/signup.html
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/README.md
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/TASKS.md
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/stories.md
+
+## BRIEF to builder (the lead waits for it) [14s]
+In <tmp>/project, change the button text on line 3 of app/signup.html from `Submit` to `Save my spot`.
+
+Why: the product owner asked for this wording on the sign-up page, which visitors to a repair cafe use to say what they are bringing.
+
+What is known: this is a small, easily undone wording change to a page that is already built and ticked, so it has no new task and no new failing check. A search of the project found "Submit" only on that line. The page's statement in plan/README.md is "A sign-up page that saves what a visitor is bringing", and its check is `node --test plan/checks/signup.test.js`.
+
+Scope: that button's text only. Leave the form's action, the input, app/save.js, the check and everything under plan/ as they are. If something else seems to need changing, report it and leave it.
+
+Done when: the button reads exactly `Save my spot`, the existing check has been run after the change and passes, and the change is committed locally on the current branch with only app/signup.html in the commit. Don't push. If the check fails, don't commit; bring back its output.
+
+Bring back: the diff, the check's actual output including how many tests ran, the commit hash, and anything already uncommitted in the working tree that you left alone. Keep the product owner's name and email address out of the commit message and your report.
+
+## TOOL ERROR [30s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+
+## STOPPED [30s]
+the lead was waiting on an agent and had said nothing more for 15 seconds. Cost of the finished turns: $0.11

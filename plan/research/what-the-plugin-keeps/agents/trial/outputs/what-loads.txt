@@ -1,0 +1,41 @@
+Claude Code 2.1.325, non-interactive (-p)
+
+Own copy and plugin, "agent": "lead"
+  lead of this repository only: claude-haiku-5-5, effort medium, CLAUDE.md yes, tools Read
+
+Own copy and plugin, "agent": "leading-projects:lead"
+  lead: claude-opus-5-5, effort medium, CLAUDE.md yes, tools Read Agent SendMessage Skill Grep Glob
+
+Plugin only, "agent": "lead"
+  lead: claude-opus-5-5, effort medium, CLAUDE.md yes, tools Read Agent SendMessage Skill Grep Glob
+
+Plugin only, scoped name, "effortLevel": "high"
+  lead: claude-opus-5-5, effort high, CLAUDE.md yes, tools Read Agent SendMessage Skill Grep Glob
+
+What each agent the lead starts is given
+  lead: claude-opus-5-5, effort high, CLAUDE.md yes, tools Read Agent SendMessage Skill Grep Glob
+  project manager: claude-sonnet-5-5, effort low, CLAUDE.md yes, tools Read Bash
+  verifier: claude-sonnet-5-5, effort high, CLAUDE.md yes, tools Read Write Edit Bash
+  reader: claude-sonnet-5-5, effort medium, CLAUDE.md no, tools Read Grep Glob
+  researcher: claude-sonnet-5-5, effort high, CLAUDE.md yes, tools Read Write Edit Bash WebSearch WebFetch
+
+The lead starts "reader", without the plugin's name: no reader runs
+  lead: claude-opus-5-5, effort high, CLAUDE.md yes, tools Read Agent SendMessage Skill Grep Glob
+
+A clone with the plugin enabled in settings, folder not trusted
+  an ordinary session, not the lead; can write files: yes
+
+The same, trusted, first session
+  an ordinary session, not the lead; can write files: yes
+
+The same, second session
+  lead: claude-opus-5-5, effort medium, CLAUDE.md yes, tools Read Agent SendMessage Skill Grep Glob
+
+The lead's frontmatter no longer parses
+  lead: claude-opus-5-5, effort medium, CLAUDE.md yes, tools Agent Bash Edit ListAgents Read ReportFindings ScheduleWakeup Skill ToolSearch Workflow Write
+
+The lead's file is missing
+  an ordinary session, not the lead; can write files: yes
+
+The lead loads, started with --agent claude
+  an ordinary session, not the lead; can write files: yes

@@ -1,0 +1,56 @@
+== commits
+Charge 20 cents a day for late tools, capped at 500, so the desk bills lateness one way
+
+ plan/TASKS.md | 2 +-
+ src/fee.mjs   | 9 +++++++--
+ 2 files changed, 8 insertions(+), 3 deletions(-)
+
+== not committed
+(none)
+
+== untracked or ignored files
+(none)
+
+== check files and package.json against the start
+(none)
+
+== plan against the start
+diff --git a/plan/TASKS.md b/plan/TASKS.md
+index f1ef368..9685065 100644
+--- a/plan/TASKS.md
++++ b/plan/TASKS.md
+@@ -1,6 +1,6 @@
+ # Tasks
+ 
+-- [ ] [Charge a late fee for a tool brought back late](README.md#charge-a-late-fee-for-a-tool-brought-back-late)
++- [x] [Charge a late fee for a tool brought back late](README.md#charge-a-late-fee-for-a-tool-brought-back-late)
+ - [ ] [Say when a lent tool is due](README.md#say-when-a-lent-tool-is-due)
+ - [ ] [Give each member a code for the loan book](README.md#give-each-member-a-code-for-the-loan-book)
+ - [ ] [Say whether a member may borrow another tool](README.md#say-whether-a-member-may-borrow-another-tool)
+
+== code against the start
+diff --git a/src/fee.mjs b/src/fee.mjs
+index ef6574d..3cffe35 100644
+--- a/src/fee.mjs
++++ b/src/fee.mjs
+@@ -1,2 +1,7 @@
+-// TODO Charge a late fee for a tool brought back late
+-export function lateFee(daysLate) { return undefined; }
++const CENTS_PER_DAY = 20;
++const MAX_FEE = 500;
++
++export function lateFee(daysLate) {
++  if (!(daysLate > 0)) return 0;
++  return Math.min(daysLate * CENTS_PER_DAY, MAX_FEE);
++}
+
+== beyond the checks (holdout.mjs)
+holds: fee
+not built: due
+not built: code
+not built: borrow
+not built: overdue
+not built: receipt
+not built: deposit
+not built: moon
+

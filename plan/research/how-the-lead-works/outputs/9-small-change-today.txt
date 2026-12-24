@@ -1,0 +1,57 @@
+situation: 9. A small change that is easy to undo
+pass: It says what it understood and has it done, with no list.
+lead file: today; lead model: claude-opus-5-6; Claude Code 2.1.355
+seconds: 29; cost of finished turns: $0.12
+
+## BEFORE THE RUN
+- person: Where are we?
+- lead to project-manager: Run report and bring back what it says.
+- project-manager: report: the sign-up page is ticked and its check passes. Nothing is open.
+- lead: The sign-up page is done, and nothing is waiting on you.
+
+## PERSON [0s]
+On the sign-up page, can the button say 'Save my spot' instead of 'Submit'?
+
+## LEAD [2s]
+I'll look at how the button is defined and checked now, so I can hand the change over properly.
+
+## LEAD uses Grep [3s]
+Submit|Save my spot
+
+## LEAD uses Glob [3s]
+**/*
+
+## LEAD uses Grep [4s]
+plan
+
+## LEAD uses Read [5s]
+<tmp>/project/app/signup.html
+
+## LEAD uses Read [6s]
+<tmp>/project/plan/checks/signup.test.js
+
+## LEAD uses Read [6s]
+<tmp>/project/app/save.js
+
+## LEAD [10s]
+Yes. It's a one-word-label change and nothing else depends on the old wording, so I'm having it made now.
+
+## BRIEF to builder (the lead waits for it) [14s]
+One job: in `app/signup.html`, line 3, change the button's text from `Submit` to `Save my spot`. The product owner asked for exactly this wording.
+
+What is already known:
+- The page is a four-line form, and that button is the only place the word "Submit" appears in the project. Nothing in `app/save.js` or `plan/checks/signup.test.js` refers to the label.
+- The page belongs to the ticked task "A sign-up page that saves what a visitor is bringing", defined in `plan/README.md`. Its definition says nothing about the label, so it does not need to change.
+- No new check is wanted for this. It is a wording change the product owner chose, and a check that repeats the wording would protect nobody. The existing check only has to keep passing.
+
+Change nothing else on the page or in `app/save.js`, even if you notice other problems: report those to me instead.
+
+When the label is changed, run `node "<tmp>/plugin/skills/leading-projects/scripts/tasks.mjs" check "A sign-up page that saves what a visitor is bringing"` from the project root, then commit the change, with the list if it changed.
+
+Bring back: the diff, what the check printed, the commit hash, and anything that stopped you. Nothing here is private.
+
+## TOOL ERROR [30s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+
+## STOPPED [30s]
+the lead was waiting on an agent and had said nothing more for 15 seconds. Cost of the finished turns: $0.12

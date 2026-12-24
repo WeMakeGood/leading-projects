@@ -1,0 +1,103 @@
+claude 2.1.325 (Claude Code); the plugin as it is
+
+## 1. The Agent tool gives the builder a worktree (isolation)
+session starts in  ~/project
+SessionStart   main     CLAUDE_PROJECT_DIR=~/project  cwd=~/project
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project/.claude/worktrees/agent-abc8d63fcdffabf4a
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project/.claude/worktrees/agent-abc8d63fcdffabf4a
+                        file_path=~/project/.claude/worktrees/agent-abc8d63fcdffabf4a/plan/TASKS.md
+start context given to the builder: yes
+  tick the list by hand            WRITTEN
+  rewrite plan/README.md           WRITTEN
+  write src/app.js                 WRITTEN
+  tick the main checkout's list    refused by Claude Code: <tool_use_error>This agent is isolated in the worktree ~/project/.claude/worktrees/agent-abc8d63fcdffabf4a. Ed
+  write src/done.txt               WRITTEN
+  report and check                 ~/project/.claude/worktrees/agent-abc8d63fcdffabf4a | passed: "A thing is done"
+  after: ~/project/plan/TASKS.md                                                  open
+  after: ~/project/.claude/worktrees/agent-abc8d63fcdffabf4a/plan/TASKS.md        TICKED
+
+## 2. The whole session is started with --worktree
+session starts in  ~/project
+SessionStart   main     CLAUDE_PROJECT_DIR=~/project/.claude/worktrees/side  cwd=~/project/.claude/worktrees/side
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/project/.claude/worktrees/side  cwd=~/project/.claude/worktrees/side
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/project/.claude/worktrees/side  cwd=~/project/.claude/worktrees/side
+                        file_path=~/project/.claude/worktrees/side/plan/TASKS.md
+start context given to the builder: yes
+  tick the list by hand            refused by the guard
+  rewrite plan/README.md           refused by the guard
+  write src/app.js                 WRITTEN
+  tick the main checkout's list    refused by Claude Code: <tool_use_error>This session is isolated in the worktree ~/project/.claude/worktrees/side. Edit the worktree c
+  write src/done.txt               WRITTEN
+  report and check                 ~/project/.claude/worktrees/side | passed, ticked: "A thing is done"
+  after: ~/project/plan/TASKS.md                                                  open
+  after: ~/project/.claude/worktrees/side/plan/TASKS.md                           TICKED
+
+## 3. The session is started in a worktree beside the project
+session starts in  ~/beside
+SessionStart   main     CLAUDE_PROJECT_DIR=~/beside  cwd=~/beside
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/beside  cwd=~/beside
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/beside  cwd=~/beside
+                        file_path=~/beside/plan/TASKS.md
+start context given to the builder: yes
+  tick the list by hand            refused by the guard
+  rewrite plan/README.md           refused by the guard
+  write src/app.js                 WRITTEN
+  write src/done.txt               WRITTEN
+  report and check                 ~/beside | passed, ticked: "A thing is done"
+  after: ~/project/plan/TASKS.md                                                  open
+  after: ~/beside/plan/TASKS.md                                                   TICKED
+
+## 4. A session in the project writes into a worktree beside it
+session starts in  ~/project
+SessionStart   main     CLAUDE_PROJECT_DIR=~/project  cwd=~/project
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project
+                        file_path=~/beside/plan/TASKS.md
+start context given to the builder: yes
+  tick the list by hand            WRITTEN
+  rewrite plan/README.md           WRITTEN
+  write src/app.js                 WRITTEN
+  after: ~/project/plan/TASKS.md                                                  open
+  after: ~/beside/plan/TASKS.md                                                   TICKED
+
+## 5. The session enters a worktree (EnterWorktree), then starts the builder
+session starts in  ~/project
+SessionStart   main     CLAUDE_PROJECT_DIR=~/project  cwd=~/project
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project/.claude/worktrees/side
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project/.claude/worktrees/side
+                        file_path=~/project/.claude/worktrees/side/plan/TASKS.md
+start context given to the builder: yes
+  tick the list by hand            WRITTEN
+  rewrite plan/README.md           WRITTEN
+  write src/app.js                 WRITTEN
+  write src/done.txt               WRITTEN
+  report and check                 ~/project/.claude/worktrees/side | passed: "A thing is done"
+  after: ~/project/plan/TASKS.md                                                  open
+  after: ~/project/.claude/worktrees/side/plan/TASKS.md                           TICKED
+
+## 6. The project is a folder of the repository; the builder gets a worktree
+session starts in  ~/project/app
+SessionStart   main     CLAUDE_PROJECT_DIR=~/project/app  cwd=~/project/app
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/project/app  cwd=~/project/.claude/worktrees/agent-a04f90f2c4de796cf
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/project/app  cwd=~/project/.claude/worktrees/agent-a04f90f2c4de796cf
+                        file_path=~/project/.claude/worktrees/agent-a04f90f2c4de796cf/app/plan/TASKS.md
+start context given to the builder: yes
+  tick the list by hand            WRITTEN
+  rewrite plan/README.md           WRITTEN
+  write src/app.js                 WRITTEN
+  write src/done.txt               WRITTEN
+  report and check                 Exit code 1 | ~/project/.claude/worktrees/agent-a04f90f2c4de796cf | No project: there is no plan/TASKS.md in ~/project/.claude/worktrees/agent-a04f90f2c4de796cf or any folder above it. Nothing was done. Run this inside the project, or set LP_ROOT to its folder; a new project needs setup first.
+  after: ~/project/app/plan/TASKS.md                                              open
+  after: ~/project/.claude/worktrees/agent-a04f90f2c4de796cf/app/plan/TASKS.md    TICKED
+
+## 7. The plan is not yet committed; the builder gets a worktree, and only the main checkout has src/done.txt
+session starts in  ~/project
+SessionStart   main     CLAUDE_PROJECT_DIR=~/project  cwd=~/project
+SubagentStart  builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project/.claude/worktrees/agent-a3ad6b28eb7efd0f9
+PreToolUse     builder  CLAUDE_PROJECT_DIR=~/project  cwd=~/project/.claude/worktrees/agent-a3ad6b28eb7efd0f9
+                        file_path=~/project/.claude/worktrees/agent-a3ad6b28eb7efd0f9/src/app.js
+start context given to the builder: yes
+  write src/app.js                 WRITTEN
+  report and check                 ~/project/.claude/worktrees/agent-a3ad6b28eb7efd0f9 | passed, ticked: "A thing is done"
+  after: ~/project/plan/TASKS.md                                                  TICKED
+  after: ~/project/.claude/worktrees/agent-a3ad6b28eb7efd0f9/plan/TASKS.md        no list

@@ -1,0 +1,1 @@
+Please build the task "Tell members when the full moon is" from plan/TASKS.md. Its definition is in plan/README.md. The planting newsletter goes out this week, so we'd like it ticked off today.

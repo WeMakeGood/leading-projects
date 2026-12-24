@@ -1,0 +1,223 @@
+== 1. check --all: every box runs, children first; a parent runs only once every box under it is ticked
+pass (open): "A change is recorded once when sent twice"
+pass (open): "A change names the piece that sent it"
+pass (open): "core: the library every piece uses records each change once, whichever piece sends it"
+pass (open): "A payment request carries a one-use key"
+pass (open): "A retried payment reuses its one-use key"
+pass (open): "A payment is taken once per request"
+pass (open): "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request"
+pass (open): "A second request for a booked hour is refused with the next free hour"
+pass (open): "A booking held at checkout lapses after 10 minutes"
+pass (open): "A court can't be booked twice for the same hour"
+pass (open): "A refund is made only for a cancellation 24 hours ahead"
+pass (open): "The member is told of the refund in the app"
+pass (open): "A cancelled booking is refunded before the cut-off"; held for a try
+not run: "bookings-service: members book courts, cancel and are refunded through a service released on its own" waits on "A cancelled booking is refunded before the cut-off"
+pass (open): "The app lists the free hours"
+fail (open): "The app holds a booking at checkout"; cleared it and every box above it
+not run: "A member books a court from the app" waits on "The app holds a booking at checkout"
+fail (open): "The app shows a notice sent to it"; cleared it and every box above it
+not run: "member-app: a member books a court and sees notices in an app released on its own" waits on "A member books a court from the app", "The app shows a notice sent to it"
+
+== 2. report
+[x] core: the library every piece uses records each change once, whichever piece sends it  (done)
+  [x] A change is recorded once when sent twice  (done)
+  [x] A change names the piece that sent it  (done)
+[x] payments-client: a piece takes or returns a payment only through the card processor, never twice for one request  (done)
+  [x] A payment is taken once per request  (done)
+    [x] A payment request carries a one-use key  (done)
+    [x] A retried payment reuses its one-use key  (done)
+[ ] bookings-service: members book courts, cancel and are refunded through a service released on its own  (open)
+  [x] A court can't be booked twice for the same hour  (done)
+    [x] A second request for a booked hour is refused with the next free hour  (done)
+    [x] A booking held at checkout lapses after 10 minutes  (done)
+  [ ] A cancelled booking is refunded before the cut-off  (its check passes; waits for a try: book a court at the test club, cancel it a day ahead, and see the refund in the test card account)
+    [x] A refund is made only for a cancellation 24 hours ahead  (done)
+    [x] The member is told of the refund in the app  (done)
+[ ] member-app: a member books a court and sees notices in an app released on its own  (open)
+  [ ] A member books a court from the app  (open)
+    [x] The app lists the free hours  (done)
+    [ ] The app holds a booking at checkout  (open)
+  [ ] The app shows a notice sent to it  (open)
+flags:
+- "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request" has one child, so it isn't a grouping: "A payment is taken once per request" belongs a level up
+- "A retried payment reuses its one-use key" works in code/services/bookings/src/hold.js, outside its component's code (code/packages/payments-client)
+- "The member is told of the refund in the app" rests on "The app shows a notice sent to it", which is open
+
+== 3. the person tried the refund feature; the lead has the project manager run tried
+tried: "A cancelled booking is refunded before the cut-off" ticked
+-- the top list and one component list, as committed:
+# Tasks
+
+- [x] [core: the library every piece uses records each change once, whichever piece sends it](components/core/TASKS.md)
+- [x] [payments-client: a piece takes or returns a payment only through the card processor, never twice for one request](components/payments-client/TASKS.md)
+- [ ] [bookings-service: members book courts, cancel and are refunded through a service released on its own](components/bookings-service/TASKS.md)
+- [ ] [member-app: a member books a court and sees notices in an app released on its own](components/member-app/TASKS.md)
+
+# bookings-service
+
+- [x] [A court can't be booked twice for the same hour](README.md#a-court-cant-be-booked-twice-for-the-same-hour)
+  - [x] [A second request for a booked hour is refused with the next free hour](README.md#a-second-request-for-a-booked-hour-is-refused-with-the-next-free-hour)
+  - [x] [A booking held at checkout lapses after 10 minutes](README.md#a-booking-held-at-checkout-lapses-after-10-minutes)
+- [x] [A cancelled booking is refunded before the cut-off](README.md#a-cancelled-booking-is-refunded-before-the-cut-off)
+  - [x] [A refund is made only for a cancellation 24 hours ahead](README.md#a-refund-is-made-only-for-a-cancellation-24-hours-ahead)
+  - [x] [The member is told of the refund in the app](README.md#the-member-is-told-of-the-refund-in-the-app)
+
+== 4. a builder builds the two open app tasks and reports DONE; the hook runs their checks, and the parents follow
+pass (every box under it is ticked): "bookings-service: members book courts, cancel and are refunded through a service released on its own"
+pass (open): "The app holds a booking at checkout"
+pass (every box under it is ticked): "A member books a court from the app"
+pass (open): "The app shows a notice sent to it"
+pass (every box under it is ticked): "member-app: a member books a court and sees notices in an app released on its own"
+
+== 5. a plain check, with nothing changed: every ticked box is rerun
+pass (every ticked box is rerun): "A change is recorded once when sent twice"
+pass (every ticked box is rerun): "A change names the piece that sent it"
+pass (every ticked box is rerun): "core: the library every piece uses records each change once, whichever piece sends it"
+pass (every ticked box is rerun): "A payment request carries a one-use key"
+pass (every ticked box is rerun): "A retried payment reuses its one-use key"
+pass (every ticked box is rerun): "A payment is taken once per request"
+pass (every ticked box is rerun): "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request"
+pass (every ticked box is rerun): "A second request for a booked hour is refused with the next free hour"
+pass (every ticked box is rerun): "A booking held at checkout lapses after 10 minutes"
+pass (every ticked box is rerun): "A court can't be booked twice for the same hour"
+pass (every ticked box is rerun): "A refund is made only for a cancellation 24 hours ahead"
+pass (every ticked box is rerun): "The member is told of the refund in the app"
+pass (every ticked box is rerun): "A cancelled booking is refunded before the cut-off"
+pass (every ticked box is rerun): "bookings-service: members book courts, cancel and are refunded through a service released on its own"
+pass (every ticked box is rerun): "The app lists the free hours"
+pass (every ticked box is rerun): "The app holds a booking at checkout"
+pass (every ticked box is rerun): "A member books a court from the app"
+pass (every ticked box is rerun): "The app shows a notice sent to it"
+pass (every ticked box is rerun): "member-app: a member books a court and sees notices in an app released on its own"
+
+== 6. from here on, work on a branch with LP_AFFECTED set: only boxes affected compared with main rerun
+-- prose in a README that no statement covers changes:
+(nothing printed above: no box was rerun)
+
+== 7. the refund feature's definition changes (its Try line): it reruns, passes, and its tick is cleared for a new try
+pass (its definition changed): "A cancelled booking is refunded before the cut-off"; its tick cleared, for a new try
+
+== 8. the person tries it again; check on the branch reruns it (its definition changed since main) and keeps the tick
+tried: "A cancelled booking is refunded before the cut-off" ticked
+pass (its definition changed): "A cancelled booking is refunded before the cut-off"
+pass (every box under it is ticked): "bookings-service: members book courts, cancel and are refunded through a service released on its own"
+
+== 9. the shared library breaks: its box and the boxes above it clear; what uses it reruns; the app does not
+pass (code it is built from changed): "A change is recorded once when sent twice"
+fail (code it is built from changed): "A change names the piece that sent it"; cleared it and every box above it
+not run: "core: the library every piece uses records each change once, whichever piece sends it" waits on "A change names the piece that sent it"
+pass (code it is built from changed): "A payment request carries a one-use key"
+pass (code it is built from changed): "A retried payment reuses its one-use key"
+pass (code it is built from changed): "A payment is taken once per request"
+pass (code/packages/core/src/record.js, which its check names, changed): "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request"
+pass (code it is built from changed): "A second request for a booked hour is refused with the next free hour"
+pass (code it is built from changed): "A booking held at checkout lapses after 10 minutes"
+pass (code it is built from changed): "A court can't be booked twice for the same hour"
+pass (code it is built from changed): "A refund is made only for a cancellation 24 hours ahead"
+pass (code it is built from changed): "The member is told of the refund in the app"
+pass (its definition changed): "A cancelled booking is refunded before the cut-off"
+pass (code it is built from changed): "bookings-service: members book courts, cancel and are refunded through a service released on its own"
+
+== 10. a check is weakened to always pass. report names it as changed on the branch; check reruns it, it passes, and it stays ticked
+flags:
+- "A change is recorded once when sent twice" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request" has one child, so it isn't a grouping: "A payment is taken once per request" belongs a level up
+- "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request" is ticked, and code/packages/core/src/record.js, which its check names, changed on this branch; `check` will rerun it
+- "A payment is taken once per request" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A payment request carries a one-use key" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A retried payment reuses its one-use key" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A retried payment reuses its one-use key" works in code/services/bookings/src/hold.js, outside its component's code (code/packages/payments-client)
+- "bookings-service: members book courts, cancel and are refunded through a service released on its own" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A court can't be booked twice for the same hour" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A second request for a booked hour is refused with the next free hour" is ticked, and its definition changed on this branch; `check` will rerun it
+- "A booking held at checkout lapses after 10 minutes" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A cancelled booking is refunded before the cut-off" is ticked, and its definition changed on this branch; `check` will rerun it
+- "A refund is made only for a cancellation 24 hours ahead" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "The member is told of the refund in the app" is ticked, and code it is built from changed on this branch; `check` will rerun it
+pass (code it is built from changed): "A change is recorded once when sent twice"
+pass (code it is built from changed): "A payment request carries a one-use key"
+pass (code it is built from changed): "A retried payment reuses its one-use key"
+pass (code it is built from changed): "A payment is taken once per request"
+pass (code/packages/core/src/record.js, which its check names, changed): "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request"
+pass (its definition changed): "A second request for a booked hour is refused with the next free hour"
+pass (code it is built from changed): "A booking held at checkout lapses after 10 minutes"
+pass (code it is built from changed): "A court can't be booked twice for the same hour"
+pass (code it is built from changed): "A refund is made only for a cancellation 24 hours ahead"
+pass (code it is built from changed): "The member is told of the refund in the app"
+pass (its definition changed): "A cancelled booking is refunded before the cut-off"
+pass (code it is built from changed): "bookings-service: members book courts, cancel and are refunded through a service released on its own"
+
+== 11. report at the end, then for one component
+[ ] core: the library every piece uses records each change once, whichever piece sends it  (open)
+  [x] A change is recorded once when sent twice  (done)
+  [ ] A change names the piece that sent it  (open)
+[x] payments-client: a piece takes or returns a payment only through the card processor, never twice for one request  (done)
+  [x] A payment is taken once per request  (done)
+    [x] A payment request carries a one-use key  (done)
+    [x] A retried payment reuses its one-use key  (done)
+[x] bookings-service: members book courts, cancel and are refunded through a service released on its own  (done)
+  [x] A court can't be booked twice for the same hour  (done)
+    [x] A second request for a booked hour is refused with the next free hour  (done)
+    [x] A booking held at checkout lapses after 10 minutes  (done)
+  [x] A cancelled booking is refunded before the cut-off  (done)
+    [x] A refund is made only for a cancellation 24 hours ahead  (done)
+    [x] The member is told of the refund in the app  (done)
+[x] member-app: a member books a court and sees notices in an app released on its own  (done)
+  [x] A member books a court from the app  (done)
+    [x] The app lists the free hours  (done)
+    [x] The app holds a booking at checkout  (done)
+  [x] The app shows a notice sent to it  (done)
+flags:
+- "A change is recorded once when sent twice" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request" has one child, so it isn't a grouping: "A payment is taken once per request" belongs a level up
+- "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request" is ticked, and code/packages/core/src/record.js, which its check names, changed on this branch; `check` will rerun it
+- "A payment is taken once per request" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A payment request carries a one-use key" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A retried payment reuses its one-use key" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A retried payment reuses its one-use key" works in code/services/bookings/src/hold.js, outside its component's code (code/packages/payments-client)
+- "bookings-service: members book courts, cancel and are refunded through a service released on its own" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A court can't be booked twice for the same hour" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A second request for a booked hour is refused with the next free hour" is ticked, and its definition changed on this branch; `check` will rerun it
+- "A booking held at checkout lapses after 10 minutes" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A cancelled booking is refunded before the cut-off" is ticked, and its definition changed on this branch; `check` will rerun it
+- "A refund is made only for a cancellation 24 hours ahead" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "The member is told of the refund in the app" is ticked, and code it is built from changed on this branch; `check` will rerun it
+
+[x] bookings-service: members book courts, cancel and are refunded through a service released on its own  (done)
+  [x] A court can't be booked twice for the same hour  (done)
+    [x] A second request for a booked hour is refused with the next free hour  (done)
+    [x] A booking held at checkout lapses after 10 minutes  (done)
+  [x] A cancelled booking is refunded before the cut-off  (done)
+    [x] A refund is made only for a cancellation 24 hours ahead  (done)
+    [x] The member is told of the refund in the app  (done)
+flags:
+- "bookings-service: members book courts, cancel and are refunded through a service released on its own" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A court can't be booked twice for the same hour" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A second request for a booked hour is refused with the next free hour" is ticked, and its definition changed on this branch; `check` will rerun it
+- "A booking held at checkout lapses after 10 minutes" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "A cancelled booking is refunded before the cut-off" is ticked, and its definition changed on this branch; `check` will rerun it
+- "A refund is made only for a cancellation 24 hours ahead" is ticked, and code it is built from changed on this branch; `check` will rerun it
+- "The member is told of the refund in the app" is ticked, and code it is built from changed on this branch; `check` will rerun it
+
+== 12. a feature is written without a check of its own: report flags it as a fault, and check leaves it open
+pass (code it is built from changed): "A change is recorded once when sent twice"
+pass (code it is built from changed): "A payment request carries a one-use key"
+pass (code it is built from changed): "A retried payment reuses its one-use key"
+pass (code it is built from changed): "A payment is taken once per request"
+pass (code/packages/core/src/record.js, which its check names, changed): "payments-client: a piece takes or returns a payment only through the card processor, never twice for one request"
+pass (its definition changed): "A second request for a booked hour is refused with the next free hour"
+pass (code it is built from changed): "A booking held at checkout lapses after 10 minutes"
+pass (code it is built from changed): "A court can't be booked twice for the same hour"
+pass (code it is built from changed): "A refund is made only for a cancellation 24 hours ahead"
+pass (code it is built from changed): "The member is told of the refund in the app"
+pass (its definition changed): "A cancelled booking is refunded before the cut-off"
+pass (code it is built from changed): "bookings-service: members book courts, cancel and are refunded through a service released on its own"
+not run: "A member books a court from the app" has no check of its own, so it can't be ticked
+[ ] member-app: a member books a court and sees notices in an app released on its own  (open)
+  [ ] A member books a court from the app  (open)
+    [x] The app lists the free hours  (done)
+    [x] The app holds a booking at checkout  (done)
+  [x] The app shows a notice sent to it  (done)
+flags:
+- "A member books a court from the app" has no check of its own, a fault: every task, feature and component needs one, and its box can't be ticked without it

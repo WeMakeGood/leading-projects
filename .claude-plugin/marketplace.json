@@ -1,0 +1,12 @@
+{
+  "name": "leading-projects",
+  "description": "Runs a software project with agents: first you make the list, then you do the list. Needs Node 18 or later and git on PATH (on Windows, Git for Windows).",
+  "owner": { "name": "Make Good" },
+  "plugins": [
+    {
+      "name": "leading-projects",
+      "source": "./plugin",
+      "description": "Runs a software project with agents: first you make the list, then you do the list. Needs Node 18 or later and git on PATH (on Windows, Git for Windows)."
+    }
+  ]
+}

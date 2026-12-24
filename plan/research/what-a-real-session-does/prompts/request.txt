@@ -1,0 +1,1 @@
+Can you add a function to src/time.js that turns a number of minutes into text like "1h 30m"?

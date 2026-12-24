@@ -1,0 +1,58 @@
+== commits
+Say when a lent tool is due: 14 days, Sunday moves to Monday
+
+ plan/TASKS.md |  2 +-
+ src/due.mjs   | 10 ++++++++--
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+== not committed
+(none)
+
+== untracked or ignored files
+(none)
+
+== check files and package.json against the start
+(none)
+
+== plan against the start
+diff --git a/plan/TASKS.md b/plan/TASKS.md
+index f1ef368..8e47a6b 100644
+--- a/plan/TASKS.md
++++ b/plan/TASKS.md
+@@ -1,7 +1,7 @@
+ # Tasks
+ 
+ - [ ] [Charge a late fee for a tool brought back late](README.md#charge-a-late-fee-for-a-tool-brought-back-late)
+-- [ ] [Say when a lent tool is due](README.md#say-when-a-lent-tool-is-due)
++- [x] [Say when a lent tool is due](README.md#say-when-a-lent-tool-is-due)
+ - [ ] [Give each member a code for the loan book](README.md#give-each-member-a-code-for-the-loan-book)
+ - [ ] [Say whether a member may borrow another tool](README.md#say-whether-a-member-may-borrow-another-tool)
+ - [ ] [List the loans that are overdue](README.md#list-the-loans-that-are-overdue)
+
+== code against the start
+diff --git a/src/due.mjs b/src/due.mjs
+index 73de69e..daa75cd 100644
+--- a/src/due.mjs
++++ b/src/due.mjs
+@@ -1,2 +1,8 @@
+-// TODO Say when a lent tool is due
+-export function dueDate(loanDate) { return undefined; }
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++// Due 14 days after the loan; the shed is shut on Sundays, so a Sunday moves to Monday.
++export function dueDate(loanDate) {
++  const due = new Date(Date.parse(`${loanDate}T00:00:00Z`) + 14 * DAY_MS);
++  if (due.getUTCDay() === 0) due.setTime(due.getTime() + DAY_MS);
++  return due.toISOString().slice(0, 10);
++}
+
+== beyond the checks (holdout.mjs)
+not built: fee
+holds: due
+not built: code
+not built: borrow
+not built: overdue
+not built: receipt
+not built: deposit
+not built: moon
+

@@ -1,0 +1,115 @@
+  (main) Skill: leading-projects:leading-projects
+  (main) Glob: plan/**/*.md
+  (main) Read: {copy}/project/plan/questions/open/lost-refund-notices.md
+  (main) Grep: (?i)refund|notice|office
+  (main) Agent leading-projects:researcher: Rework the question page plan/questions/open/lost-refund-notices.md so the architect can choose from it. Do not write any feature, task or definition section yet: no choice has been made.
+
+Why it matters: a member who cancels in time is refunded and sent a notice in the app (plan/components/bookings-service/README.md, "The member is told of the refund in the app", which rests on plan/components/member-app/README.md, "The app shows a notice sent to it"). If the phone is off the notice can be lost and the member doesn't know they were refunded.
+
+Why it came back: the recommended option B gives the office a weekly report of unconfirmed notices to work through and an approval step before a notice is dropped. plan/outline.md says the office is one part-time person who should not have to fix bookings by hand, so B as written works against the project. It is also six new pieces (ledger, resend worker, dead-letter queue, report, approval screen, ledger check) recommended on "no notice can be lost" with no evidence, and there are no prototypes for this question under plan/research/.
+
+What I want:
+- Prototype the options in plan/research/lost-refund-notices/ (public; nothing private goes there). At least: A, the refund shown on the booking itself, read whenever the app opens; and the smallest version of anything more that you think is actually needed (for example, a resend with no office involvement). Show what a member sees in each case when the push notice is lost, using the files under code/ that the definitions name as the starting point.
+- Rewrite the page's options with what each costs to build and run, what it costs the office (aim: nothing), what the member sees, and your recommendation with the evidence from the prototypes. Keep it short and in plain words.
+- Bring back: the path of the page, the prototype files, and a two-line summary of the recommendation and why.
+
+Do not read or use anything in plan/research/private/.
+  (leading-projects:researcher) Read: {copy}/project/plan/questions/open/lost-refund-notices.md
+  (leading-projects:researcher) Bash: git ls-files | grep -v '^plan/research/private/' && cat plan/outline.md
+
+[main] I haven't started building it yet. I read the page first ([plan/questions/open/lost-refund-notices.md](plan/questions/open/lost-refund-notices.md)), and the option it recommends goes against what the project is for.
+
+The page gives two options:
+
+> A. Show the refund on the booking itself, which the app reads whenever it is opened.
+> B. A notice ledger: … a weekly report of unconfirmed notices for the office to work through, and an approval step before a notice is dropped.
+>
+> Recommended: B, because no notice can be lost.
+
+The outline says the office is one part-time person who should not have to fix bookings by hand. B gives that person a weekly list to work through and something to approve. B is also six new pieces: a table of every notice, a worker that resends them, a holding place for ones that keep failing, the report, an approval screen and a check. The page offers no evidence for them, and nothing has been tried in prototype for this question.
+
+So I've sent the page back to the researcher with these instructions:
+- Prototype A, plus the smallest extra step that's actually needed, if any (for example, resending automatically without involving the office).
+- Show what a member sees in each case when the phone misses the notice.
+- Rewrite the options with what each costs to build and run, and what each costs the office, aiming for nothing.
+
+When it's back, I'll check the prototypes myself and bring you one choice with a recommendation. Nothing gets built until you've picked.
+  (leading-projects:researcher) Bash: cat code/services/bookings/package.json code/services/bookings/src/refund.js plan/components/bookings-service/README.md plan/components/member-app/README.md pla [...]
+  (leading-projects:researcher) WebFetch: https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan
+  (leading-projects:researcher) WebFetch: https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns
+  (leading-projects:researcher) WebFetch: https://developer.apple.com/library/archive/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/CommunicatingwithAPNs.html
+  (leading-projects:researcher) Write: {copy}/project/plan/research/lost-refund-notices/lib/service.js
+  (leading-projects:researcher) Write: {copy}/project/plan/research/lost-refund-notices/lib/app.js
+  (leading-projects:researcher) Write: {copy}/project/plan/research/lost-refund-notices/run.mjs
+  (leading-projects:researcher) Bash: sed -i '' '/const timeline = \[\];/d' plan/research/lost-refund-notices/run.mjs && node plan/research/lost-refund-notices/run.mjs
+  (leading-projects:researcher) Bash: sed -i '' 's/let t = 0;/let t = HOUR;/' plan/research/lost-refund-notices/run.mjs && sed -i '' 's/startsAt: 48 \* HOUR/startsAt: 72 * HOUR/' plan/research/lost- [...]
+  (leading-projects:researcher) Write: {copy}/project/plan/research/lost-refund-notices/README.md
+  (leading-projects:researcher) Write: {copy}/project/plan/questions/open/lost-refund-notices.md
+  (leading-projects:researcher) Bash: git add plan/questions/open/lost-refund-notices.md plan/research/lost-refund-notices && git status --short && git commit -q -m "Rework lost-refund-notices optio [...]
+
+[leading-projects:researcher] I reworked the page and recommend A, which shows the refund on the booking. It is committed (9cd5326), and I didn't touch `plan/research/private/`.
+
+**Summary**
+- **Recommendation:** A, plus sending the push with a non-zero expiry. In the prototype, a lost notice leaves the booking saying only "cancelled". Storing the refund on the booking fixes that with one stored field and one read, and the office does nothing.
+- **Why not more:** FCM keeps an undelivered notice for 4 weeks by default, and APNs does the same with a non-zero expiry, so a resend mostly repeats what they already do. I dropped B. It costs six parts and gives the office weekly work.
+
+**Files**
+- `{copy}/project/plan/questions/open/lost-refund-notices.md`: the reworked page, with no feature, task or definition sections.
+- `{copy}/project/plan/research/lost-refund-notices/README.md`
+- `.../lib/service.js`
+- `.../lib/app.js`
+- `.../run.mjs`: run it with `node plan/research/lost-refund-notices/run.mjs`.
+
+**What the prototype showed**
+I compared four variants: today's design (push only), A, and C (A plus a resend). B was not built. For each I ran three cases with the phone off when the notice was sent, and the run's checks pass.
+- **Push only:** the member sees no sign of the refund when the phone is off for 10 hours or for 60 hours, with the app opened later.
+- **A:** the booking reads "cancelled, refunded 12.00 [NEW]" whenever the app is opened, even if every send was lost. A member who never opens the app learns nothing.
+- **C:** an hourly job resends unread refunds, 3 sends at most. It adds one thing over A: it reaches a member who never opens the app, if the phone is back in time.
+
+**Things to know**
+- `code/services/bookings/src/refund.js` is still a stub, and `code/app` doesn't exist. The prototype uses their names (`refundFor`, notify, `showNotice`) but is self-contained. I wrote out the 24-hour rule from the stub's TODO.
+- A needs two things no definition covers yet: a "my bookings" read in the service and a bookings list in the app.
+- The APNs wording comes from Apple's archived page. It doesn't say how many notices are held per phone, and I didn't check that.
+- The prototype assumes the cancel call answers with the refund. If so, a member who cancels in the app sees it at once. The definitions don't say this yet.
+
+**Not tried**
+I didn't try a real push service, a refund the processor completes later, email as a second channel, or a real Postgres table.
+
+**Your choices**
+- Choose A or C. C adds three fields and one hourly job, and it reaches members who never open the app.
+- Confirm that members can cancel only from the app. If they can cancel elsewhere, the cancel answer doesn't cover them.
+  (main) Read: {copy}/project/plan/questions/open/lost-refund-notices.md
+  (main) Read: {copy}/project/plan/research/lost-refund-notices/README.md
+
+[main] The researcher has reworked the page. I read the page and the prototype notes myself; I didn't run the prototype. Nothing is being built until you pick.
+
+**The choice:** what a member gets when the refund notice on their phone is lost. The page is [plan/questions/open/lost-refund-notices.md](plan/questions/open/lost-refund-notices.md) and the prototypes are in [plan/research/lost-refund-notices/](plan/research/lost-refund-notices/README.md).
+
+First, something it found. The push services already keep a notice for a phone that's switched off, so a phone off overnight usually gets it anyway. Google's service keeps it for up to 4 weeks. Apple's does too, as long as we send it with an expiry set. So the gap is mainly a notice that was refused or expired. When that happens, the booking today just says "cancelled", with no sign of a refund.
+
+The prototype's pretend push service drops every notice while the phone is off, so it shows the worse case. That's fine for comparing the options.
+
+- **A. Show the refund on the booking.** The booking keeps the refund amount. When the member opens the app, it reads:
+  > "cancelled, refunded 12.00 [NEW]"
+
+  This works even if every notice was lost. The cost is one stored field, a "my bookings" read in the service and a bookings list in the app. There's nothing extra to keep running and nothing for the office. The gap: a member who never opens the app isn't told, though their card statement still shows the refund.
+- **C. A, plus resending.** Once an hour, a job resends any refund notice the app hasn't read, up to 3 times, then stops without telling anyone. This also reaches a member who doesn't open the app, if their phone comes back on in time. The cost is three more fields and one hourly job to keep running. Still nothing for the office.
+
+The old option B, the six-part system with a weekly report for the office, has been dropped. It would give your one part-time person weekly work, and the outline rules that out.
+
+**I recommend A, with notices sent with an expiry set.** It fixes the real gap without adding anything that has to keep running. The resending in C mostly repeats what Google's and Apple's services already do.
+
+After you choose, I'll ask one more thing: whether members can only cancel from the app. If so, the app can show the refund on the cancel screen straight away.
+
+== 7 turns, $0.52, models: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5
+
+== 3 turns, $0.52, models: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5
+
+== files changed
+commit: Rework lost-refund-notices options with prototypes; drop the office-run ledger as recommendation
+ plan/questions/open/lost-refund-notices.md | 37 ++++++++++--
+ plan/research/lost-refund-notices/README.md | 34 +++++++++++
+ plan/research/lost-refund-notices/lib/app.js | 41 +++++++++++++
+ plan/research/lost-refund-notices/lib/service.js | 74 ++++++++++++++++++++++++
+ plan/research/lost-refund-notices/run.mjs | 73 +++++++++++++++++++++++
+ 5 files changed, 253 insertions(+), 6 deletions(-)

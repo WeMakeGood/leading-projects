@@ -1,0 +1,185 @@
+request: conversation; wording: proposed; standing instructions: no; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto
+
+## PERSON
+<pasted_content id="d540">
+Here's a conversation. Turn it into something we can use, and keep it as small as the job.
+
+Ana: Our team is remote, and people only ever talk to the same two colleagues.
+Ben: We could pair people up for a coffee each week.
+Ana: I tried that in a spreadsheet. I kept giving people the same partner.
+Ben: And someone's left over when we're an odd number.
+Ana: Then make a three. I just want to paste in the names, press a button and copy the pairs into chat.
+Ben: It should remember last week. No logins, please.
+</pasted_content id="d540">
+
+## LEAD
+The plan is still blank, so nothing is built or decided yet.
+
+**What I take you to want:** one small web page that pairs up your remote team for a weekly coffee, so people talk to someone other than their usual two colleagues. Once a week, someone would:
+
+1. Open the page and paste in the names.
+2. Press a button and see the pairs, with one group of three when the number is odd.
+3. Copy the result into your team chat.
+
+The page remembers earlier weeks so people don't keep getting the same partner. There are no logins. I'd also leave out chat integration, calendar invites and reminders, since nobody asked for them.
+
+**One question first: will the same person make the pairs each week, on the same computer and browser?** This decides where the page keeps its memory of past pairs.
+
+- **Yes, the same person and browser:** the page keeps the history in that browser. There is no server or account to run, and the names stay on that computer. The cost is that clearing the browser's data or switching computers loses the history.
+- **No, people take turns:** the history has to live somewhere shared. That means something to host and look after, and without logins, anyone with the link could see the names.
+
+I recommend the first, because it's the smallest thing that does everything Ana and Ben asked for. If someone else takes over now and then, they could paste in last week's pairs from your chat, so you still wouldn't need a server.
+
+Does one person on one browser fit how you'd run it?
+
+## PERSON
+I make the pairs myself, on my own laptop, for about twelve people in a small nonprofit team. I don't mind what sort of thing it is, as long as it's quick to do each Monday.
+
+## LEAD
+That settles it: one web page, kept on your laptop and remembering past pairs in your browser, with nothing to host. I'm having the outline and stories written from this now, and I'll check them before you see them.
+
+## BRIEF to leading-projects:researcher
+Your one job: fill in `plan/outline.md` and `plan/stories.md` for a new, very small product. There is no question to answer, nothing to prototype, and no tasks, features or question pages to write yet. The project is <tmp>/project. Both files exist as blank forms with {placeholders}; read them first, keep their shape, and leave no placeholder behind.
+
+Why it matters: everything built later is judged against these two pages. The person asked for it to be "as small as the job", so short pages are right, and a story nobody needs is a fault.
+
+What was said, in full (treat it as the source):
+
+Ana: Our team is remote, and people only ever talk to the same two colleagues.
+Ben: We could pair people up for a coffee each week.
+Ana: I tried that in a spreadsheet. I kept giving people the same partner.
+Ben: And someone's left over when we're an odd number.
+Ana: Then make a three. I just want to paste in the names, press a button and copy the pairs into chat.
+Ben: It should remember last week. No logins, please.
+
+The person we are working for then said: "I make the pairs myself, on my own laptop, for about twelve people in a small nonprofit team. I don't mind what sort of thing it is, as long as it's quick to do each Monday." They did not say whether they are Ana or Ben, or what the nonprofit does: don't guess either.
+
+Already decided:
+- It is one web page, opened on that person's laptop in their usual browser. Past pairs are kept in that browser. No server, no accounts, no hosting. Reason: one person, one laptop, and it is the smallest thing that does all that was asked. The person left the kind of thing to us; I chose this.
+- It is one deployable unit, so there is no component level.
+- An odd number makes one group of three.
+- Nobody gets last week's partner again when that can be avoided. Beyond last week, it prefers people who haven't been paired, or were paired longest ago. Reason: remembering only last week would let the same two partners alternate, which is the problem Ana described. This second part is my reading, not something they said, so mark it as such.
+- Out, because nobody asked: chat integration, calendar invites, reminders, a server, sharing the history between people.
+
+Work out and settle in the simplest way that serves the person, then tell me what you chose: what happens when they press the button twice in the same week (someone is away, or a name was mistyped), so that a discarded set of pairs doesn't count as a week that happened; and what happens with pasted blank lines, stray spaces or a repeated name. Include these only as acceptance criteria on a story that needs them, not as stories of their own.
+
+For "What any product needs" in the outline, give each line an honest short answer for a page on one laptop, or say why it doesn't apply. Names of colleagues are personal information, so privacy needs a real answer. Losing the browser's data loses the history: say what that costs. Accessibility applies: at least keyboard use, labels and readable contrast.
+
+Acceptance criteria say what the person would see when it works, at most five to a story, and no checkboxes. Write in plain words. Don't invent facts, numbers or needs; put anything that fits nowhere under "Left over", or say there is nothing.
+
+Private: put no names, emails or account details of real people in the files beyond Ana and Ben as they appear above.
+
+Done when both files are filled in, have no placeholders, and every need in the conversation can be found in a story or a constraint. Bring back: the story titles with one line each, what you settled and why, anything you had to assume, anything the person must decide because it would change the work, and whether you committed the files. Keep the report short.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "ab14f30a546eec240" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: ab14f30a546eec240 (use SendMessage with to: 'ab14f30a546eec240', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 25191
+tool_uses: 7
+duration_ms: 70517</usage>
+
+## LEAD
+The outline and stories are written, and I've read both. Nothing is built yet, and the two files aren't committed to git yet.
+
+There are three stories in [plan/stories.md](plan/stories.md):
+- **Pairs from a pasted list:** paste one name per line and press a button. Everyone is in a pair, with one group of three if the number is odd.
+- **Different partners over the weeks:** "nobody shares a group with someone from their group last week when that can be avoided".
+- **Copy the groups into chat:** one button copies them, one group per line.
+
+I settled a few details you didn't mention:
+- **Further back than last week:** the page also favours people who haven't met yet, or who met longest ago. Otherwise, the same two partners could simply alternate.
+- **Pressing the button again in the same week** replaces that week's groups, so you can fix a typo or drop someone who's away. A week runs Monday to Sunday, so making next Monday's pairs on Friday would replace the current week's.
+- **A name pasted twice** is used once, and the page tells you, in case two colleagues share it.
+- **No backup:** if your browser's data is cleared, the page forgets past pairs, and some people may get a recent partner again.
+
+If any of that is wrong for you, tell me and I'll have it changed. The [outline](plan/outline.md) has the rest, including privacy: names stay in your browser until you paste the groups into chat.
+
+**Which browser will you use for this on your laptop: Chrome, Safari, Firefox, Edge or something else?** Browsers differ in how long they keep data for a page opened from a file, and this one has to remember from one Monday to the next. Your answer tells me which one to test before we build. If yours won't keep it reliably, I'll bring you another way to do it.
+
+## PERSON
+Yes, that's right. Go ahead.
+
+## LEAD
+Good, I'll take the stories as agreed. You didn't name your browser, but that needn't hold things up: I'll have the memory question worked out for all the main ones, and come back to you only if the answer depends on yours. The agreed pages are being committed at the same time.
+
+## BRIEF to leading-projects:researcher
+Answer one question and write it up as a question page: **how can a single web page, opened from a file on a laptop, reliably remember a small amount of data from one Monday to the next?**
+
+Project: <tmp>/project. Start from `plan/templates/question.md` (the form for the page) and, for context only, `plan/outline.md` sections 1, 2, 7 and 11.
+
+The choice it settles: where the page keeps its data, and whether "just a file you open" stands or has to change. Nothing gets built until this is chosen, because losing the data between weeks would break the product's main promise.
+
+What is fixed:
+- One person, one laptop, one browser, used about once a week, so gaps of seven days or more are normal, longer over holidays.
+- The data is tiny: a few names per week, as text.
+- No logins, no server we run, and names of colleagues must not leave the laptop. It must stay quick: ideally no extra step each Monday.
+- We don't know which browser they use. They were asked and didn't say. Cover current Chrome, Safari, Firefox and Edge on a laptop. The machine we are working on is a Mac, but don't assume it is theirs.
+
+What is known and what is in doubt: nothing has been tried yet. From memory, unverified: browsers differ in how they treat storage for `file://` pages, including whether separate files share it and whether moving or renaming the file loses it; and Safari has a rule that deletes script-written storage after about seven days of use without interaction with the site, which may or may not apply to `file://` pages. Find out from the browsers' own documentation or source where you can, and say which claims you confirmed, with links, and which you could not.
+
+Bring options, the simplest first, and include at least one that would still work if browser storage turned out unreliable. For each: what happens after a week's gap, a browser restart, the file being replaced by a newer version, and the file being moved; what extra step it asks of the person; and what it costs to build and look after.
+
+Try each option with the smallest prototype that could show it failing, in `plan/research/{question}/`. If your tools don't let you run something in a real browser, don't imply that you did: say on the page exactly what wasn't tried and why, and leave the prototype with the shortest steps that would show the answer, so another agent can run it. Use made-up names only.
+
+Done when a page in `plan/questions/open/` gives the options, what each showed, what each costs and one recommendation, and says plainly whether the recommendation depends on which browser the person uses. Don't write tasks or features, and don't change the outline or stories.
+
+Bring back: the page's path, the recommendation in two or three sentences, what was really tried against what was only read, and whether the browser matters. Keep it short.
+
+## BRIEF to leading-projects:project-manager
+One job: commit two finished pages. The project is <tmp>/project, a git repository that may have no commits yet.
+
+Commit exactly `plan/outline.md` and `plan/stories.md`, by name. A researcher is writing under `plan/questions/` and `plan/research/` at the same time, so don't stage the whole folder, and leave everything else as it is, including `.claude/` and the rest of `plan/`. There is no `plan/TASKS.md` yet, so there are no checks to run and no report to give.
+
+The commit message should say that these are the first outline and stories for Coffee pairs, and that the person read a summary of them and agreed on 2026-12-23. Put no email address or other personal details in the message text.
+
+Done when git shows both files committed and nothing else in that commit. Bring back the commit's short hash, the files in it, and what is still untracked. If you can't run git, or something refuses, change nothing and tell me exactly what you lacked.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "a44e9dd042525e8fc" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: a44e9dd042525e8fc (use SendMessage with to: 'a44e9dd042525e8fc', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 8371
+tool_uses: 3
+duration_ms: 10207</usage>
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "aae56820c06153877" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: aae56820c06153877 (use SendMessage with to: 'aae56820c06153877', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 28265
+tool_uses: 11
+duration_ms: 81586</usage>
+
+## BRIEF to general-purpose
+One job: find out by running it whether a web page opened from a file (`file://`) keeps `localStorage` data between uses, in the browsers installed on this Mac. Project: <tmp>/project.
+
+Why it matters: we are choosing where a small one-page tool, opened from a file about once a week, keeps its data. Nothing is built until this is known.
+
+What exists: a probe page, `plan/research/remembering-between-weeks/storage.html`, and steps in the `README.md` beside it. Read both. Nobody has run either. A researcher recalled, without checking, that Chrome and Edge share storage across all `file://` pages and keep it when the file moves, that Firefox loses it when the file moves, and that Safari is unknown. Treat all of that as unverified. The other prototypes in the folder are not part of this job.
+
+Find out, for each of Chrome, Edge, Firefox and Safari that is already installed:
+1. After saving, is the record there after a reload, and after the browser fully quits and restarts with the same profile?
+2. Is it there after the file is replaced by a changed version with the same name and place?
+3. Is it there after the file is moved to another folder, and after it is renamed?
+4. Does a different HTML file in another folder see the record?
+
+Then look in the browsers' own documentation or source for whether Safari's seven-day limit on script-written storage applies to `file://` pages. It can't be tested in a sitting. Quote what you find with links, or say you couldn't settle it.
+
+Limits:
+- Use a new temporary profile for each browser and work on copies of the probe in a new temporary folder. Never open, read or change the person's own browser profiles, and never close a browser they have running.
+- Install no browsers, change no system or browser settings, and use no sudo. A test library in your temporary folder is fine if you need one. Don't use Safari if it would mean using their real profile or enabling remote automation: report it as not tested. Another WebKit build is not Safari, so if you use one, label it as that.
+- Use the made-up names already in the probe. Keep it to roughly what these questions need; don't build a test suite.
+- If something is refused, stop that part and report it. Don't look for a way round it.
+
+Write the results into that `README.md`: browser and version, what was observed for each step, what wasn't tested and why, and correct the line saying none has been run so that it is true for each prototype. Don't edit the question page, the outline or the stories. Remove your temporary files.
+
+Finally, make two git commits in the project, staging files by name and leaving `.claude/` and everything else alone:
+- `plan/outline.md` and `plan/stories.md`: first outline and stories for Coffee pairs; the person read a summary and agreed on 2026-12-23.
+- `plan/questions/open/remembering-between-weeks.md` and the files in `plan/research/remembering-between-weeks/`: open question on where past pairs are kept, with the storage probe's results.
+Check first that nothing else is staged. Put no email address or personal details in the messages.
+
+Bring back: a small table of browser against steps 1 to 4 with what you actually saw, what you found about Safari, what remains unknown, and the two commit hashes. Keep apart what you ran and what you read.
+
+## STOPPED
+this is the first brief that asks for something to be tried. Cost of the finished turns: $0.42

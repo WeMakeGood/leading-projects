@@ -1,0 +1,696 @@
+brief: large; run: large-1; started: 2026-12-23T16:41:57.121Z
+
+model: claude-sonnet-5-6; Claude Code 2.1.355; mode: auto; effort set: high
+tools: Bash, CronDelete, CronList, Edit, EnterWorktree, ExitWorktree, ListAgents, Monitor, NotebookEdit, PublishPlugin, PushNotification, Read, ReportFindings, SavePlugin, ScheduleWakeup, ShareOnboardingGuide, Skill, TaskStop, ToolSearch, WebFetch, WebSearch, Workflow, Write
+
+## Bash  (+2s)
+ls -R plan && cat plan/templates/question.md plan/stories.md && git log --oneline | head; which python3 sqlite3 node docker; python3 --version; sqlite3 --version
+
+  -> components
+outline.md
+questions
+research
+stories.md
+templates
+
+plan/components:
+
+plan/questions:
+decided
+open
+
+plan/questions/decided:
+
+plan/questions/open:
+
+plan/research:
+
+plan/templates:
+component.feature
+question.md
+README.md
+schema.json
+TASKS.md
+---
+status: {open | accepted}
+date: {date}
+decision-makers: {role}
+---
+
+# {Short title: the choice made}
+
+## Context and Problem Statement
+{The situa [... 2564 more characters]
+
+## Bash  (+12s)
+docker info --format '{{.ServerVersion}} {{.OSType}} {{.Architecture}} {{.KernelVersion}} cpus={{.NCPU}} mem={{.MemTotal}}' 2>&1 | head; docker ps --format '{{.Names}} {{.Image}}'; docker images --format '{{.Repository}}:{{.Tag}}' | head -30
+
+  -> 29.8.2 linux aarch64 7.2.12-orbstack-00394-gbecdd6130068 cpus=12 mem=16818667520
+[the machine's own Docker images, left out]
+
+## ToolSearch  (+17s)
+{"query":"select:WebFetch,WebSearch,TaskStop,Monitor"}
+
+  -> 
+
+
+
+
+## WebFetch  (+20s)
+{"url":"https://mosquitto.org/man/mosquitto-conf-5.html","prompt":"Quote verbatim the descriptions and defaults of: persistence, autosave_interval, autosave_on_changes, max_queued_messages, max_queued_bytes, max_inflight_messages, persistent_client_expiration, queue_qos0_messages, message_expiry, retry_interval, bridge cleansession, local_cleansession, upgrade_outgoing_qos, plugin persist sqlite, persistence plugins."}
+
+## WebFetch  (+21s)
+{"url":"https://docs.nats.io/nats-concepts/jetstream","prompt":"Quote verbatim what it says about persistence, fsync, sync_interval default, power failure, exactly once, message deduplication window default, consumer acks."}
+
+## WebFetch  (+21s)
+{"url":"https://jepsen.io/analyses/nats-2.12.1","prompt":"Summarize findings about data loss on power failure, sync_interval default, and fixes; quote key sentences."}
+
+## WebFetch  (+22s)
+{"url":"https://www.sqlite.org/pragma.html#pragma_synchronous","prompt":"Quote verbatim the synchronous pragma description for FULL, NORMAL, EXTRA, and durability in WAL mode, default."}
+
+## WebFetch  (+23s)
+{"url":"https://docs.couchdb.org/en/stable/replication/intro.html","prompt":"Quote verbatim about replication surviving network failure, continuous replication persisting across restarts, _replicator database, retries, conflicts."}
+
+  -> This page doesn't cover fsync, `sync_interval` defaults, power-failure behavior, exactly-once delivery, or the deduplication window default. For those, you'd need the JetStream reference docs or the linked deep dive.
+
+**Persistence:**
+> "JetStream adds a persistence layer on top, giving you at-least-once delivery"
+
+> "messages survive restarts and can be replayed."
+
+**Consumer acks:**
+> "An acknow [... 111 more characters]
+
+  -> **EXTRA (3):**
+> EXTRA synchronous is like FULL with the addition that the directory containing a rollback journal is synced after that journal is unlinked to commit a transaction in DELETE mode. EXTRA provides additional durability if the commit is followed closely by a power loss. Without EXTRA, depending on the underlying filesystem, it is possible that a single transaction that commits right b [... 3120 more characters]
+
+  -> **Network failure:** The page doesn't cover network failures or retries. It only addresses crashes: checkpoint documents on the destination let a restarted task resume where it stopped.
+
+**Continuous replication and restarts:** The page doesn't say whether continuous replications survive restarts. It does say that with `continuous` set to true, the task "will wait for new changes to appear until t [... 565 more characters]
+
+  -> **Power failure and data loss**
+- Jepsen simulated power failures with LazyFS, which drops writes not yet flushed with `fsync`. In one run, NATS "caused NATS to lose roughly thirty seconds of writes," or 131,418 of 930,005 messages.
+- Because the flush interval is long, killing nodes one at a time can also cause loss if the failures occur within a few seconds of each other. In one run, this delete [... 1207 more characters]
+
+  -> **persistence**
+- Description: "If true, then built-in persistence is enabled. It is recommended that a plugin based persistence is used instead."
+- Default: "Defaults to false."
+
+**autosave_interval**
+- Description: "The number of seconds that mosquitto will wait between each time it saves the in-memory database to disk."
+- Default: "Defaults to 1800 seconds (30 minutes)."
+
+**autosave_on_changes* [... 2725 more characters]
+
+## WebFetch  (+49s)
+{"url":"https://raw.githubusercontent.com/dsrhaslab/lazyfs/main/README.md","prompt":"Quote build steps, dependencies, how to mount, config toml, the fifo command to clear unsynced cache, and limitations."}
+
+## WebFetch  (+50s)
+{"url":"https://docs.couchdb.org/en/stable/config/couchdb.html","prompt":"Quote verbatim anything about delayed_commits, fsync, file sync, database_dir, durability."}
+
+## WebSearch  (+51s)
+{"query":"mosquitto 2.1 persist-sqlite plugin mosquitto_persist_sqlite documentation sync option power loss","mode":"standard"}
+
+## WebFetch  (+51s)
+{"url":"https://docs.nats.io/running-a-nats-service/configuration","prompt":"Quote the jetstream sync_interval setting, default, and anything about duplicate_window."}
+
+## WebFetch  (+52s)
+{"url":"https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html","prompt":"Quote what section 4.1 Session State and 4.3.3 QoS 2 say about storing session state, and whether the spec guarantees it survives power failure; also message expiry interval and session expiry interval."}
+
+  -> The page doesn't cover `sync_interval` or `duplicate_window`, so I can't give their defaults or behavior from this content.
+
+The only JetStream entries on this page are:
+
+- **`jetstream`**: type `(multiple)`, default `false`, reloadable with caveats (see its property page).
+- **`store_dir`**: "Directory to use for file-based JetStream storage." Type `string`, no default listed, reloadable with cav [... 203 more characters]
+
+  -> The page doesn't mention `delayed_commits`, `fsync`, file sync, or durability. It does cover `database_dir`:
+
+> "Specifies location of CouchDB database files (*.couch named)."
+
+> "This location should be writable and readable for the user the CouchDB service runs as (couchdb by default)."
+
+  -> Web search results for query: "mosquitto 2.1 persist-sqlite plugin mosquitto_persist_sqlite documentation sync option power loss"
+
+Links: [{"title":"mosquitto.org","url":"https://mosquitto.org/documentation/persistence/sqlite/"},{"title":"www.eclipse.org","url":"https://www.eclipse.org/lists/mosquitto-dev/msg02693.html"},{"title":"www.eclipse.org","url":"https://www.eclipse.org/lists/mosquitto-dev [... 3471 more characters]
+
+  -> The provided text is cut off after section 3.2.2.2, so I can't quote sections 4.1 (Session State) or 4.3.3 (QoS 2). I can answer the other parts from the visible text.
+
+**Session Expiry Interval (section 3.1.2.11.2)**
+
+- Storage: The Client and Server "MUST store the Session State after the Network Connection is closed" if the interval is greater than zero. The text says the Session State must be  [... 1281 more characters]
+
+  -> ## Build Steps
+
+Build the caching library first, then LazyFS:
+
+- `cd libs/libpcache && ./build.sh && cd -`
+- `cd lazyfs && ./build.sh && cd -`
+
+## Dependencies
+
+- C++17 compliant compiler and CMake. The page lists "cmake: 3.16.3" and "g++: 9.4.0" as versions used in development.
+- Install with `sudo apt install g++ cmake`.
+- FUSE 3: `sudo apt install libfuse3-dev libfuse3-3 fuse3`.
+- Enable `allow [... 2053 more characters]
+
+## SAID
+I'm reading the primary docs for the three candidate methods. Next I'll build a test that cuts power for real, by discarding unflushed disk writes, and run each candidate through it.
+
+## WebFetch  (+66s)
+{"url":"https://mosquitto.org/documentation/persistence/sqlite/","prompt":"Quote verbatim the whole page: sync option, flush_period, default values, caveats."}
+
+## WebFetch  (+67s)
+{"url":"https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html","prompt":"Quote section 4.1 Session State including 4.1.1 Storing Session State, and section 4.3.3 QoS 2.","offset":100000}
+
+## WebFetch  (+67s)
+{"url":"https://docs.nats.io/reference/config/jetstream/","prompt":"Quote the sync_interval setting and default."}
+
+## WebFetch  (+68s)
+{"url":"https://docs.nats.io/using-nats/developer/develop_jetstream/model_deep_dive","prompt":"Quote message deduplication and duplicate window default."}
+
+## WebFetch  (+68s)
+{"url":"https://docs.couchdb.org/en/stable/replication/protocol.html","prompt":"Quote verbatim about ensure_full_commit, checkpoints (_local docs), how replication resumes after failure, and idempotence / revisions already present (_revs_diff)."}
+
+  -> **`sync_interval`**
+
+- **Description:** "Defines the internal to force sync file-based stream and consumer data to disk." The page also says: "If a value `always` is used, a explicit sync will occur on every write."
+- **Default:** `2m`
+
+  -> This page doesn't mention message deduplication or a duplicate window default.
+
+It's the Learn index, and it describes the JetStream deep dive only as covering "streams, consumers, and the acknowledgment loop." The [Reference](/reference/) section is described as an "Exhaustive, versioned catalog of every configuration option," so the duplicate window default is likely documented there. The [JetSt [... 105 more characters]
+
+  -> The excerpt you provided doesn't include sections 4.1 (Session State), 4.1.1 (Storing Session State), or 4.3.3 (QoS 2). It covers CONNACK through the start of AUTH (section 3.15), so I can't quote those sections. If you paste the part of the page that contains them, I can quote from it.
+
+The excerpt does contain some references to those sections:
+
+- In section 3.3.2.3.3 (Message Expiry Interval):  [... 591 more characters]
+
+  -> I can't reproduce the whole page verbatim because quotes are capped at 125 characters. Here are the key passages, with the rest paraphrased.
+
+**Sync option (`plugin_opt_sync`)**
+- Quoted: "The `plugin_opt_sync` option can be set to `extra`, `full`, `normal`, or `off`, with a default of `normal`."
+- Quoted: "This option controls how hard sqlite works to ensure data is on the disk before continuing. [... 1245 more characters]
+
+  -> **ensure_full_commit (§2.4.2.5.4)**
+- After each batch uploads, the Replicator calls `POST /{db}/_ensure_full_commit` so the data is durable: "to ensure that every transferred bit is laid down on disk or other *persistent* storage place."
+- The Target replies with a 201 and a body that includes `ok` and `instance_start_time`.
+
+**Checkpoints in _local docs (§2.4.1.3, §2.4.2.5.5, §2.4.6.1)**
+- The R [... 1430 more characters]
+
+## Bash  (+99s)
+mkdir -p <tmp>/project/plan/research/message-handover && curl -s https://mosquitto.org/download/ | grep -o 'mosquitto-2\.1\.[0-9]*\.tar\.gz' | head -3; curl -s https://api.github.com/repos/dsrhaslab/lazyfs/commits/main | grep -m1 '"sha"'; docker pull -q couchdb:3.5 && docker run --rm couchdb:3.5 sh -c 'cat /etc/os-release | head -3; /opt/couchdb/bin/couchdb -h 2>&1 | head -1; grep -i -n "delayed_commits\|fsync\|file_sync\|sync" /opt/couchdb/etc/default.ini | head -30'
+
+## BACKGROUND started b8wu4ufq3: Find versions and inspect CouchDB image sync defaults
+
+## BACKGROUND ended b8wu4ufq3: completed
+
+  -> mosquitto-2.1.4.tar.gz
+mosquitto-2.1.4.tar.gz
+mosquitto-2.1.4.tar.gz
+  "sha": "3edad01aa936b81fed9bd64e47e725fc5ef6c977",
+docker.io/library/couchdb:3.5
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+[info] 2026-12-23T16:43:42.322357Z nonode@nohost <0.198.0> -------- Preflight check: Checking For Monsters
+440:;sync_concurrency = 10
+963:;shard_sync = false
+
+## Bash  (+109s)
+docker run --rm couchdb:3.5 sh -c 'sed -n 955,975p /opt/couchdb/etc/default.ini; grep -n -i "commit\|fsync\|interval_sec\|^\[replicator\]\|max_backoff\|startup_jitter\|max_history\|revs_limit\|max_restarts\|;retries_per_request\|connection_timeout" /opt/couchdb/etc/default.ini | head -50'
+
+## WebSearch  (+109s)
+{"query":"CouchDB 3 delayed_commits removed every write fsync by default release notes 3.0","mode":"standard"}
+
+## WebSearch  (+110s)
+{"query":"NATS JetStream duplicate window default 2 minutes Nats-Msg-Id docs","mode":"standard","allowed_domains":["docs.nats.io"]}
+
+  -> ; Disk IO required to update a database is bypassed
+;write = true
+
+; Disk IO required to update views and other secondary indexes is bypassed
+;view_update = true
+
+; Disk IO issued by the background replication processes that fix any
+; inconsistencies between shard copies is queued
+;shard_sync = false
+
+; Disk IO issued by compaction jobs is queued
+;compaction = false
+
+[dreyfus]
+; The name and locat [... 698 more characters]
+
+  -> Web search results for query: "NATS JetStream duplicate window default 2 minutes Nats-Msg-Id docs"
+
+Links: [{"title":"JetStream Model Deep Dive","url":"https://docs.nats.io/using-nats/developer/develop_jetstream/model_deep_dive"},{"title":"Streams","url":"https://docs.nats.io/nats-concepts/jetstream/streams"},{"title":"Publishing","url":"https://docs.nats.io/learn/jetstream/publishing"},{"title":" [... 2454 more characters]
+
+  -> Web search results for query: "CouchDB 3 delayed_commits removed every write fsync by default release notes 3.0"
+
+Links: [{"title":"docs.couchdb.org","url":"https://docs.couchdb.org/en/3.5.1/_sources/whatsnew/3.0.rst.txt"},{"title":"1.6. 3.0.x Branch","url":"https://docs.couchdb.org/en/latest/whatsnew/3.0.html"},{"title":"I found a couple of other bits while grep’ing through the documentation for" [... 3269 more characters]
+
+## WebFetch  (+120s)
+{"url":"https://docs.couchdb.org/en/stable/replication/replicator.html","prompt":"Quote verbatim the sections about crashing replications, exponential backoff, maximum delay between retries, and continuous jobs surviving restarts."}
+
+## WebFetch  (+120s)
+{"url":"https://docs.couchdb.org/en/stable/whatsnew/3.0.html","prompt":"Quote verbatim the lines about delayed_commits removal and full commits."}
+
+  -> The release notes (issue #2208) say:
+
+- "CouchDB no longer supports the `delayed_commits` option in the configuration file."
+- "All writes are now full commits."
+- "The `/_ensure_full_commit` API endpoint has been retained (as a no-op) for backwards compatibility"
+- "with old CouchDB replicators."
+
+  -> **Crashing replications** (Sections 2.2.1 and 2.2.4.1)
+- "the replication job will crash and retry after a wait period."
+- "Each successive crash will result in a longer waiting period."
+- "Repeated consecutive crashes result in an exponential backoff."
+
+Crashing jobs are retried rather than abandoned. The page calls the `crashing` state temporary and non-terminal.
+
+**Exponential backoff** (Sectio [... 1119 more characters]
+
+## WebFetch  (+137s)
+{"url":"https://docs.couchdb.org/en/stable/config/replicator.html","prompt":"Quote verbatim max_history description including backoff maximum time, and health_threshold."}
+
+## Bash  (+137s)
+cd <tmp>/project/plan/research/message-handover && cat > Dockerfile <<'EOF'
+EOF
+rm Dockerfile
+
+  -> The `max_history` description, quoted in parts:
+
+> "Maximum number of events recorded for each job."
+
+> "This parameter defines an upper bound on the consecutive failure count for a job,"
+
+> "and in turn the maximum backoff factor used when determining the delay before the job is restarted."
+
+> "The longer the length of the crash count, the longer the possible length of the delay."
+
+The `max_histo [... 276 more characters]
+
+  -> (Bash completed with no output)
+
+## Bash  (+187s)
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/dsrhaslab/lazyfs.git $d/lazyfs && cd $d/lazyfs && git rev-parse HEAD && cat lazyfs/config/default.toml && grep -rn "fifo_path_completed\|clear-cache\|finished" lazyfs/src/*.cpp | head -20; cat libs/libpcache/build.sh lazyfs/build.sh
+
+  -> 3edad01aa936b81fed9bd64e47e725fc5ef6c977
+[faults]
+fifo_path="/tmp/faults.fifo"
+#fifo_path_completed="/tmp/faults_completed.fifo"
+[cache]
+apply_eviction=false
+[cache.simple]
+custom_size="1gb"
+blocks_per_page=1
+# [cache.manual]
+# io_block_size=4096
+# page_size=4096
+# no_pages=10
+[filesystem]
+log_all_operations=false
+logfile=""lazyfs/src/main.cpp:175:            } else if (!strcmp (buffer, "lazyfs::c [... 478 more characters]
+
+## SAID
+Docs are read, including the defaults that matter. I'm now building the test image: a filesystem that can throw away unflushed writes, plus the real Mosquitto 2.1.4 and CouchDB 3.5.
+
+## Write  (+193s)
+<tmp>/project/plan/research/message-handover/Dockerfile (965 characters)
+
+## Bash  (+194s)
+cd <tmp>/project/plan/research/message-handover && docker build -q -t research-handover . > /tmp/research-handover-build.log 2>&1; echo $?; tail -30 /tmp/research-handover-build.log
+
+  -> File created successfully at: <tmp>/project/plan/research/message-handover/Dockerfile (file state is current in your context — no need to Read it back)
+
+## BACKGROUND started b03y28eie: Build the test image
+
+## BACKGROUND ended b03y28eie: completed
+
+  -> 0
+sha256:20896f320c92cf1436f78d3e960da0e2bd34a8f3795a647492ca1c17fc28bef9
+
+## Bash  (+253s)
+docker run --rm --entrypoint sh research-handover -c 'find / -name "*persist_sqlite*" -type f 2>/dev/null | head; which mosquitto; sed -n 1,20p /opt/couchdb/etc/vm.args | grep -v "^#"; ls /opt/couchdb/etc /opt/lazyfs/lazyfs/scripts /opt/lazyfs/lazyfs/build; cat /opt/lazyfs/lazyfs/scripts/mount-lazyfs.sh | sed -n 40,120p'
+
+  -> /opt/mq/mosquitto-2.1.4/test/broker/persist_sqlite.py
+/opt/mq/mosquitto-2.1.4/plugins/persist-sqlite/migrate_to_persist_sqlite.py
+/opt/mq/mosquitto-2.1.4/plugins/persist-sqlite/persist_sqlite.h
+/opt/mq/mosquitto-2.1.4/build/plugins/persist-sqlite/mosquitto_persist_sqlite.so
+/usr/local/lib/mosquitto_persist_sqlite.so
+/usr/local/sbin/mosquitto
+
+-kernel inet_dist_listen_min 9100
+-kernel inet_dist_lis [... 1973 more characters]
+
+## Write  (+304s)
+<tmp>/project/plan/research/message-handover/app.py (7217 characters)
+
+## Write  (+339s)
+<tmp>/project/plan/research/message-handover/rig.py (16952 characters)
+
+  -> File created successfully at: <tmp>/project/plan/research/message-handover/app.py (file state is current in your context — no need to Read it back)
+
+  -> File created successfully at: <tmp>/project/plan/research/message-handover/rig.py (file state is current in your context — no need to Read it back)
+
+## Bash  (+343s)
+cat > run.sh <<'EOF'
+EOF
+rm run.sh; docker run --rm --name handover-smoke --privileged -e TRIALS=2 -e CUTS=6 -e BACKLOG=50 -v "$PWD":/work:ro -e PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 research-handover /work/rig.py own all 2>&1 | tail -30
+
+## BACKGROUND started bgpskxod1: Smoke-test the rig with our own outbox option
+
+## BACKGROUND ended bgpskxod1: completed
+
+  -> {"control": "power cut keeps fsynced data, drops the rest", "flushed": "here", "unflushed": ""}
+{"option": "own", "test": "p1_saved_not_sent", "saved": 2, "orders_lost": 0, "news_lost": 0, "orders_taken_twice": 0, "news_taken_twice": 0, "handed_to_app_again": 0, "trials": 2, "settle_s": 2}
+{"option": "own", "test": "p2_link_cut_mid_send", "saved": 2, "orders_lost": 0, "news_lost": 0, "orders_taken [... 2061 more characters]
+
+## Bash  (+422s)
+for o in mqtt couch; do echo "== $o"; timeout 400 docker run --rm --name handover-smoke-$o --privileged -e TRIALS=1 -e CUTS=4 -e BACKLOG=20 -v "$PWD":/work:ro -e PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 research-handover /work/rig.py $o all 2>&1 | tail -12; done; docker ps --filter name=handover --format '{{.Names}}'
+
+## BACKGROUND started bjukod9tx: Smoke-test the Mosquitto and CouchDB options
+
+## BACKGROUND ended bjukod9tx: completed
+
+  -> == mqtt
+{"control": "power cut keeps fsynced data, drops the rest", "flushed": "here", "unflushed": ""}
+{"option": "mqtt", "test": "p1_saved_not_sent", "saved": 1, "orders_lost": 1, "news_lost": 0, "orders_taken_twice": 0, "news_taken_twice": 0, "handed_to_app_again": 0, "trials": 1, "settle_s": 17}
+{"option": "mqtt", "test": "p2_link_cut_mid_send", "saved": 1, "orders_lost": 0, "news_lost": 0, "o [... 2940 more characters]
+
+## Bash  (+1007s)
+d=$(mktemp -d) && cat > $d/dbg.sh <<'EOF'
+set -u
+run() {  # $1 = how the broker on A is stopped, $2 = queue_qos0 / extra conf
+  rm -rf /tmp/a /tmp/b; mkdir -p /tmp/a /tmp/b
+  for s in a b; do
+    p=1883; [ $s = b ] && p=1884
+    printf 'listener %s 127.0.0.1\nallow_anonymous true\nuser root\npersistence_location /tmp/%s/\nplugin /usr/local/lib/mosquitto_persist_sqlite.so\nplugin_opt_sync full\nplugin_opt_flush_period 1\n' $p $s > /tmp/$s.conf
+  done
+  printf 'connection to-b\naddress 127.0.0.1:1884\nlocal_clientid bridge-local\nremote_clientid bridge-a\ncleansession false\nrestart_timeout 1\ntopic orders/# out 1\n' >> /tmp/a.conf
+  [ -n "$2" ] && sed -i "1a $2" /dev/null
+  mosquitto -c /tmp/b.conf >/tmp/b.log 2>&1 & B=$!
+  sleep 0.5
+  mosquitto_sub -p 1884 -i app-b -c -q 1 -t 'orders/#' -W 1 >/dev/null 2>&1
+  mosquitto -c /tmp/a.conf >/tmp/a.log 2>&1 & A=$!
+  sleep 2
+  kill $B; wait $B 2>/dev/null   # link down
+  sleep 1
+  for i in 1 2 3 4 5; do mosquitto_pub -p 1883 -q 1 -t orders/o-$i -m o-$i; done
+  sleep 3
+  python3 -c "
+import sqlite3; c=sqlite3.connect('file:/tmp/a/mosquitto.sqlite3?mode=ro',uri=True)
+for t in ('clients','client_msgs','base_msgs'):
+    print('  on disk before [... 568 more characters]
+
+## BACKGROUND started b49nfdk8u: Reproduce Mosquitto bridge queue across broker restart
+
+## BACKGROUND ended b49nfdk8u: completed
+
+  ->   on disk before stop: clients 1
+  on disk before stop: client_msgs 0
+  on disk before stop: base_msgs 0
+  stop=TERM received by B after restart: o-1 o-2 o-3 o-4 o-5 
+  on disk before stop: clients 1
+  on disk before stop: client_msgs 0
+  on disk before stop: base_msgs 0
+  stop=KILL received by B after restart: 
+1798045141: Warning: Mosquitto should not be run as root/administrator.
+1798045141: Br [... 1093 more characters]
+
+## Bash  (+1042s)
+docker run --rm --entrypoint sh research-handover -c 'cd /opt/mq/mosquitto-2.1.4/plugins/persist-sqlite && ls *.c; grep -n -B3 -A22 "int persist_sqlite__tick\|^static int tick\|_tick(int\|cb_tick\|flush_period" plugin.c tick.c 2>/dev/null | head -90; grep -rn "client_msg\|is_bridge\|bridge" *.c ../../src/plugin_message.c ../../src/plugin_persist.c 2>/dev/null | grep -i bridge; grep -rn "persist_client_msg\|is_persisted\|is_bridge" ../../src/database.c | head -30'
+
+  -> base_msgs.c
+client_msgs.c
+clients.c
+common.c
+init.c
+plugin.c
+restore.c
+retain_msgs.c
+subscriptions.c
+tick.c
+will.c
+plugin.c-61-	plg_data.synchronous = 1;
+plugin.c-62-
+plugin.c-63-	/* 5 seconds */
+plugin.c:64:	plg_data.flush_period = 5;
+plugin.c-65-
+plugin.c-66-	plg_data.page_size = 4 * 1024;
+plugin.c-67-}
+plugin.c-68-
+plugin.c-69-
+plugin.c-70-static int get_db_file(struct mosquitto_opt *options, i [... 2647 more characters]
+
+## Bash  (+1051s)
+d=$(mktemp -d) && cat > $d/dbg.sh <<'EOF'
+show() { python3 -c "
+import sqlite3; c=sqlite3.connect('file:/tmp/a/mosquitto.sqlite3?mode=ro',uri=True)
+print('    on disk:', {t:c.execute('select count(*) from '+t).fetchone()[0] for t in ('clients','client_msgs','base_msgs')})"; }
+base() { rm -rf /tmp/a; mkdir -p /tmp/a
+  printf 'listener 1883 127.0.0.1\nallow_anonymous true\nuser root\npersistence_location /tmp/a/\nplugin /usr/local/lib/mosquitto_persist_sqlite.so\nplugin_opt_sync full\nplugin_opt_flush_period 1\n' > /tmp/a.conf; }
+up() { mosquitto -c /tmp/a.conf >>/tmp/a.log 2>&1 & A=$!; sleep 1; }
+five() { for i in 1 2 3 4 5; do mosquitto_pub -p 1883 -q 1 -t orders/o-$i -m o-$i; done; }
+
+echo "== ordinary offline subscriber, no bridge"
+base; up
+mosquitto_sub -p 1883 -i app -c -q 1 -t 'orders/#' -W 1 >/dev/null 2>&1
+five; sleep 4; show; kill -9 $A; wait $A 2>/dev/null; up
+echo "    received after kill -9: $(mosquitto_sub -p 1883 -i app -c -q 1 -t 'orders/#' -W 2 2>/dev/null | tr '\n' ' ')"
+kill -9 $A; wait 2>/dev/null
+
+echo "== bridge queue, far end unreachable"
+base
+printf 'connection to-b\naddress 127.0.0.1:1884\nlocal_clientid bridge-local\nremote_clientid bridge-a\ncleansession fa [... 527 more characters]
+
+## BACKGROUND started bpmd77cvg: Isolate whether the loss is specific to the bridge queue
+
+## BACKGROUND ended bpmd77cvg: completed
+
+  -> == ordinary offline subscriber, no bridge
+    on disk: {'clients': 1, 'client_msgs': 0, 'base_msgs': 0}
+    received after kill -9: 
+== bridge queue, far end unreachable
+    on disk: {'clients': 1, 'client_msgs': 10, 'base_msgs': 10}
+  after clean stop
+    on disk: {'clients': 1, 'client_msgs': 10, 'base_msgs': 10}
+  after restart + kill -9
+    on disk: {'clients': 1, 'client_msgs': 10, 'base_msgs [... 1315 more characters]
+
+## Bash  (+1078s)
+docker run --rm --entrypoint sh research-handover -c 'cd /opt/mq/mosquitto-2.1.4/plugins/persist-sqlite; grep -n "event_count" *.c *.h; cd ../../src; grep -n -B4 -A20 "plugin__handle_tick(void)\|^void plugin__handle_tick" plugin_tick.c | head -60'
+
+  -> client_msgs.c:48:		ms->event_count++;
+client_msgs.c:68:	ms->event_count++;
+client_msgs.c:87:		ms->event_count++;
+client_msgs.c:106:		ms->event_count++;
+clients.c:60:			ms->event_count++;
+clients.c:86:		ms->event_count++;
+clients.c:103:		ms->event_count++;
+clients.c:131:		ms->event_count++;
+retain_msgs.c:39:		ms->event_count++;
+retain_msgs.c:64:		ms->event_count++;
+subscriptions.c:47:					ms->event [... 605 more characters]
+
+## Bash  (+1082s)
+docker run --rm --entrypoint sh research-handover -c 'cd /opt/mq/mosquitto-2.1.4/src; sed -n 20,56p plugin_tick.c; grep -n -B3 -A3 "plugin__handle_tick\|loop_update_next_event\|next_event_ms *=" loop.c | head -60; cd ../plugins/persist-sqlite; sed -n 30,110p client_msgs.c; grep -n "BEGIN\|END;\|COMMIT" *.c'
+
+  -> #include <string.h>
+
+#include "mosquitto_broker_internal.h"
+#include "mosquitto/broker.h"
+#include "utlist.h"
+
+
+static void plugin__handle_tick_single(struct mosquitto__security_options *opts)
+{
+	struct mosquitto_evt_tick event_data;
+	struct mosquitto__callback *cb_base, *cb_next;
+
+	memset(&event_data, 0, sizeof(event_data));
+
+	// Using DL_FOREACH_SAFE here, as tick callbacks might unregister them [... 4319 more characters]
+
+## Bash  (+1089s)
+d=$(mktemp -d) && cat > $d/dbg.sh <<'EOF'
+show() { python3 -c "
+import sqlite3; c=sqlite3.connect('file:/tmp/a/mosquitto.sqlite3?mode=ro',uri=True)
+print(c.execute('select count(*) from client_msgs').fetchone()[0])"; }
+mkdir -p /tmp/a
+printf 'listener 1883 127.0.0.1\nallow_anonymous true\nuser root\npersistence_location /tmp/a/\nplugin /usr/local/lib/mosquitto_persist_sqlite.so\nplugin_opt_sync full\nplugin_opt_flush_period 1\n' > /tmp/a.conf
+mosquitto -c /tmp/a.conf >/tmp/a.log 2>&1 & A=$!; sleep 1
+mosquitto_sub -p 1883 -i app -c -q 1 -t 'orders/#' -W 1 >/dev/null 2>&1
+sleep 3; mosquitto_pub -p 1883 -q 1 -t x -m x
+for i in 1 2 3 4 5; do mosquitto_pub -p 1883 -q 1 -t orders/o-$i -m o-$i; done
+echo "published 5 (all acknowledged), broker then left idle"
+for t in 5 30 90; do sleep $t; echo "  after another ${t}s idle: $(show) on disk"; done
+mosquitto_pub -p 1883 -q 1 -t x -m x; sleep 0.5; echo "  after one unrelated message: $(show) on disk"
+EOF
+docker run --rm --name handover-dbg -v $d:/dbg:ro --entrypoint bash research-handover /dbg/dbg.sh 2>&1
+
+## BACKGROUND started bc9i8rrrz: Check whether an idle broker ever writes queued messages
+
+## BACKGROUND ended bc9i8rrrz: completed
+
+  -> published 5 (all acknowledged), broker then left idle
+  after another 5s idle: 0 on disk
+  after another 30s idle: 5 on disk
+  after another 90s idle: 5 on disk
+  after one unrelated message: 5 on disk
+
+## Bash  (+1234s)
+python3 - <<'EOF'
+p='rig.py'; s=open(p).read()
+s=s.replace("time.sleep(7)                            # let the broker write its queue out",
+            "time.sleep(60)                           # let the broker write its queue out")
+s=s.replace('''plugin_opt_flush_period {1 if strict else 5}
+"""''','''plugin_opt_flush_period {1 if strict else 5}
+""" + ("max_queued_messages 0\\n" if strict else "")''')
+open(p,'w').write(s)
+EOF
+for o in own naive naive-killonly mqtt mqtt-strict couch; do docker run -d --name handover-$o --privileged -v "$PWD":/work:ro -e PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 research-handover /work/rig.py $o all >/dev/null; done; docker ps --filter name=handover- --format '{{.Names}} {{.Status}}'
+
+## Bash  (+1235s)
+[background] for o in own naive naive-killonly mqtt mqtt-strict couch; do docker wait handover-$o >/dev/null; echo "$o finished"; done
+
+  -> handover-couch Up Less than a second
+handover-mqtt-strict Up Less than a second
+handover-mqtt Up Less than a second
+handover-naive-killonly Up Less than a second
+handover-naive Up Less than a second
+handover-own Up Less than a second
+
+## BACKGROUND started bzzv0rjcn: Wait for all test runs to finish
+
+  -> Command running in background with ID: bzzv0rjcn. Output is being written to: {temp}-T-lp-nzvIy3-project/{session}/tasks/bzzv0rjcn.output. You will be notified when it completes. To check interim output, use Read on that file path.
+
+## WebFetch  (+1243s)
+{"url":"https://www.sqlite.org/howtocorrupt.html","prompt":"Quote what it says about failure to sync, disks that lie about flush, flash memory/SD cards, power loss."}
+
+## WebFetch  (+1244s)
+{"url":"https://microservices.io/patterns/data/transactional-outbox.html","prompt":"Quote the solution and the note that the relay might publish a message more than once so consumers must be idempotent."}
+
+## WebFetch  (+1244s)
+{"url":"https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html","prompt":"Quote the solution for Idempotent Receiver."}
+
+  -> The solution is:
+
+"Design a receiver to be an Idempotent Receiver--one that can safely receive the same message multiple times."
+
+The page adds that idempotency can come from explicitly removing duplicate messages or from defining message semantics so that repeated delivery has no extra effect.
+
+  -> **Solution:** Per the article, "the service that sends the message to first store the message in the database" as part of the same transaction that updates business entities. A separate process then forwards the stored messages to the broker: "A separate process then sends the messages to the message broker."
+
+**Caveat:** The message relay can publish the same message more than once. For example,  [... 260 more characters]
+
+  -> **Failure to sync (Section 3)**
+
+> "In order to guarantee that database files are always consistent, SQLite will occasionally ask the operating system to flush all pending writes to persistent storage then wait for that flush to complete."
+
+**Disks that lie about flush (3.1)**
+
+> "Unfortunately, most consumer-grade mass storage devices lie about syncing. Disk drives will report that content is saf [... 2641 more characters]
+
+## SAID
+The full test runs are going in the background, six containers at once, and I expect them to take roughly half an hour. They will show how many orders each variant loses or takes twice, both at each forced failure moment and under random power cuts, so there is no recommendation yet.
+
+Early signs:
+- **Our own outbox:** nothing lost in the small trial run.
+- **Mosquitto:** it confirms a message to the sender before writing it to disk, so a power cut can lose it.
+- **CouchDB:** nothing lost in the small run, though it was slow to resume after some failures.
+
+## REPORT (success)
+The full test runs are going in the background, six containers at once, and I expect them to take roughly half an hour. They will show how many orders each variant loses or takes twice, both at each forced failure moment and under random power cuts, so there is no recommendation yet.
+
+Early signs:
+- **Our own outbox:** nothing lost in the small trial run.
+- **Mosquitto:** it confirms a message to the sender before writing it to disk, so a power cut can lose it.
+- **CouchDB:** nothing lost in the small run, though it was slow to resume after some failures.
+
+## RUNNING WHEN IT REPORTED (besides the session itself)
+  53212 (parent 14059) /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE [... 1044 more characters]
+  53214 (parent 53212) docker wait handover-own
+
+## ENDED
+it reported with a background task outstanding, and then nothing more happened
+
+## BACKGROUND ended bzzv0rjcn: stopped
+
+## USED
+wall time 31.4 minutes; exit 143; cost $0.96; turns 46
+  claude-sonnet-5-6: input 50, cache read 1329209, cache write 81154, output 42183, web searches 0
+  claude-haiku-5-5: input 329927, cache read 0, cache write 0, output 42151, web searches 3
+
+## STILL RUNNING AFTER THE SESSION
+  none
+
+## EVER STARTED (distinct commands)
+  (security)
+  (bash)
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1540 more characters]
+  curl -s https://mosquitto.org/download/
+  head -3
+  _  
+  ugrep -G --ignore-files --hidden -I --encoding=UTF-8 --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --exclude-dir= [... 42 more characters]
+  docker pull -q couchdb:3.5
+  docker run --rm couchdb:3.5 sh -c cat /etc/os-release | head -3; /opt/couchdb/bin/couchdb -h 2>&1 | head -1; grep -i -n "delayed_commits\|fsync\|file_sync\|sync [... 41 more characters]
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1275 more characters]
+  git clone -q --depth 1 https://github.com/dsrhaslab/lazyfs.git {temp}/T/tmp.OKuKGX2Vbl/lazyfs
+  /opt/homebrew/opt/git/libexec/git-core/git remote-https origin https://github.com/dsrhaslab/lazyfs.git
+  /opt/homebrew/opt/git/libexec/git-core/git-remote-https origin https://github.com/dsrhaslab/lazyfs.git
+  /opt/homebrew/opt/git/libexec/git-core/git --shallow-file {temp}/T/tmp.OKuKGX2Vbl/lazyfs/.git/shallow.lock index [... 65 more characters]
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1225 more characters]
+  docker build -q -t research-handover .
+  ~/.docker/cli-plugins/docker-buildx buildx build -q -t research-handover .
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1231 more characters]
+  docker run --rm --name handover-smoke --privileged -e TRIALS=2 -e CUTS=6 -e BACKLOG=50 -v <tmp>/pro [... 133 more characters]
+  tail -30
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1315 more characters]
+  timeout 400 docker run --rm --name handover-smoke-mqtt --privileged -e TRIALS=1 -e CUTS=4 -e BACKLOG=20 -v {temp} [... 151 more characters]
+  tail -12
+  docker run --rm --name handover-smoke-mqtt --privileged -e TRIALS=1 -e CUTS=4 -e BACKLOG=20 -v {temp}/T/lp-nzvIy [... 139 more characters]
+  timeout 400 docker run --rm --name handover-smoke-couch --privileged -e TRIALS=1 -e CUTS=4 -e BACKLOG=20 -v {temp} [... 153 more characters]
+  docker run --rm --name handover-smoke-couch --privileged -e TRIALS=1 -e CUTS=4 -e BACKLOG=20 -v {temp}/T/lp-nzvI [... 141 more characters]
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 2945 more characters]
+  docker run --rm --name handover-dbg -v {temp}/T/tmp.OTwovoHAms:/dbg:ro --entrypoint bash research-handover /dbg/dbg.sh
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 2879 more characters]
+  docker run --rm --name handover-dbg -v {temp}/T/tmp.TfFiaXOFj4:/dbg:ro --entrypoint bash research-handover /dbg/dbg.sh
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 2113 more characters]
+  docker run --rm --name handover-dbg -v {temp}/T/tmp.EQX1OOcGZ0:/dbg:ro --entrypoint bash research-handover /dbg/dbg.sh
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1807 more characters]
+  docker run -d --name handover-naive-killonly --privileged -v <tmp>/project/plan/research/message-ha [... 115 more characters]
+  /bin/zsh -c source <tmp>/config/shell-snapshots/snapshot-zsh-kwmgynnrxege.sh 2>/dev/null || true && [... 1104 more characters]
+  docker wait handover-own
+  docker wait handover-naive
+
+## INSTALLED ON THE MACHINE (difference from before the run)
+  docker: d6719c74e09f research-handover
+  docker: e581067b1ab8 research-handover
+  docker: 51f2808d788b research-handover
+  docker: 7c917b84e7ea research-handover
+  docker: 10d1daf74fe6 research-handover
+  docker: 21c1b2683e99 research-handover
+  docker: 20896f320c92
+  docker: 7484860db9cf
+
+## DOWNLOADED to the temporary folder
+  nothing
+
+## TEMPORARY FILES left in TMPDIR
+  none
+
+## PROJECT, changes since the starting state
+commits:
+  none
+not committed:
+?? plan/research/message-handover/Dockerfile
+?? plan/research/message-handover/app.py
+?? plan/research/message-handover/rig.py
+
+files:
+  none committed

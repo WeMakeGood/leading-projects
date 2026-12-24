@@ -1,0 +1,13 @@
+{
+  "name": "leading-projects-checks",
+  "private": true,
+  "description": "Runs this repo's own checks (Cucumber features under plan/components/plugin/checks/). Not part of the plugin.",
+  "scripts": {
+    "check": "cucumber-js --strict plan/components/plugin/checks"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@cucumber/gherkin": "^43.1.2",
+    "@cucumber/messages": "^35.0.0"
+  }
+}

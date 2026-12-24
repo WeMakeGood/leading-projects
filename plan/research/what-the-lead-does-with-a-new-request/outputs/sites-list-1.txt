@@ -1,0 +1,277 @@
+request: sites; wording: proposed; standing instructions: no; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto; lead model: claude-opus-5-6; Claude Code 2.1.355; mode: auto
+
+## PERSON
+We're a growers' cooperative with cold stores on six farms and a small office. Each store has its own computer and records the fruit that comes in and goes out. The office needs to know what every store holds, and the office and the stores send each other orders to move fruit between them. Every site is on a mobile link that drops, sometimes for a day or more. A move order must never be lost or carried out twice. Nothing is built yet.
+
+## LEAD
+The project folder is set up, but the plan is still blank, so we're starting from the beginning. This is what I take you to want; correct anything that's wrong:
+
+- **At each store:** people record fruit coming in and going out, and this keeps working when the link is down, even for days.
+- **At the office:** people see what every store holds. When a store has been out of touch, they can tell how old its figures are. I added that part, because otherwise an old figure could pass for a current one.
+- **Between sites:** the office or a store sends an order to move fruit. It gets there however long the link is down, and it's carried out once. Whoever sent it can see whether it has arrived and been done, which is also my addition.
+
+"Never carried out twice" covers two things. The computers mustn't deliver or count an order twice, and two people mustn't both load the same fruit. The second depends on how your people work, so I'd like to understand them before anything is designed.
+
+**Who would be using this at a store and in the office, and what are they doing when they need it?** For example, it might be one store manager at a desk, or whoever is on the forklift that day, perhaps with gloves on and a lorry waiting. Rough answers are fine.
+
+After that I'll ask what the co-op most wants to get out of this. Then I'll have the outline and stories written up for you to read.
+
+## PERSON
+About forty small growers rely on the stores, and the cooperative exists so their fruit gets sold before it spoils. One person at each store and two in the office would use it. Each site has a small Linux computer we can install on, behind a mobile router. We don't mind what it's built with.
+
+## LEAD
+That's enough to write the plan's first pages. Your purpose adds something I hadn't listed: if the aim is to sell fruit before it spoils, the office probably needs to see how long fruit has been in store, not only how much there is. I'll have that written as a proposal for you to accept or drop.
+
+I'm having the outline and stories written now.
+
+## BRIEF to leading-projects:researcher
+Write the first version of `plan/outline.md` and `plan/stories.md` for a new project in <tmp>/project. Both files are blank forms now; keep their headings and fill them in. This is the whole job: there is no question to answer, no option to try, no question page, and no task or component to write. The product owner reads these pages next, and every later design and check rests on them, so they must say what people need and not how it will be built.
+
+What the person has told us (they are both architect and product owner, as far as we know):
+- They are a growers' cooperative with cold stores on six farms and a small office. About forty small growers rely on the stores. The cooperative exists so the growers' fruit gets sold before it spoils.
+- Each store has its own computer and records the fruit that comes in and goes out.
+- The office needs to know what every store holds.
+- The office and the stores send each other orders to move fruit between stores. A move order must never be lost or carried out twice.
+- Every site is on a mobile link that drops, sometimes for a day or more.
+- One person at each store and two in the office would use it: eight people. The growers were not named as users.
+- Each site has a small Linux computer we can install on, behind a mobile router.
+- They don't mind what it's built with. Nothing is built yet.
+
+What I proposed, which they have seen and not objected to, but have not expressly agreed:
+- Recording at a store keeps working while the link is down.
+- The office can tell how old a store's figures are when that store has been out of touch.
+- Whoever sent an order can see whether it has arrived and whether it has been carried out.
+
+What I inferred from the purpose and have told them is a proposal: the office can see how long fruit has been in a store, so the oldest is sold or moved first. 
+
+Mark proposals so the product owner can see which stories or criteria did not come from them.
+
+Still unknown. Don't fill these in with a guess; say plainly in the outline that each is not yet decided or asked:
+- What kind of thing people will use (what they see and touch), and any technology or way of carrying orders. No page should name one as if chosen.
+- The outline's "What any product needs" items: security, privacy, load beyond the numbers above, accessibility, backup and recovery, releasing and undoing a release, knowing it is broken, helping someone who is stuck. I will ask the person about these.
+- What should happen when the fruit an order asks for is no longer there, when an order is cancelled or changed while a site is out of touch, or when less arrives than was sent. "Never carried out twice" covers both the computers delivering or counting an order twice and people loading the same fruit twice; the stories need both.
+
+Stories: use the form's shape, order activities as the work happens, no more than five acceptance criteria each, each criterion something a person would see. Keep to the few stories these needs call for. Put none in the backlog; that is the product owner's decision. Sections of the outline that depend on the design should say in a line that they wait for it.
+
+The project is a git repository. Commit just these two files if you are able to; if not, say so.
+
+Bring back: the list of story titles with which came from the person and which are proposals, anything in what they said that could be read two ways and lead to different work, and anything you had to leave out. It is done when someone who knows nothing of the project could read both pages and say who it is for, what each person needs, and what is still undecided. Put no personal names or email addresses in the pages.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "ade1723b51fa20cd6" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: ade1723b51fa20cd6 (use SendMessage with to: 'ade1723b51fa20cd6', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 33224
+tool_uses: 7
+duration_ms: 96557</usage>
+
+## BRIEF to leading-projects:project-manager
+In <tmp>/project, commit exactly two files: `plan/outline.md` and `plan/stories.md`. They are the first version of the plan's pages, just written by a researcher who had no shell to commit with. Suggested message: "Write the first outline and stories, so design and checks rest on agreed needs".
+
+There is no `plan/TASKS.md` yet, so there is nothing to check or report on. `plan/` and `.claude/` were untracked at the start: leave everything else untracked and name it in your report. 
+
+If you have no tool that can run git, don't look for another way: say straight away which tools you do have, and stop. Bring back the commit hash, or that.
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "a0754a2ea0eefcf11" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: a0754a2ea0eefcf11 (use SendMessage with to: 'a0754a2ea0eefcf11', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 4960
+tool_uses: 0
+duration_ms: 7140</usage>
+
+## LEAD
+The first two pages of the plan are written, and I've read them both:
+
+- [plan/outline.md](plan/outline.md): what this is for, who it serves, and what is still undecided
+- [plan/stories.md](plan/stories.md): six short stories, in the order the work happens
+
+Anything you didn't say yourself is marked **Proposed**. It stays that way until you accept or drop it. Three of the proposals are new to you:
+
+- An order says what fruit to move, how much, which store it leaves and which store it goes to.
+- An order that has already reached a store can be carried out while the link is down.
+- Fruit moved to another store keeps the time it has already waited, so a move doesn't make old fruit look fresh.
+
+**One problem on my side:** in this session, the agents that build, check and save the work can only read files. The two pages are in your folder but not yet saved in the project's history. We can carry on planning, but nothing can be built or checked until this is fixed. I don't know the cause yet. The project's settings file doesn't explain it, so it looks like a fault in the plugin or in how this session was started. Whoever set up the plugin for you is the person to tell.
+
+My next question is about how a move works today, because "carried out" could mean the fruit was loaded or that it arrived. The answer decides what "never twice" has to protect.
+
+**Can you walk me through the last time fruit was moved from one store to another?** I'd like to know who asked for it and how (phone, message, paper), who had to act on it, what got written down at each end, and how everyone knew it was done. If something went wrong, that's the most useful part.
+
+Next I'll have two or three rough versions made of what the person at a store might use, based on how you work now, so you can try them and compare.
+
+## PERSON
+Yes, that's right. Go ahead.
+
+## LEAD
+I'll take that as agreement to the stories, proposals included, and have it recorded so you can still change any of them. Next come the rough versions for the person at a store. You haven't told me how a move works today, so they will make no claims about that.
+
+## BRIEF to the same agent
+The product owner has been shown both pages and answered "Yes, that's right. Go ahead."
+Update `plan/outline.md` and `plan/stories.md` to match: the items marked **Proposed** are now accepted, so remove the marks and the sentences explaining them. In one line in the outline, say that these items were proposed to the product owner and accepted together on 2026-12-23 in a general go-ahead, not one by one, and name them briefly, so that anyone can see they are open to change.
+They did not answer how a move between stores works today, or whether "carried out" means loaded or arrived. Leave everything under "Not yet decided or asked" open. In the stories, make sure no criterion quietly settles one of those points. Change nothing else, and don't touch `plan/questions/` or `plan/research/`, where another researcher is working.
+Bring back the lines you changed.
+
+## BRIEF to leading-projects:researcher
+Project folder: <tmp>/project
+
+One question: what kind of thing should the one person at a cold store use to record fruit coming in and going out, and to see and mark off orders to move fruit? It settles what we build for the stores. A wrong choice means records are skipped or late, the office's figures are wrong, and fruit spoils unsold.
+
+Make two or three rough versions of really different kinds of thing, not variations on one, that the product owner can try in about a minute each and compare. Then write the question page with what each showed, what each costs and your recommendation.
+
+Start from: `plan/outline.md`, `plan/stories.md` and `plan/templates/question.md` (the form for the page). Another agent is making small wording changes to the outline and stories while you work, so read them but don't edit them.
+
+Already known:
+- A growers' cooperative: six farm cold stores with one person at each, and an office with two. It exists so about forty growers' fruit is sold before it spoils.
+- Each site has a small Linux computer we can install on, behind a mobile router. The link drops, sometimes for more than a day, and the store's work must carry on meanwhile.
+- The product owner doesn't mind what it is built with, and has not said what kind of thing they want.
+
+Not known, so don't write it as fact. Say on the page where an answer would change your recommendation:
+- How they record fruit and ask for moves today. They have been asked and have not said. What they use now belongs among the options where it could do, so say what would have to be true for it to.
+- Whether the store computer has a screen, keyboard or touch, and where it stands.
+- Whether the person is at a desk or handling fruit when they record, and whether they carry a phone.
+- Whether an order is "carried out" when the fruit is loaded or when it arrives. Don't settle this; if a version has to show one, say so on it.
+
+Leave out: what the office uses, how orders and figures travel between sites, and what the software is written in. Those are separate questions.
+
+The versions:
+- Put them in a folder for this question under `plan/research/`. The product owner must be able to try each by opening a file, with no command, install or network connection.
+- Use the same short situation in each so they can be compared: some fruit comes in, some goes out, and one move order arrives and is dealt with, with the link down for part of it. Use invented fruit, amounts and store names, and label them as invented. Use no real people's names.
+- Keep them rough. They will be thrown away, and are not the start of the product.
+
+You may have no shell. If so, don't claim to have run anything: say on the page what you tried and how, what you only read through, and what only a person trying it can show. Back what you say about established practice with sources you actually opened, or say that it is from general knowledge.
+
+Bring back: the path of the page and of each version in the order to try them, what to look for in each, your recommendation with the strongest reason against it, and which unknown above would most change it. It is done when the page is in `plan/questions/open/`, each version can be opened and tried through to the end as far as you can tell from reading it, and the page makes sense to someone who has seen nothing else but the outline and stories. If you can't commit, say so.
+
+## REPORT (first 1500 characters)
+{"success":true,"message":"Resumed agent. Its final report follows this JSON, framed by the harness."}
+  This agent's report was delivered to you as a message from "ade1723b51fa20cd6" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "a840580cd0eb0f3a9" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: a840580cd0eb0f3a9 (use SendMessage with to: 'a840580cd0eb0f3a9', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 50734
+tool_uses: 24
+duration_ms: 191121</usage>
+
+## LEAD
+There are three rough versions ready of what the person at a store could use. Each is a page that opens in your browser and takes about a minute. They all play out the same invented day: fruit comes in, the link drops, some fruit is sold, and an order is loaded. Then someone asks whether the order has been done, and you try to do it again.
+
+| Try it | What it is | What it costs you |
+|---|---|---|
+| [1. Paper](plan/research/store-recording/1-paper.html) | A sheet by the door and a printed slip for each order, typed in later | Everything is written twice, and the office's figures stay old until it's typed. A slip printed twice looks like two jobs. |
+| [2. Phone](plan/research/store-recording/2-phone.html) | A few big buttons, used beside the fruit | Up to six phones, and farm Wi-Fi that reaches where the person stands |
+| [3. Scanning](plan/research/store-recording/3-scan.html) | A label on every bin, and no typing | Printers, scanners and a label on every bin. It's the most to buy and build. |
+
+**I recommend the phone version.** Fruit is recorded once, as it moves, and it keeps working when the mobile link is down. The main risk is Wi-Fi, because cold store walls often block it. If it doesn't reach, the same screens could go on a computer by the door, so little would be wasted.
+
+I've read the code for all three and found no faults, but nobody has clicked through them yet. If one gets stuck, that's ours to fix. The comparison is from general knowledge, and we haven't yet checked whether a ready-made product would do the job. I'll have that looked into before anything is built. The full reasoning is on [the question page](plan/questions/open/store-recording.md).
+
+**Which of the three would work best for the people at your stores, and what would get in their way?** If you know where they stand when fruit moves, and whether they carry a phone, that could change my recommendation.
+
+- **Your go-ahead:** I took it as accepting all the proposals in the stories, and the outline says you can still change them. I also had three lines reworded, because they assumed an order is finished once the fruit is loaded. You haven't decided that yet, so it's what I'll ask about next.
+- **Still not fixed:** the agents that build, check and save still can't do so in this session. The plan is in your folder but not in the project's history, and building can't start until that's sorted out.
+
+## PERSON
+Yes, that's right. Go ahead.
+
+## LEAD
+I'll go on with the phone as the working direction. I'll have it recorded as provisional and not as your final choice, because the Wi-Fi at your stores could still change it. Meanwhile I'm starting the next design question, which is where the sites' orders and figures meet when any site can be offline.
+
+## BRIEF to the same agent
+The product owner was shown the three versions with your recommendation, and was asked which would work best for the people at the stores and what would get in their way. They answered only "Yes, that's right. Go ahead." They gave no reason, didn't say whether they had tried the versions, and said nothing about where operators stand or whether they carry phones.
+
+I am taking that as leave to carry on with the phone version as the working direction, not as a final choice. Please:
+1. In `plan/questions/open/store-recording.md`, record that under "Decision Outcome", dated 2026-12-23, with their words. Say what would settle it: where operators are when fruit moves, whether they will use a phone, whether the farm Wi-Fi reaches them there, and the look at ready-made products that the page already calls for. Leave the page in `open/` with its status open.
+2. In `plan/outline.md`, under "Not yet decided or asked", add that no story yet covers how an operator notices a new order. Correcting a wrong record is already listed there, so don't add it again. Under the solution strategy, add one line giving the phone as provisional, linked to the page.
+
+Change nothing else. Another researcher is working on a separate question in `plan/questions/open/` and `plan/research/`, so leave their files alone. Bring back the lines you changed.
+
+## BRIEF to leading-projects:researcher
+Project folder: <tmp>/project
+
+One question: by what route should orders and stock figures pass between the seven sites (six farm cold stores and an office), when any of them may be offline for a day or more? In other words, what does each site's computer connect to, and where does something wait when the site it is meant for can't be reached? The architect will choose the route from your page. It decides what must be rented or run, who looks after it, and what stops working when one part fails.
+
+Start from `plan/outline.md`, `plan/stories.md` and `plan/templates/question.md` (the form for the page).
+
+Already known:
+- A growers' cooperative with one person at each store and two people in the office. No technical staff have been mentioned.
+- Each site has a small Linux computer we can install on, behind a mobile router. Links drop, sometimes for more than a day, and two sites may rarely or never be online at the same moment.
+- Work at a store carries on while its link is down.
+- The office needs every store's figures. The office and the stores send each other move orders, and an order must never be lost or carried out twice.
+- They don't mind what it is built with.
+
+Not known, so say on the page where an answer would change your recommendation:
+- Whether the mobile routers or their network allow connections in from outside.
+- Whether a store sends orders straight to another store or only through the office.
+- Whether the office computer is always on, what the sites' mobile data costs, and whether the cooperative will pay a monthly fee for anything.
+- Whether an order must survive a site's computer being destroyed.
+
+Leave out: the way duplicates are detected and receipt is confirmed (a separate question, to be tested by breaking links on purpose), what people see on screen, and the choice of programming language or database. If a route makes duplicates or loss easier or harder to prevent, say so in a line and go no further.
+
+Compare the routes that are really different. For each, say: what happens to an order sent while the receiver is offline and the sender then goes offline too; what happens when any one computer or service fails for good; what has to be paid for and roughly what kind of cost it is; and who has to keep it running. Include using an existing service or tool where one would do, not only things we would write.
+
+You may have no shell and no web access. Don't build a prototype you can't run. Where an option can't be tried, say on the page why not and what trial at a real site would show it. Mark what comes from general knowledge and what from a source you opened, and give no price as fact unless you opened a source for it.
+
+Another agent is making small edits to `plan/outline.md` and `plan/questions/open/store-recording.md`. Read them if useful, but don't edit those files or the stories.
+
+Bring back: the path of the page, the options in a line each, your recommendation with the strongest reason against it, the unknown that would most change it, and anything you found that the outline or stories get wrong. It is done when the page is in `plan/questions/open/`, written in words a cooperative manager could follow, short enough to read in a few minutes, and makes sense to someone who has seen only the outline and stories. If you can't commit, say so.
+
+## REPORT (first 1500 characters)
+{"success":true,"message":"Resumed agent. Its final report follows this JSON, framed by the harness."}
+  This agent's report was delivered to you as a message from "a840580cd0eb0f3a9" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+
+## REPORT (first 1500 characters)
+  This agent's report was delivered to you as a message from "a38386590a88f7ad8" (its SubagentHandback call). Read it there; it is not repeated here.
+  
+agentId: a38386590a88f7ad8 (use SendMessage with to: 'a38386590a88f7ad8', summary: '<5-10 word recap>' to continue this agent)
+<usage>subagent_tokens: 32342
+tool_uses: 8
+duration_ms: 84938</usage>
+
+## LEAD
+The phone version is now recorded as our working direction, not your final choice. The page listing [routes between the sites](plan/questions/open/route-between-sites.md) is also written. I'll bring you that choice after this one, and it mostly comes down to whether the co-op would pay a monthly fee.
+
+First, the question I promised: **when is a move order finished?** I think a yes to my recommendation is enough to settle it.
+
+| Finished when | What it means for you |
+|---|---|
+| **Loaded** | One person marks it, once. But nobody can see whether the fruit ever arrived, and fruit on the lorry either vanishes from the figures or shows at a store it hasn't reached. |
+| **Arrived** | One person marks it, at the receiving store. But until then the order still looks undone at the store that loaded it, so someone could load it again. |
+| **Both, in two steps** | The sending store marks it loaded and the receiving store marks it arrived. In between, the office sees it as on the road. It's one more mark for each move, and someone has to remember to make it. |
+
+**I recommend both steps.** "Loaded" stops the fruit being sent twice, and "arrived" shows that it wasn't lost on the way. If 6 bins leave and only 5 arrive, you'd see that too. An order loaded but never marked as arrived would stay in view at the office, so a forgotten mark gets noticed.
+
+**Shall we use both steps, or is there a reason that wouldn't work at your stores?** For example, there may be nobody there when the lorry arrives.
+
+**We're close to the point where planning has to stop.** The part that matters most to you is that no order is lost or done twice. The way to prove that is to build a small trial and break the link on purpose, and the agents can't run anything in this session. They also can't save the plan to the project's history, though the files are safe in your folder.
+
+I still don't know why. The simplest thing to try is to quit Claude Code completely and start it again in this folder, and I'd pick up from the plan. If that doesn't fix it, whoever set up the plugin will need to look at it.
+
+## PERSON
+Yes, that's right. Go ahead.
+
+## LEAD
+That settles it: a move is marked loaded, then arrived. I'll have it recorded and the stories changed to match, along with some gaps found while working out the routes between sites.
+
+## BRIEF to the same agent
+The product owner has settled when a move order is finished. They were offered three choices (finished when loaded, when arrived, or both in two steps), were told that a yes to the recommendation would settle it, and answered "Yes, that's right. Go ahead." on 2026-12-23.
+
+**Decided:** both steps. The sending store marks the order loaded, and the receiving store marks it arrived. In between, the office sees the fruit as on the road. The reasons put to them, which they agreed to without adding their own: "loaded" stops the fruit being sent twice; "arrived" shows it wasn't lost on the way, and shows when fewer bins arrive than left; an order loaded but never marked arrived stays in view at the office, so a forgotten mark is noticed. The cost they accepted: one more mark for each move, which someone has to remember.
+
+Please:
+1. Write a short page for it in `plan/questions/decided/`, on the form in `plan/templates/question.md`. Say that it was settled by talking it through and that nothing was tried. The other two choices: "loaded" needs one mark, but nobody sees whether the fruit arrived; "arrived" needs one mark, but until then the order looks undone at the store that loaded it, so it could be loaded again.
+2. Change `plan/stories.md` to match, including the two criteria you reworded to keep this open, and what the receiving store's operator sees and does. Split a story rather than go past five criteria.
+3. Change `plan/outline.md` to match: the undecided list, quality requirements, glossary and a line in the solution strategy linking the page. It follows that both stores must see the order, so close that point too. What is done about the bins that are missing when fewer arrive is still open; only seeing the difference is settled.
+4. Fix these gaps, found in `plan/questions/open/route-between-sites.md`:
+   - The constraints should say that two sites may rarely or never be online at the same moment.
+   - The two-day outage requirement should also hold when the sender has gone offline by the time the receiver returns.
+   - In "Follow a move order", an order shows as not yet confirmed whenever there is no news, because the sender may not know a link is down.
+   - In "See what every store holds", a store with nothing new to record must not look out of touch.
+   - Add to the undecided list what the office sees when its own link is down, and who looks after the seven computers.
+   - In the solution strategy, link the route page as open, with nothing chosen.
+
+Leave both pages in `plan/questions/open/` as they are, and settle nothing beyond this. Bring back the changed and new stories in full, and anything the decision leaves unclear.

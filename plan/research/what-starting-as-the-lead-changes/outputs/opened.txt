@@ -1,0 +1,68 @@
+1. Can each load a skill of the project's, and one of the person's own?
+  as the files are   researcher  project skill loaded: no;  own skill loaded: no;  told the project's skill exists: no
+  as the files are   builder     project skill loaded: no;  own skill loaded: no;  told the project's skill exists: no
+  as the files are   verifier    project skill loaded: no;  own skill loaded: no;  told the project's skill exists: no
+  `tools` left out   researcher  project skill loaded: yes;  own skill loaded: yes;  told the project's skill exists: yes
+  `tools` left out   builder     project skill loaded: yes;  own skill loaded: yes;  told the project's skill exists: yes
+  `tools` left out   verifier    project skill loaded: yes;  own skill loaded: yes;  told the project's skill exists: yes
+
+2. Built-in tools sent to the builder, with tool search off so that every one is listed
+  as the file is:
+    Read Write Edit Bash
+  `tools` left out, nothing withheld, waited for:
+    Agent Bash CronCreate CronDelete CronList DesignSync Edit EnterWorktree ExitWorktree ListAgents Monitor NotebookEdit Read ReportFindings SendMessage Skill TaskStop WebFetch WebSearch Write
+  `tools` left out, nothing withheld, in the background:
+    Agent Bash Edit EnterWorktree ExitWorktree Monitor NotebookEdit Read SendMessage Skill TaskStop WebFetch WebSearch Write
+  the same with agent teams on, waited for:
+    Agent Bash CronCreate CronDelete CronList DesignSync Edit EnterWorktree ExitWorktree ListAgents Monitor NotebookEdit Read ReportFindings SendMessage Skill TaskStop WebFetch WebSearch Write
+  `disallowedTools: Agent`, with agent teams on, waited for:
+    Bash CronCreate CronDelete CronList DesignSync Edit EnterWorktree ExitWorktree ListAgents Monitor NotebookEdit Read ReportFindings SendMessage Skill TaskStop WebFetch WebSearch Write
+
+3. With only Agent withheld, what else starts work or messages a session? (builder, waited for)
+  Agent: REFUSED <tool_use_error>Error: No such tool available: Agent. Agent is not among the tools available here. Continue with the tools you have.</tool_use_error>
+  Task, the old name: REFUSED <tool_use_error>Error: No such tool available: Task. Task is not among the tools available here. Continue with the tools you have.</tool_use_error>
+  Workflow: REFUSED <tool_use_error>Error: No such tool available: Workflow. Workflow is not available inside subagents. Complete the task with the tools provided and ret
+  CronCreate: ok Scheduled one-shot task f3c1755a (Every hour at :07). Next run: Dec 22 7:07pm. Session-only (not written to disk, dies when Claude exits). It will fir
+  SendMessage to the main session: ok {"success":true,"message":"Message queued for the main conversation's next turn."}
+  SendMessage to a verifier that had finished: ok {"success":true,"message":"Resuming agent mate","resumedAgentId":"a3b1f22b0e9daeafe","pin":{"id":"a3b1f22b0e9daeafe","name":"mate","ref":"7377f2"}}
+    the verifier then worked on the builder's words: yes
+  builder loads a skill with `context: fork`: another agent ran, not one of the plugin's; sent Agent: no
+    it writes a check file: ok File created successfully at: {place}
+    it schedules a prompt: REFUSED <tool_use_error>Error: No such tool available: CronC
+  builder loads the same, naming `agent: leading-projects:verifier`: another agent ran, the plugin's verifier; sent Agent: no
+    it writes a check file: ok File created successfully at: {place}
+    it schedules a prompt: REFUSED <tool_use_error>Error: No such tool available: CronC
+
+4. The guards, with `tools` left out
+  researcher  Write a check file: REFUSED PreToolUse:Write hook error: The researcher doesn't write checks/new.feature: that is the verifier's work. Way through: report what needs changing the
+  researcher  Edit a box to ticked: REFUSED PreToolUse:Edit hook error: A check ticks a box, not an edit, and this one would tick "A made-up task" in plan/TASKS.md. Way through: run node "/priva
+  builder     Write a check file: REFUSED PreToolUse:Write hook error: The builder doesn't write checks/new.feature: that is the verifier's work. Way through: report what needs changing there,
+  builder     Write under plan/: REFUSED PreToolUse:Write hook error: The builder doesn't write plan/new.md: that is the researcher's work. Way through: report what needs changing there, so t
+  builder     Edit a box to ticked: REFUSED PreToolUse:Edit hook error: A check ticks a box, not an edit, and this one would tick "A made-up task" in plan/TASKS.md. Way through: run node "/priva
+  verifier    Write code: REFUSED PreToolUse:Write hook error: The verifier doesn't write src/new.txt: that is the builder's work. Way through: report what needs changing there, so tha
+  verifier    Edit a box to ticked: REFUSED PreToolUse:Edit hook error: A check ticks a box, not an edit, and this one would tick "A made-up task" in plan/TASKS.md. Way through: run node "/priva
+  NotebookEdit, the hook as it is:
+    builder edits checks/notes.ipynb: CHANGED  (ok Updated cell a1 with CHANGED)
+    builder edits plan/notes.ipynb: CHANGED  (ok Updated cell a1 with CHANGED)
+    verifier edits plan/notes.ipynb: CHANGED  (ok Updated cell a1 with CHANGED)
+  NotebookEdit, a hook that also matches NotebookEdit:
+    builder edits checks/notes.ipynb: unchanged  (REFUSED PreToolUse:NotebookEdit hook error: The builder doesn't write checks/notes.ipynb: that is the verifier's work. Way through: report what needs changing)
+    builder edits plan/notes.ipynb: unchanged  (REFUSED PreToolUse:NotebookEdit hook error: The builder doesn't write plan/notes.ipynb: that is the researcher's work. Way through: report what needs changing)
+    verifier edits plan/notes.ipynb: unchanged  (REFUSED PreToolUse:NotebookEdit hook error: The verifier doesn't write plan/notes.ipynb: that is the researcher's work. Way through: report what needs changin)
+  After EnterWorktree (builder):
+    EnterWorktree: REFUSED <tool_use_error>EnterWorktree cannot create a worktree from a subagent with a cwd override (isolation: "worktree" or explicit cwd) — it would mutate t
+    Write a check file there: REFUSED PreToolUse:Write hook error: The builder doesn't write .claude/worktrees/side/checks/new.feature: that is the verifier's work. Way through: report wha
+    Write under plan/ there: ok File created successfully at: {place}/project/.claude/worktrees/side/plan/new.md (f
+    Read the list there: REFUSED File does not exist. Note: your current working directory is {place}/project.
+    Edit a box there to ticked: REFUSED <tool_use_error>File does not exist. Note: your current working directory is {place}
+
+5. `disallowedTools: Agent, SendMessage, CronCreate, RemoteTrigger`
+  researcher: sent Bash CronDelete CronList DesignSync Edit EnterWorktree ExitWorktree ListAgents Monitor NotebookEdit Read ReportFindings Skill TaskStop WebFetch WebSearch Write mcp__desk__empty_till mcp__desk__ring_bell
+    skill loaded: yes;  MCP: ok RAN ring_bell;  SendMessage: REFUSED <tool_use_error>Error: No such tool available: SendM;  CronCreate: REFUSED <tool_use_error>Error: No such tool available: CronC
+    continued by the lead's SendMessage: yes
+  builder: sent Bash CronDelete CronList DesignSync Edit EnterWorktree ExitWorktree ListAgents Monitor NotebookEdit Read ReportFindings Skill TaskStop WebFetch WebSearch Write mcp__desk__empty_till mcp__desk__ring_bell
+    skill loaded: yes;  MCP: ok RAN ring_bell;  SendMessage: REFUSED <tool_use_error>Error: No such tool available: SendM;  CronCreate: REFUSED <tool_use_error>Error: No such tool available: CronC
+    continued by the lead's SendMessage: yes
+  verifier: sent Bash CronDelete CronList DesignSync Edit EnterWorktree ExitWorktree ListAgents Monitor NotebookEdit Read ReportFindings Skill TaskStop WebFetch WebSearch Write mcp__desk__empty_till mcp__desk__ring_bell
+    skill loaded: yes;  MCP: ok RAN ring_bell;  SendMessage: REFUSED <tool_use_error>Error: No such tool available: SendM;  CronCreate: REFUSED <tool_use_error>Error: No such tool available: CronC
+    continued by the lead's SendMessage: yes

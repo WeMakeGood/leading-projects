@@ -1,0 +1,5 @@
+{
+  "default": {
+    "import": ["plan/components/plugin/checks/steps/**/*.mjs"]
+  }
+}
