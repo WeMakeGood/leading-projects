@@ -63,14 +63,16 @@ Once what setup wrote in `.claude/` is committed, teammates' sessions start as t
 
 ## Update
 
-Updates don't arrive by themselves until you turn them on. You do this once:
+Automatic updates are off until a team turns them on for its project. Everyone on a project should be on the same version, so this is done once for the project, not by each person:
 
-- **In a terminal:** in Claude Code, type `/plugin`, open the **Marketplaces** tab, choose `leading-projects`, then **Turn on auto-update** (**Enable auto-update** in some versions). Quit Claude Code and start it again.
-- **With only the VS Code extension:** there is no switch for this, so ask Claude to add `"autoUpdate": true` to the `leading-projects` entry under `extraKnownMarketplaces` in `~/.claude/settings.json`. Then start a new session.
+- **In a terminal:** open Claude Code in the project's folder, type `/plugin`, open the **Marketplaces** tab, choose `leading-projects`, then **Turn on auto-update** (**Enable auto-update** in some versions).
+- **With only the VS Code extension:** there is no switch for this, so ask Claude to add `"autoUpdate": true` to the `leading-projects` entry under `extraKnownMarketplaces` in the project's `.claude/settings.json`.
+
+Either way, commit `.claude/settings.json`: that is what brings it to the whole team. Then start a new session.
 
 From then on, a new version is fetched within about ten minutes of your first message in a session. It is used from your next session, or after `/reload-plugins`.
 
-To update by hand:
+To update by hand, which in a team that leaves automatic updates off everyone does when the team moves to a new version:
 
 ```sh
 claude plugin marketplace update leading-projects

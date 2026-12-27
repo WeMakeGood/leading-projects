@@ -3,7 +3,7 @@
 ## 0.5.0
 
 - When you start a session on a newer version of the plugin, the lead now tells you what changed and what you have to do.
-- New versions can now arrive by themselves if you turn automatic updates on once. The plugin's page says how: https://github.com/WeMakeGood/leading-projects#update
+- The plugin's page now explains how a team can have new versions arrive by themselves: https://github.com/WeMakeGood/leading-projects#update
 
 ## 0.4.0
 
