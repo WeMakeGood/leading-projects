@@ -63,12 +63,23 @@ Once what setup wrote in `.claude/` is committed, teammates' sessions start as t
 
 ## Update
 
+Updates don't arrive by themselves until you turn them on. You do this once:
+
+- **In a terminal:** in Claude Code, type `/plugin`, open the **Marketplaces** tab, choose `leading-projects`, then **Turn on auto-update** (**Enable auto-update** in some versions). Quit Claude Code and start it again.
+- **With only the VS Code extension:** there is no switch for this, so ask Claude to add `"autoUpdate": true` to the `leading-projects` entry under `extraKnownMarketplaces` in `~/.claude/settings.json`. Then start a new session.
+
+From then on, a new version is fetched within about ten minutes of your first message in a session. It is used from your next session, or after `/reload-plugins`.
+
+To update by hand:
+
 ```sh
 claude plugin marketplace update leading-projects
 claude plugin update leading-projects@leading-projects
 ```
 
-Run both, since the second alone finds nothing new, then start a new session: one already open goes on with the hooks it started with. With only the VS Code extension, in `/plugins` click the refresh icon on the **Marketplaces** tab, then update on the plugin's row. The [releases page](https://github.com/WeMakeGood/leading-projects/releases) says what each release gives.
+Run both, since the second alone finds nothing new, then start a new session: one already open goes on with the hooks it started with. With only the VS Code extension, in `/plugins` click the refresh icon on the **Marketplaces** tab, then update on the plugin's row.
+
+[What is new](plugin/whats-new.md) says what has changed. When you start a session as the lead on a newer version, the lead tells you what is new, once.
 
 An update can bring forms or settings that a project set up earlier lacks, so one person then asks for setup again in each set-up project ("Set this project up with leading-projects.") and sees that what it adds is committed; it overwrites nothing, and says which forms there differ from the new ones. Someone who has just cloned a project doesn't do this.
 
