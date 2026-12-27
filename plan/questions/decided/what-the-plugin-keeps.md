@@ -198,7 +198,7 @@ Working choice: a page with a heading straight under its title has no "covers" l
 
 **What is new, at a lead's start.** Approved by the architect and product owner on 2026-12-27: a session's start says what changed in the plugin since the version the person had. Reason: a fix goes out as soon as it is finished ([decided](what-marks-a-release-of-the-plugin.md)), and the people who use it try it on real work, so they have to be told what is different. The notes ship in the plugin, because a session can't count on reaching GitHub. When it speaks, and what it says, is [defined with its task](../../components/plugin/README.md#the-hook-tells-a-starting-lead-what-is-new-in-the-plugin-since-the-version-last-seen-in-the-project).
 
-* Working choice: the notes are one short file, `plugin/whats-new.md`, the lead passes them on in its own few words, and they are given once for each project and version.
+* Working choice: the notes are one short file, `plugin/whats-new.md`, and the lead passes them on in its own few words.
 * Working choice: each section of the notes starts `## {version}`, with nothing else on the line. Where no version has been seen in a project that an earlier version set up, every section is given, newest first, as many as fit, because it may have skipped several. The first notes have sections for 0.5.0 and 0.4.0; someone on 0.4.0 whose project has every form is told nothing the first time, which is accepted.
 * Working choice: the version last seen is kept in the plugin's data folder, one small file for each project, holding only the version and a hash of the project's folder. It isn't pruned, and goes when the plugin is uninstalled.
 
