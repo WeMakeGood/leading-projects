@@ -12,7 +12,16 @@ Claude Code [waits a random time of up to ten minutes](https://code.claude.com/d
 
 **In a terminal:** `/plugin`, the **Marketplaces** tab, `leading-projects`, **Turn on auto-update** (**Enable auto-update** on 2.1.325), then quit and start again. An update did not arrive in the session where it was clicked, on either version: the list of marketplaces to update seems to be fixed when the first thing is sent, and `/plugin` counts. In the session after, it arrived.
 
-**In VS Code:** the `/plugins` window has no switch for it. [Its docs](https://code.claude.com/docs/en/plugins/install.md#manage-marketplaces-in-vs-code) list add, refresh and remove, and the extension's screen code has no such words. A line in `~/.claude/settings.json` does it, in the entry that installing wrote there:
+Where it is clicked decides which file is written, in a project setup has set up (tried on 2.1.358):
+
+| Clicked from | Written | Who it turns on for |
+| --- | --- | --- |
+| inside the set-up project | `"autoUpdate": true` in the project's shared `.claude/settings.json`; the person's own settings are unchanged | everyone in the project, once committed |
+| the home folder | `"autoUpdate": true` in `~/.claude/settings.json`; the shared file is unchanged | that person |
+
+Both also record it in `~/.claude/plugins/known_marketplaces.json`.
+
+**In VS Code:** the `/plugins` window has no switch for it. [Its docs](https://code.claude.com/docs/en/plugins/install.md#manage-marketplaces-in-vs-code) list add, refresh and remove, and the extension's screen code has no such words. A line in `~/.claude/settings.json` does it, in the `leading-projects` entry that installing wrote there. The README's `--scope project` command writes that entry too, without the line.
 
 ```json
 "extraKnownMarketplaces": {
@@ -29,15 +38,16 @@ The extension's own `claude`, driven as the extension drives it, updated with th
 
 It works. A teammate's computer that had only run the README's `--scope project` command got the new version, with no step of their own.
 
-What else it does, if it's offered as a choice:
+What else it does:
 
 - It reaches everyone who works in that project and has trusted the folder.
-- It also updated that person's own install for all their projects. An install for a different project was left alone.
-- Their `~/.claude/plugins/known_marketplaces.json` then recorded auto-update as on, though they never turned it on. Whether updates then go on in their other projects **wasn't tried**.
+- It also updated a teammate's own install for all their projects. An install for a different project was left alone.
+- A teammate's `~/.claude/plugins/known_marketplaces.json` then recorded auto-update as on. Whether updates then go on in their other projects wasn't tried.
 - Turning it off on the `/plugin` screen there rewrites the team's shared file to `"autoUpdate": false`, on both versions.
-- A project's entry outranks a person's own ([settings reference](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces)). Not tried.
 
-Setup doesn't write the line now, and leaves an entry that is already there as it is, so projects already set up would need it added.
+It doesn't move a team at one moment. Each computer fetches in its own session, so teammates are on the same release only once each has had a session long enough to fetch it and has started another (inferred from the above).
+
+Setup doesn't write the line, and leaves an entry that is already there as it is. A project already set up gets it by hand, or by the click from inside it.
 
 ## Not seen
 

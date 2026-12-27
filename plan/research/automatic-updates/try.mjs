@@ -23,11 +23,11 @@ function turnOn(file) {
   s.extraKnownMarketplaces[NAME].autoUpdate = true;
   put(file, `${JSON.stringify(s, null, 2)}\n`);
 }
-// What setup writes in a project, with the one line added.
-function setUp(c, project) {
+// What setup writes in a project, with the one line added unless `on` is false.
+function setUp(c, project, on = true) {
   const r = spawnSync(process.execPath, [path.join(here, 'plugin', 'skills', 'leading-projects', 'scripts', 'setup.mjs'), project], { env: { PATH: process.env.PATH, HOME: c.home }, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(r.stderr);
-  turnOn(settingsAt(project));
+  if (on) turnOn(settingsAt(project));
 }
 const lines = (text, re) => [...new Set(text.split('\n').filter((l) => re.test(l)).map((l) => l.replace(/^.*?(?=\S*(Plugin|plugin))/, '').trim()))];
 
@@ -146,6 +146,31 @@ const cases = {
     setUp(c, c.project);
     await c.claude(CLI, [...INSTALL, '--scope', 'project']);
     await course(c, say, { bin: CLI });
+  },
+  // A set-up project without the line, and a teammate who has run the README's clone command. They turn it on by
+  // clicks, in the project's folder and then in their home folder. Which files changed? No waiting.
+  async 'which-file'(c, say) {
+    if (!EXT) return say('skipped: no extension claude');
+    c.trust(c.project, c.home);
+    setUp(c, c.project, false);
+    await c.claude(EXT, [...INSTALL, '--scope', 'project']);
+    const files = {
+      shared: settingsAt(c.project), local: path.join(c.project, '.claude', 'settings.local.json'),
+      own: path.join(c.config, 'settings.json'), known: path.join(c.config, 'plugins', 'known_marketplaces.json'),
+    };
+    const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
+    const before = Object.fromEntries(Object.entries(files).map(([k, f]) => [k, read(f)]));
+    const state = (when) => say(`${when}: shared entry autoUpdate ${entry(files.shared)?.autoUpdate}; own entry ${JSON.stringify(entry(files.own) ?? null)}; settings.local.json ${read(files.local) === null ? 'absent' : JSON.stringify(entry(files.local) ?? 'no entry')}; known_marketplaces autoUpdate ${c.known()?.autoUpdate}`);
+    state('after the clone command');
+    for (const [where, cwd] of [['the project', c.project], ['the home folder', c.home]]) {
+      for (const [k, f] of Object.entries(files)) if (before[k] === null) fs.rmSync(f, { force: true }); else put(f, before[k]);
+      const t = session(c, { bin: EXT, cwd });
+      await t.ready();
+      await clicks(c, t, () => {}, 3);
+      await t.close();
+      state(`clicked on from ${where}`);
+      say(`shared settings file changed: ${read(files.shared) !== before.shared}`);
+    }
   },
   // As the VS Code extension runs it: its own claude, over stream-json, with no terminal.
   async extension(c, say) {
