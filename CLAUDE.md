@@ -44,3 +44,4 @@ A statement of what holds is a box on a list. A script ticks it when its check p
 - Name roles, never people, and leave out other projects: a reader of this one doesn't need them.
 - The plugin is developed on `main` of its public repository, `WeMakeGood/leading-projects`. Everything committed is public, so nothing from outside this project goes into a committed file or a commit message.
 - Commit each finished piece, with a message that says why. Push only when the person asks.
+- A release goes out when the person says so, done in one go by one agent ([how](plan/questions/decided/what-marks-a-release-of-the-plugin.md)).

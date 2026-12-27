@@ -1,16 +1,14 @@
 ---
 status: accepted
-date: 2026-12-22
+date: 2026-12-27
 decision-makers: architect
 ---
 
-# Raise the plugin's version and tag it first at publishing, and not before
+# Release when the person says so, in one go by one agent
 
 ## Context and Problem Statement
 
-An installed copy of a plugin updates when its version changes, so a release needs a mark that says when the version is raised. A check that a release was made can't fail correctly without one: it can't tell "a release is due and wasn't made" from "no release yet".
-
-Three things need settling. What marks a release: a git tag, a release commit form, every change to `plugin/`, or the end of a feature worked out from the plan. What "says what changed" means when the plan keeps no changelog and git holds the history. And what a check can then assert, and how it is shown failing.
+An installed copy of a plugin updates when its version changes, so a release needs a mark that says when the version is raised. What makes a release due, what marks it, and where does someone read what changed, when the plan keeps no changelog and git holds the history?
 
 Two kinds of release are kept apart here. This page is about the releases of this plugin, the repository the plan lives in. A project that uses the plugin has its own releases: the story "Cover what any product needs" (criterion 3: "Releasing is built and checked as a part of the product like any other, and used again at every release") makes that a part of that product, built from its own stories. Nothing decided here is shipped to such a project or stands in for its release part. The plugin's own release practice may serve as one worked example for a project to look at, and no more.
 
@@ -18,35 +16,39 @@ Two facts from the documentation bear on the question, and the second limits whe
 
 ## Decision Drivers
 
-* An install added from a local folder loads the plugin in place and sees no version raise
-* A check can fail correctly: "release due and not made" and "no release yet" give different results
-* The plugin stays small: no new machinery beyond a few lines in what already reports on the plan
+* At least one developer relies on the fixes, so work has to be easy to review and quick to use, or nobody can iterate
+* The plugin stays small: no release machinery to build and keep running
 * No changelog and no status prose in the tree: git holds what changed
-* Commits say why, and nothing is pushed
+* Commits say why
 * A published release is not changed afterwards
 * This plugin's releases and a using project's releases stay apart
 
 ## Decision Outcome
 
-Chosen option: "The version is first raised, and tagged, at publishing", because an install added from a local folder loads the plugin in place, so a version raise reaches no install while no copy of the plugin is hosted in git. Nothing is released until publishing. Making a release is this repository's own step, not a feature of the plugin, so the list has no task for a later release; its publishing box covers the first.
-
 What holds:
 
-* The version in `plugin/.claude-plugin/plugin.json` stays as it is until publishing. This repository reads the plugin in place and needs no raise.
-* At publishing, the version is raised in `plugin.json` with a commit whose message says why, before the public repository's first commit is made, and that commit is tagged with `git tag -a leading-projects--v{version} -m "{what installs now get, and why}"`.
-* Each later release is the same: a raise, an annotated tag, and `main` and the tag pushed together or not at all (`git push --atomic`). `claude plugin tag` isn't used: `claude plugin validate --strict` already fails when the manifest and marketplace versions differ, and its `--push` sends the tag without `main`.
-* "Says what changed" is the tag's annotation, readable with `git tag -n` in a clone and, for someone with only the address, on the releases page: each tag gets a GitHub release made from its message ([`gh release create {tag} --verify-tag --notes-from-tag`](https://cli.github.com/manual/gh_release_create), run in a clone whose `origin` is the public repository). Neither is a file in the tree, so nothing accumulates there and CLAUDE.md's rule against a changelog holds.
+* Work goes on `main` as normal. Each finished piece is a commit of its own, so that it can be reviewed by itself.
+* A release goes out when the person says "release it". One agent then does all of it in one go:
+  1. raises `version` in `plugin/.claude-plugin/plugin.json` and commits it, with a message that says why
+  2. `git tag -a leading-projects--v{version} -m "{what installs now get, and why}"`
+  3. `git push --atomic origin main leading-projects--v{version}`, so that `main` and the tag go together or not at all
+  4. [`gh release create leading-projects--v{version} --verify-tag --notes-from-tag`](https://cli.github.com/manual/gh_release_create), in a clone whose `origin` is the public repository
+* A developer reads what changed in the GitHub release, on the repository's releases page; in a clone, `git tag -n` shows the same note.
+* The person's "release it" is their asking for that push.
 * The number follows [Semantic Versioning](https://semver.org/): while major is 0, "Anything MAY change at any time". The architect sets the rule for which number rises.
-* A tag is pushed only when the person asks, as with any push.
+
+Chosen option: "A release when the person says so, done in one go by one agent", because someone relying on the fixes can get and review them as soon as the person wants them out, with nothing to build. Making a release is this repository's own step, not a feature of the plugin, so the list has no task for it.
+
+`claude plugin tag` isn't used: `claude plugin validate --strict` already fails when the manifest and marketplace versions differ, and its `--push` sends the tag without `main`. Neither the tag's note nor the GitHub release is a file in the tree, so CLAUDE.md's rule against a changelog holds.
 
 ### Consequences
 
-* Good, because no version is raised for an install that would not see it, and no task or check is kept for a step with no effect here
+* Good, because a release takes one instruction from the person
 * Good, because the mark is plain git (`git tag -n`, `git describe`, `git show {tag}:plugin/.claude-plugin/plugin.json`)
 * Good, because a released version can be found again by its tag, which putting back an earlier release needs
-* Good, because this plugin's releases and a using project's releases stay apart: the story "Cover what any product needs" (criterion 3) makes a project's release a part of that product, and nothing decided here is shipped to it
-* Bad, because the first tag is made at publishing, so no earlier state of the plugin has a release to go back to, only a commit hash
-* Bad, because at a release after the first nothing checks that the tag's name matches the version or that nothing is left uncommitted; both rest on whoever publishes
+* Good, because this plugin's releases and a using project's releases stay apart
+* Bad, because nothing checks that the tag's name matches the version or that nothing is left uncommitted; both rest on the agent that releases
+* Bad, because nothing says that a release is due: fixes reach an installed copy only once the person asks for one
 
 ## Considered Options
 
@@ -54,7 +56,7 @@ What holds:
 * A release commit form: a commit whose message starts "Release {version}" and touches only `plugin.json`
 * An annotated tag `leading-projects--v{version}` made at the end of each feature, its message saying what changed, with the end of a feature worked out from the plan and a release that is due and not made named by `tasks.mjs report`
 * No version at all, so installs follow the commits
-* The version is first raised, and tagged, at publishing (chosen)
+* A release when the person says so, done in one go by one agent (chosen)
 
 ## Pros and Cons of the Options
 
@@ -89,12 +91,12 @@ What holds:
 * Bad, because nothing names a release, so putting back an earlier one has only a commit hash to give, and a release is not something a check can mark or a person can ask for by name
 * Bad, because this plugin is then no example of a built, checked release
 
-### The version is first raised, and tagged, at publishing (chosen)
+### A release when the person says so, done in one go by one agent (chosen)
 
-* Good, because the documentation says a local-path marketplace "loads in place" and edits take effect "without a version bump" (Plugin loading reference, "In-place and copied plugins"), so a raise before publishing reaches no install
-* Good, because the version and tag form of the annotated-tag option apply unchanged once a copy is hosted in git, where a pinned version "keeps every user on the cached copy until its author changes the string"
+* Good, because the version and tag form of the annotated-tag option apply: git treats the tag as the release, and a pinned version "keeps every user on the cached copy until its author changes the string"
 * Good, because no script, report line or instruction is added to the plugin for a step only this repository takes
-* Bad, because of the costs listed under Consequences: no earlier release to go back to, and nothing checks a release after the first
+* Good, because work reaches `main` as it always does, a commit for each piece
+* Bad, because of the costs listed under Consequences
 
 ## More Information
 
@@ -109,6 +111,4 @@ Sources read for this page:
 * npm documentation, `npm version`: https://docs.npmjs.com/cli/v10/commands/npm-version
 * Tried on Claude Code 2.1.325, in a throwaway repository with its own home folder: `claude plugin validate --strict` failed on a marketplace entry whose version differed from the manifest's.
 
-The public repository's first commit has no history behind it ([publish once, then develop in the open](publish-once-then-develop-in-the-open.md)), so no earlier tag goes with it.
-
-Decided 2026-12-22 by the architect. [The outline](../../outline.md#7-deployment-view) and [publish once, then develop in the open](publish-once-then-develop-in-the-open.md) say what holds.
+Decided 2026-12-27 by the architect. [The outline](../../outline.md#7-deployment-view) and [publish once, then develop in the open](publish-once-then-develop-in-the-open.md) say what holds.
