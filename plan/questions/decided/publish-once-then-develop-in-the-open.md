@@ -33,7 +33,7 @@ What holds:
 * Everything committed there is public and stays so, so nothing from outside the project goes into a committed file or a commit message.
 * Its history starts at the first release. No history from before that release is pushed to it: it would not be a clean start.
 * The plugin's manifests name Make Good as the author. Commits and tags carry the git identity of whoever makes them.
-* The version is raised and tagged with each release, as [what marks a release of the plugin](what-marks-a-release-of-the-plugin.md) says.
+* Each finished piece is pushed by itself, and one that changes `plugin/` raises the version and is tagged, as [every finished piece goes out by itself](what-marks-a-release-of-the-plugin.md) says.
 * The one README is at the top of the repository. The license is Apache-2.0: its text is in `LICENSE` at the top and, the same file, in `plugin/LICENSE`, and `plugin.json` says `"license": "Apache-2.0"` ([why there](#where-the-readme-and-license-sit)).
 
 ### Consequences

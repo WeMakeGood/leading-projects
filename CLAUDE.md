@@ -40,8 +40,8 @@ A statement of what holds is a box on a list. A script ticks it when its check p
 - Nothing in the plugin may lock anyone out: no sandbox rules, permission denials or file locks, and no hook that blocks on its own failure. Every refusal says why and names the way through.
 - No sample content in anything the plugin ships. Templates have labelled blanks like `{what it does}`.
 - Use published formats where there is one: arc42, MADR, Gherkin, JSON Schema. The design page's form is the exception, having none.
-- Pages say what holds now. No status prose, counts or changelogs; git has the history.
+- Pages say what holds now. No status prose, counts or changelogs; git has the history. The one exception is `plugin/whats-new.md`, which says what changed: the people who use the plugin need to know, and a session can't count on reaching GitHub.
 - Name roles, never people, and leave out other projects: a reader of this one doesn't need them.
 - The plugin is developed on `main` of its public repository, `WeMakeGood/leading-projects`. Everything committed is public, so nothing from outside this project goes into a committed file or a commit message.
-- Commit each finished piece, with a message that says why. Push only when the person asks.
-- A release goes out when the person says so, done in one go by one agent ([how](plan/questions/decided/what-marks-a-release-of-the-plugin.md)).
+- Commit each finished piece, with a message that says why.
+- A finished piece, its checks passing and compared with the plan, is pushed to `main` without asking, so that the people who use the plugin get it at once. Where it changes `plugin/`, its version is raised in the same go. Unfinished work isn't pushed. Before each push, look over what would become public for anything private ([how](plan/questions/decided/what-marks-a-release-of-the-plugin.md)).

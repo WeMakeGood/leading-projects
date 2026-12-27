@@ -32,7 +32,7 @@ Inside: the plugin (`plugin/`) and the plan that describes it (`plan/`).
 | The project's test runner | runs each check; the plugin reads only whether it exits 0 |
 | The project's build tool, when it names one | says what a branch affects |
 
-Not in it: dashboards, a changelog, and deploying a project's product.
+Not in it: dashboards, a changelog for a project, and deploying a project's product. The one record of what changed is the plugin's own notes, for the people who use it.
 
 ## 4. Solution strategy
 "First you make the list. Then you do the list." The design, with its reasons, is [what the plugin keeps](questions/decided/what-the-plugin-keeps.md).
@@ -56,8 +56,9 @@ The plugin is one component, `plugin`. Its features and tasks are [on its list](
 | Words script, `scripts/said.mjs` in the skill | prints what the person said, from Claude Code's session record, and notes how far a comparison with the plan got | the project manager runs it after a compaction; the hooks give its command and remind until a comparison is noted |
 | Setup script, `scripts/setup.mjs` in the skill | makes a project ready beside what is there | run once in a project; safe to run again |
 | Templates, `templates/` in the skill | give each page of a plan a blank form | copied by setup |
-| Hooks, `hooks/` | give the start context and the tree of design pages, say what a compaction's summary has to keep and remind the lead to compare the person's words with the plan after it, hold the write limits, and refuse a change until the design pages are read | the write limits and the reading refusal act only on `leading-projects:` agents; the start context and the tree also go to sessions and to other agents, but not the reader |
+| Hooks, `hooks/` | give the start context and the tree of design pages, say what a compaction's summary has to keep and remind the lead to compare the person's words with the plan after it, hold the write limits, refuse a change until the design pages are read, and tell a starting lead what is new in the plugin | the write limits and the reading refusal act only on `leading-projects:` agents; the start context and the tree also go to sessions and to other agents, but not the reader |
 | Package, `.claude-plugin/`, `README.md` and `LICENSE` at the top, `plugin/LICENSE` | lets people find, install and update it | the marketplace and plugin name, `leading-projects@leading-projects` |
+| Notes, `plugin/whats-new.md` | say what each version changes that people will notice or have to do | read by the start hook, and linked from the README |
 
 The hooks never run a check or write a list.
 
@@ -73,7 +74,7 @@ A feature, from need to ready:
 When a check fails later, its box and every box above it open, and the work goes back to step 3, or to step 1 when the design was wrong. A small change to something that exists goes straight to a builder, who makes it and reruns the checks that cover it.
 
 ## 7. Deployment view
-People install the plugin from its public repository, `WeMakeGood/leading-projects`, which is also its marketplace and where it is developed, on `main` ([publish once, then develop in the open](questions/decided/publish-once-then-develop-in-the-open.md)). Claude Code copies `plugin/` into its cache and updates the copy when the version goes up, and each release says what it gives on the repository's releases page ([what marks a release](questions/decided/what-marks-a-release-of-the-plugin.md)). A project that was set up names that address in its shared settings, and a rules file of setup's there says what to do on a computer without the plugin ([how a clone gets the plugin](questions/decided/how-a-clone-gets-the-plugin.md), [where setup's note goes](questions/decided/where-setups-note-goes.md)). In this repository the plugin is read in place, so an edit takes effect in the next session or after `/reload-plugins`.
+People install the plugin from its public repository, `WeMakeGood/leading-projects`, which is also its marketplace and where it is developed, on `main` ([publish once, then develop in the open](questions/decided/publish-once-then-develop-in-the-open.md)). Claude Code takes the plugin from `main`, copies `plugin/` into its cache and updates the copy when the version goes up. Every finished piece is pushed there by itself, with the version raised where it changes `plugin/`, and `plugin/whats-new.md` says what is new for the people who use it ([every finished piece goes out by itself](questions/decided/what-marks-a-release-of-the-plugin.md)). A project that was set up names that address in its shared settings, and a rules file of setup's there says what to do on a computer without the plugin ([how a clone gets the plugin](questions/decided/how-a-clone-gets-the-plugin.md), [where setup's note goes](questions/decided/where-setups-note-goes.md)). In this repository the plugin is read in place, so an edit takes effect in the next session or after `/reload-plugins`.
 
 ## 8. Crosscutting concepts
 - The box is the only record of done. There is no hash, date or status word, and git shows when a box changed.
@@ -81,7 +82,7 @@ People install the plugin from its public repository, `WeMakeGood/leading-projec
 - A design page says what holds now, and marks what is a working choice or not decided. Question pages keep the options and reasons; builders and verifiers read one only where their task's definition links it, for a decision that isn't on a design page yet.
 - A hook that fails lets the action through and says so.
 - An agent refused for pages it hasn't read reads them and carries on. Any other refusal it reports, and the role that does that work takes it on.
-- Pages say what holds now, and name roles, never people.
+- Pages say what holds now, and name roles, never people. `plugin/whats-new.md` alone says what changed.
 
 ## 9. Architecture decisions
 [The decided pages](questions/decided/), of which [what the plugin keeps](questions/decided/what-the-plugin-keeps.md) governs. Choices still to be made are in [open](questions/open/).
@@ -92,6 +93,8 @@ People install the plugin from its public repository, `WeMakeGood/leading-projec
 - Someone who has never seen a project can open its list and say what is done and what isn't.
 
 ## 11. Risks and technical debt
+- The plugin loads in place from this repository's folder for the projects that add it from there, so work in progress reaches their next session, before it is checked, compared with the plan or pushed.
+- A finished piece goes out to the people who use the plugin before anyone has tried it on real work.
 - The hooks refuse nothing a shell command writes, so an agent that ignores its instructions could tick a box, change a check or a definition, or change the work without reading its design pages. A look after each command tells the agent and the lead of the last where it can ([what was measured](questions/decided/can-a-hook-tell-what-a-shell-command-changed.md)); the rerun and the second verifier's review are what catch the rest.
 - An agent can read a design page and not use it. The second verifier's comparison is what catches it.
 - The order "research, choose, then build", and the review, rest on the lead's judgment. A lapse shows in the lists and commits.

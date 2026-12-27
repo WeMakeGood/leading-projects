@@ -196,6 +196,10 @@ Working choice: the tree's text opens by saying, in a few lines, what to do with
 
 Working choice: a page with a heading straight under its title has no "covers" line, a page with no title is listed by its path, and a page in a folder with no page above it is listed where its folder places it. The tree and the purpose come in no fixed order, so each makes sense alone.
 
+**What is new, at a lead's start.** Approved by the architect and product owner on 2026-12-27: a session's start says what changed in the plugin since the version the person had. Reason: a fix goes out as soon as it is finished ([decided](what-marks-a-release-of-the-plugin.md)), and the people who use it try it on real work, so they have to be told what is different. The notes ship in the plugin, because a session can't count on reaching GitHub. When it speaks, and what it says, is [defined with its task](../../components/plugin/README.md#the-hook-tells-a-starting-lead-what-is-new-in-the-plugin-since-the-version-last-seen-in-the-project).
+
+* Working choice: the notes are one short file, `plugin/whats-new.md`, the lead passes them on in its own few words, and they are given once for each project and version.
+
 **The compaction setting.** Approved by the architect and product owner on 2026-12-27: setup sets the compaction size to 700K where the project hasn't set a size of its own. Reason: Claude Code's default of 400,000 loses decisions sooner. Working choice: setup writes `"autoCompactWindow": 700000`, top level, into `.claude/settings.json`, only where sessions start as the lead. The number is the size of the window, so compaction comes at about 667,000. It can't be given to the lead alone: it applies to every session started in the project's folder and to subagents, is capped at the model's own window, and overrides what a person set with `/autocompact`. A person gets their own back with the same key in `.claude/settings.local.json` ([tried](../../research/compaction-setting-and-events/README.md#1-the-compaction-setting)).
 
 Working choice: the project has set a size of its own if its shared `.claude/settings.json` holds any of the three forms: the top-level key, the key for one model under `modelSettings`, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW` under `env`. Setup then leaves it and reports it with its value, as it does for other settings. A size in `.claude/settings.local.json` belongs to one person and overrides for them the key setup writes, so it doesn't stop setup. Reason: setup never changes what a project chose, and one person's own size shouldn't decide for the project.
@@ -230,7 +234,8 @@ Working choice: setup run on a project set up by an earlier version adds what is
 | --- | --- |
 | `skills/leading-projects/SKILL.md` | the process: the two kinds of thing, the layout, what a box means, the flow, the hooks and the way through each |
 | `agents/` (6) | each role's own job, judgment and limits, as in "The agents" |
-| `hooks/hooks.json`, `hooks/hook.mjs` | context and the design tree at start; what a compaction keeps and the reminder of the comparison after it; the write rules; the refusal until design pages are read |
+| `hooks/hooks.json`, `hooks/hook.mjs` | context and the design tree at start; what a compaction keeps and the reminder of the comparison after it; the write rules; the refusal until design pages are read; what is new, for a starting lead |
+| `whats-new.md` | what each version changes that people will notice or have to do, newest first |
 | `skills/leading-projects/scripts/tasks.mjs` | `report [component]`, `check`, `tried` |
 | `skills/leading-projects/scripts/pages.mjs` | what the hook and `tasks.mjs` both read from a plan: the design pages, the lists and their definitions, and the texts given at a start, so that `report` measures just what the hook sends |
 | `skills/leading-projects/scripts/said.mjs` | what the person said, printed from Claude Code's session record, and the note of how far a comparison got |
