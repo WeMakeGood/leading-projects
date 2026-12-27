@@ -75,6 +75,14 @@ Feature: hook.mjs gives each session its start context and holds each agent to i
     When "builder" hands back in the foreground
     Then the lead is told that "code/desk/badge.txt" changed with its pages still unread, and "" with its pages read since
 
+  Scenario: a lead's session that starts after the plugin's version has gone up is told what is new
+    Given a copy of the plugin whose notes have sections for "0.10.0; 0.9.0"
+    And the plugin is at version "0.9.0"
+    When a new session of the lead starts
+    And the plugin is at version "0.10.0"
+    And a new session of the lead starts
+    Then the lead is told the changes of "0.10.0", newest first, and no others
+
   # "arrivals" already settles part of what "arrivals/badges" designs: no badge before a host answers.
   Scenario: an agent whose work rests on a page above its own is held until it has read both in full
     Given the design page "arrivals" titled "Receiving a caller", covering "Who is greeted, and that no badge is printed before a host answers."
