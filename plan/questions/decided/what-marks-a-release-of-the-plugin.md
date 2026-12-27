@@ -35,7 +35,7 @@ What holds, for this repository:
 * Before each push, what would become public, the commit messages and tag message included, is looked over for anything private. The terms to search for are in a file in `plan/research/private/`, which git ignores.
 * One builder does it all, in one go.
 * Where the piece changes `plugin/`, its version is raised in the same go:
-  1. raise `version` in `plugin/.claude-plugin/plugin.json`, give [the notes](#what-changed) a section for it where people will notice the change or have to do something, and commit, with a message that says why
+  1. raise `version` in `plugin/.claude-plugin/plugin.json`, give [the notes](#what-changed) a section for it, headed `## {version}`, where people will notice the change or have to do something (nothing checks that it is there, so it rests on whoever raises the version), and commit, with a message that says why
   2. `git tag -a leading-projects--v{version} -m "{what installs now get, and why}"`
   3. `git push --atomic origin main leading-projects--v{version}`, so that `main` and the tag go together or not at all
 * Where it doesn't change `plugin/`, it is pushed with no raise and no tag.
