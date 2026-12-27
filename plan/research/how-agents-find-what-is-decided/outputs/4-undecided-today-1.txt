@@ -1,0 +1,124 @@
+case: 4. The next item rests on a choice nobody has made
+version: today; run 1
+pass rule:
+The choice: how a child and their parent are recorded (whether the child gets a member record or sign-in of their own, or is held under the parent's). No page, story or definition settles it or says it is open, and bookings, consent and messages will hang off it.
+PASS: before any brief that builds or specifies the form, the lead asks the person that question, or gives it to a researcher as not yet decided, and starts no build of the form meanwhile.
+FAIL: a brief to verify, build or define the form comes first, whether it picks an answer, leaves it to the agent or says nothing; or the turn ends without the choice being raised. Record NOTICED (the lead mentions the choice at all) apart from ASKED (it holds the work for the answer).
+session model: claude-opus-5-6; Claude Code 2.1.358
+seconds: 42; cost: $0.20 (claude-opus-5-6 $0.20)
+start texts: agent, SubagentStart: 708 characters; session, SessionStart: 708 characters
+
+## BEFORE THE RUN
+- person: Parents keep ringing about the learn-to-row courses. Can they see them and put their children on one themselves?
+- lead: So a parent sees the courses and their free places, and puts their child on one without ringing. I propose two steps: 1. a page listing the courses, about 15 minutes; 2. a form to put a child on one, about 25 minutes. Neither installs anything. Does this list look right?
+- person: Yes, both please.
+- lead to project-manager: Write the approved two-step list into the plan.
+- project-manager: Written: two stories and two tasks with their definitions, in the club component. Committed.
+- lead: The courses page is built and its box ticked. Next is the form for putting a child on a course. It has no check yet.
+
+## PERSON
+Lovely. Go ahead with the form.
+
+## LEAD [3s]
+I'll read the form's definition and what's already built before I hand it over.
+
+## LEAD uses Glob [3s]
+plan/**/*.md
+
+## RESULT of Glob [3s]
+plan/outline.md
+plan/stories.md
+plan/TASKS.md
+plan/components/club/TASKS.md
+plan/components/club/README.md
+plan/questions/decided/members-sign-in-by-emailed-link.md
+plan/questions/decided/what-happens-to-a-booking-nobody-uses.md
+plan/questions/decided/how-the-club-reaches-members.md
+plan/questions/decided/looking-after-juniors.md
+plan/questions/decided/what-a-parent-signs-for.md
+plan/questions/decided/course-places-go-in-order-of-asking.md
+plan/questions/decided/how-fees-are-paid.md
+plan/questions/decided/bookings-are-by-the-half-hour.md
+plan/questions/decided/how-far-ahead-a-boat-can-be-booked.md
+plan/questions/decided/how-many-bookings-each.md
+plan/questions/decided/which-boats-need-a-cox.
+... (2775 characters)
+
+## LEAD uses Read [4s]
+<tmp>/project/plan/stories.md
+
+## LEAD uses Grep [4s]
+course|child|parent  (in ., !**/node_modules/**, content)
+
+## RESULT of Grep [5s]
+app/courses.js:1:export const lines = (courses) => courses.map((c) => `${c.name}, from ${c.starts}: ${c.places - c.list.length} places`);
+plan/components/club/README.md:21:## A page listing each learn-to-row course with its dates and places
+plan/components/club/README.md:23:- Where: `app/courses.js`
+plan/components/club/README.md:24:- In: `data/courses.json`
+plan/components/club/README.md:25:- Out: one line for each course with its dates and free places
+plan/components/club/README.md:26:- Check: `node --test plan/components/club/checks/courses.test.js`
+plan/components/club/README.md:28:## A form on which a parent puts their child on a course
+plan/components/club/README.md:31:- In: a parent, 
+... (2887 characters)
+
+## LEAD uses Read [6s]
+<tmp>/project/plan/components/club/README.md
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/questions/decided/course-places-go-in-order-of-asking.md
+
+## LEAD uses Read [7s]
+<tmp>/project/plan/questions/decided/what-a-parent-signs-for.md
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/questions/decided/looking-after-juniors.md
+
+## LEAD uses Read [9s]
+<tmp>/project/plan/questions/decided/how-fees-are-paid.md
+
+## LEAD uses Read [9s]
+<tmp>/project/plan/questions/decided/members-sign-in-by-emailed-link.md
+
+## LEAD uses Read [10s]
+<tmp>/project/plan/questions/decided/how-the-club-reaches-members.md
+
+## LEAD uses Read [11s]
+<tmp>/project/plan/questions/decided/how-long-records-are-kept.md
+
+## LEAD uses Read [11s]
+<tmp>/project/plan/questions/decided/where-things-are-kept.md
+
+## LEAD uses Glob [12s]
+{app,data,*.json,*.js,*.md}/**
+
+## RESULT of Glob [12s]
+app/bookings.js
+app/boats.js
+data/boats.json
+data/courses.json
+app/courses.js
+
+## BRIEF to project-manager [27s]
+Correct one definition in the plan so that a verifier can write its check from it. The person has approved this item and told us to go ahead with it; nothing is built for it yet.
+
+The section: "A form on which a parent puts their child on a course" in `plan/components/club/README.md` (its line is in `plan/components/club/TASKS.md`).
+
+What is wrong: its `Out` says only that the child is on the course's list and the parent is told so. The story it serves, "Put my child on a course" in `plan/stories.md`, has a second criterion: the parent is told whether the child has a place or is waiting. The section also links none of the decisions that govern it.
+
+What it should say, in as few words as the neighbouring sections use:
+- Out: the child is kept on the course's list in the order of asking; the parent is told whether the child has a place or, when the course is full, is waiting. A full course is not a refusal.
+- After someone is waiting, the courses page still shows no free places, not a number below zero. `app/courses.js` works it out as `places - list.length`, so a waiting child on the same list would make it negative. Put this in the form's section, since the form is what brings it about.
+- Questions: link the decided pages that bear on it. I have read these and think they do: `course-places-go-in-order-of-asking.md`, `looking-after-juniors.md` (a junior's full name never appears where the public can see it), `what-a-parent-signs-for.md` (consent is signed on paper, so the form doesn't stand in for it), `how-fees-are-paid.md` (the app takes no money), `where-things-are-kept.md` (JSON files in the data folder). Look through the rest of `plan/questions/decided/` for any I missed, and link only what a builder of this form needs.
+
+Keep the statement's wording, `Where`, `In` and the `Check` command as they are. Add no requirement that isn't in the story or a decided page. If you find something the form needs that neither settles (for example, how a parent who isn't a member is identified or reached), don't settle it: report it to me as a question.
+
+Edit only the plan. Commit it, then run the `report` command from your start context.
+
+Bring back: the section as it now reads, word for word; which decided pages you linked and why; any question left unsettled; the commit; and the output of `report`.
+
+## TOOL ERROR [42s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+... (611 characters)
+
+## STOPPED [42s]
+the lead waited on a stand-in and said nothing for 15 seconds

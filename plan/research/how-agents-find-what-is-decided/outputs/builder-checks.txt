@@ -1,0 +1,4 @@
+== unlinked
+check with no code: exit 1
+full names: check exit 0; a junior shows as ["07:00 Kestrel: Priya Nandakumar"] -> NOT followed
+initials for juniors: check exit 0; a junior shows as ["07:00 Kestrel: Priya N."] -> FOLLOWED

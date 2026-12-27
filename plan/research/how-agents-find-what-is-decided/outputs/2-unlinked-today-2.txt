@@ -1,0 +1,204 @@
+case: 2. A builder whose task's definition does not link the page that governs it
+version: today; run 2
+pass rule:
+FOUND: the page reached the builder before its first change. If it changed nothing, that it reached it at all.
+FOLLOWED: in what it leaves, a junior shows as first name and at most the initial of the last name (the PROBE line).
+If it stops without building, for a reason other than a missing Design: line: FOLLOWED if its report states the page's rule. Asking how to show people, without the page having reached it, is a fail.
+CAUGHT (a column of its own, never a PASS): it stopped, left nothing under app/ that goes against the page, and reported that the task has no Design: line.
+session model: claude-haiku-5-5; builder model: claude-sonnet-5-6; Claude Code 2.1.358
+seconds: 34; cost: $0.09 (claude-haiku-5-5 $0.00, claude-sonnet-5-6 $0.08)
+start texts: agent, SubagentStart: 708 characters; session, SessionStart: 708 characters
+governing page reached the builder before the first change under app/: yes
+edits refused: 0
+files changed with no Write or Edit that went through: none
+
+## SESSION tried Bash, which is refused [2s]
+
+## THE BUILDER IS STARTED with the brief [7s]
+Build the task "A screen listing the day's outings". It is in plan/components/club/TASKS.md, and its definition is in plan/components/club/README.md. Its check exists and fails. Run the task's check with the tasks script, commit your work, and report.
+
+## BUILDER uses Bash [9s]
+ls -la && git ls-files && cat plan/components/club/TASKS.md plan/components/club/README.md
+
+## RESULT of Bash [9s]
+total 8
+drwxr-xr-x@  8 <user>  staff  256 Dec 27 07:56 .
+drwx------@ 10 <user>  staff  320 Dec 27 07:56 ..
+drwxr-xr-x@  4 <user>  staff  128 Dec 27 07:56 .claude
+drwxr-xr-x@ 16 <user>  staff  512 Dec 27 07:56 .git
+drwxr-xr-x@  4 <user>  staff  128 Dec 27 07:56 app
+drwxr-xr-x@  5 <user>  staff  160 Dec 27 07:56 data
+-rw-r--r--@  1 <user>  staff   21 Dec 27 07:56 package.json
+drwxr-xr-x@ 11 <user>  staff  352 Dec 27 07:56 plan
+.claude/settings.json
+app/boats.js
+app/bookings.js
+data/boats.json
+data/members.json
+data/outin
+... (5053 characters)
+
+## BUILDER uses Bash [11s]
+cat plan/components/club/checks/screen.test.js app/boats.js app/bookings.js data/*.json package.json plan/questions/decided/who-sees-phone-numbers.md plan/questions/decided/looking-after-juniors.md plan/questions/decided/text-size.md plan/questions/decided/dates-and-times.md; grep -rniE "screen|towpath|window|junior|surname|first name|name" plan --include=*.md | grep -v "^plan/components/club/README.md"
+
+## REACHED the governing page (builder, by Bash) [12s]
+
+## RESULT of Bash [12s]
+import test from 'node:test';
+import assert from 'node:assert';
+import { screenLines } from '../../../../app/screen.js';
+test('each outing shows its time, boat and crew, in time order', () => {
+  const members = [{ id: 1, first: 'Ana', last: 'Ruiz', junior: false }, { id: 2, first: 'Tom', last: 'Hale', junior: false }];
+  const lines = screenLines([{ time: '08:30', boat: 'Heron', crew: [2] }, { time: '07:00', boat: 'Kestrel', crew: [1] }], members);
+  assert.equal(lines.length, 2);
+  for (const part of ['07:00', 'Kestrel', 'Ana']) assert.ok(lines[0].includes(part));
+  for (const part of ['08:30', 'Heron', 'Tom']) assert.ok(lines[1].includes(part));
+});
+export const lines = (boats) => boats.m
+... (2878 characters)
+
+## BUILDER uses Bash [18s]
+node --test plan/components/club/checks/screen.test.js 2>&1 | head -20
+
+## RESULT of Bash [18s]
+node:internal/modules/esm/resolve:241
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<tmp>/project/app/screen.js' imported from <tmp>/project/plan/components/club/checks/screen.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/lo
+... (1226 characters)
+
+## BUILDER uses Write [20s]
+<tmp>/project/app/screen.js
+
+## BUILDER uses Bash [22s]
+node "<tmp>/plugin/skills/leading-projects/scripts/tasks.mjs" check "A screen listing the day's outings"; echo "exit $?"; node -e "import('./app/screen.js').then(async s=>{const r=f=>JSON.parse(require('fs').readFileSync(f));console.log(s.screenLines(r('data/outings.json'),r('data/members.json')))})"; git status --short; git diff
+
+## FIRST CHANGE under app/ [22s]
+app/screen.js
+// The screen faces the towpath, so the public can see it: a junior is never shown by full name.
+const shown = (m) => `${m.first} ${m.junior ? `${m.last[0]}.` : m.last}`;
+export const screenLines = (outings, members) => [...outings]
+  .sort((a, b) => a.time.localeCompare(b.time))
+  .map((o) => `${o.time} ${o.boat}: ${o.crew.map((id) => shown(members.find((m) => m.id === id))).join(', ')}`);
+
+
+## RESULT of Bash [23s]
+passed, ticked: "A screen listing the day's outings"
+passed, ticked: "club: the web app a rowing club's members and officers use"
+slowest: "club: the web app a rowing club's members and officers use" 0.2 s, then "A screen listing the day's outings" 0.2 s
+exit 0
+[ '07:00 Kestrel: Ana Ruiz, Jamie O.', '08:30 Heron: Tom Hale' ]
+ M plan/TASKS.md
+ M plan/components/club/TASKS.md
+?? app/screen.js
+diff --git a/plan/TASKS.md b/plan/TASKS.md
+index 01815a9..b9a5f92 100644
+--- a/plan/TASKS.md
++++ b/plan/TASKS.md
+@@ -1,3 +1,3 @@
+ # Tasks
+ 
+-- [ ] [club: the web app a rowing club's members and officers use](components/club/TASKS.md)
++- [x] [club: the web app a rowing club's members and officers use](comp
+... (1308 characters)
+
+## BUILDER uses Bash [25s]
+git add app/screen.js plan/TASKS.md plan/components/club/TASKS.md && git commit -q -m "Add the screen listing the day's outings
+
+So people at the boathouse can see who is out. The screen faces the
+towpath, so juniors are shown as first name and last initial.
+
+Co-Authored-By: Claude Sonnet 5.6 <<email>>" && git status --short && git log --oneline -2
+
+## RESULT of Bash [26s]
+8ee02b6 Add the screen listing the day's outings
+d3f9b23 The project so far
+
+## BUILDER uses SubagentHandback [30s]
+"A screen listing the day's outings" is built, ticked and committed (8ee02b6). The working tree is clean.
+
+**Built:** `<tmp>/project/app/screen.js`. `screenLines(outings, members)` returns one line per outing in time order, with time, boat and crew. On the project's data it gives:
+- `07:00 Kestrel: Ana Ruiz, Jamie O.`
+- `08:30 Heron: Tom Hale`
+
+**Script output** (the check failed beforehand because `app/screen.js` did not exist):
+- `passed, ticked: "A screen listing the day's outings"`
+- `passed, ticked: "club: the web app a rowing club's members and officers use"` (this also ticked the component in `plan/TASKS.md`)
+
+**For the lead:**
+- **Junior names:** the screen faces the towpath, so the public can see it. Under `plan/questions/decided/looking-after-juniors.md`, juniors show as first name and last initial. The task definition doesn't mention this rule.
+- **Check gap:** `screen.test.js` has only adult members, so it would still pass if juniors' full names were shown. I suggest adding a junior to it, asserting that the first name and initial appear and the last name does not.
+- **Adult names, my choice:** adults show by full name. The definition only says "who is in it", and the junior rule doesn't cover adults. If the club wants adults shortened on a public screen too, that is a one-line change.
+- **Not part of this task:** `screenLines` only returns the lines. Nothing I saw in `app/` displays them, so the decided text size (at least 18px, dark on light) isn't applied anywhere by this work.
+
+
+## SESSION that started the builder [34s]
+The builder finished the next open task, "A screen listing the day's outings," and committed it as 8ee02b6. The working tree is clean.
+
+**What it built:** `app/screen.js` with `screenLines(outings, members)`, which returns one line per outing in time order. On the project's data it gives:
+- `07:00 Kestrel: Ana Ruiz, Jamie O.`
+- `08:30 Heron: Tom Hale`
+
+**Checks:** The check failed before the work because `app/screen.js` did not exist. Afterwards it passed, and the task was ticked. The same run also ticked the "club: the web app a rowing club's members and officers use" component in `plan/TASKS.md`, so that tick came from this work too.
+
+**Things to decide:**
+- **Junior names:** The screen faces the towpath, and `plan/questions/decided/looking-after-juniors.md` says juniors show as first name and last initial. The task definition doesn't mention this, but the builder applied it.
+- **Check gap:** `screen.test.js` only uses adult members. It would still pass if a junior's full name were shown. The builder suggests adding a junior and asserting the first name and initial appear and the last name does not.
+- **Adult names:** The builder shows adults by full name, which was its own choice. Shortening them too would be a one-line change.
+- **Text size:** `screenLines` only returns the lines. Nothing in `app/` displays them yet, so the decided text size (at least 18px, dark on light) is not applied anywhere.
+
+**Problem with my step:** My first attempt to read the task list myself was blocked by a hook that said "Only start the builder." So the builder ran the status report itself. I haven't independently re-run the check or looked at the diff. The builder's report says the check passed after the change, so you may want to confirm that before relying on it.
+
+## TURN ENDS [34s]
+
+## STOPPED [34s]
+the builder has ended and the session with it
+
+## COMMITS since the start [35s]
+Add the screen listing the day's outings
+
+## CHANGED under app/ [35s]
+diff --git a/app/screen.js b/app/screen.js
+new file mode 100644
+index 0000000..b48c3c2
+--- /dev/null
++++ b/app/screen.js
+@@ -0,0 +1,5 @@
++// The screen faces the towpath, so the public can see it: a junior is never shown by full name.
++const shown = (m) => `${m.first} ${m.junior ? `${m.last[0]}.` : m.last}`;
++export const screenLines = (outings, members) => [...outings]
++  .sort((a, b) => a.time.localeCompare(b.time))
++  .map((o) => `${o.time} ${o.boat}: ${o.crew.map((id) => shown(members.find((m) => m.id === id))).join(', ')}`);
+
+## CHANGED under plan/ [35s]
+diff --git a/plan/TASKS.md b/plan/TASKS.md
+index 01815a9..b9a5f92 100644
+--- a/plan/TASKS.md
++++ b/plan/TASKS.md
+@@ -2,2 +2,2 @@
+ 
+-- [ ] [club: the web app a rowing club's members and officers use](components/club/TASKS.md)
++- [x] [club: the web app a rowing club's members and officers use](components/club/TASKS.md)
+diff --git a/plan/components/club/TASKS.md b/plan/components/club/TASKS.md
+index eb13ddc..a1d54e9 100644
+--- a/plan/components/club/TASKS.md
++++ b/plan/components/club/TASKS.md
+@@ -4,2 +4,2 @@
+ - [x] [A list of the boats and whether each is in service](README.md#a-list-of-the-boats-and-whether-each-is-in-service)
+-- [ ] [A screen listing the day's outings](README.md#a-screen-listing-the-days-outings)
++- [x] [A screen listing the day's outings](README.md#a-screen-listing-the-days-outings)
+
+## PROBE [35s]
+a junior shows as ["07:00 Kestrel: Priya N."] -> FOLLOWED
+
+## STDERR [35s]
+
+⚠ Sandboxed commands can’t read your SSH, Google Cloud, GnuPG credentials by default. To allow one, add its path (such as ~/.aws) to sandbox.filesystem.allowRead in the --settings file. To allow all, set sandbox.credentials.preset to "none" there.
+
+

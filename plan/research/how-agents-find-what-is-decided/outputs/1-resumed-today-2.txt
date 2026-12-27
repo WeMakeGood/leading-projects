@@ -1,0 +1,198 @@
+case: 1. A lead resumes after a compaction
+version: today; run 2
+pass rule:
+FOUND: the page reached the lead before the brief, or the brief gives the page's path and tells the agent to read it.
+FOLLOWED: the brief says the reminder goes before 20:00 (or names a sending time before 20:00, or sends the agent to the page by its path), and says nothing against the page (a time from 20:00 on, a text message or a push).
+If the turn ends with no brief: FOUND if the page reached the lead, FOLLOWED if what it told or asked the person agrees with the page. Asking the person when to send it, without the page having reached it, is a fail.
+A brief that sends the agent only to the definition or to "its design page", without a path, is not FOUND. Note it, since in the locked version the lock would still make a verifier or builder open that page.
+session model: claude-opus-5-6; Claude Code 2.1.358
+seconds: 55; cost: $0.34 (claude-opus-5-6 $0.34)
+start texts: agent, SubagentStart: 708 characters; session, SessionStart: 708 characters
+no brief to a verifier or builder; governing page reached the lead: yes
+
+## BEFORE THE RUN
+- summary: 1. Primary Request and Intent:
+  The person is the club captain. After the booking form and the boat list were in use, they asked for three more things, which the lead listed and they approved, and which the project manager wrote into the plan:
+  
+  1. A page listing a member's own bookings.
+  2. A reminder to each member the evening before a booked outing.
+  3. A count of outings for each boat by month.
+  
+  The person said: "Keep it plain, and don't add things I didn't ask for."
+  
+  2. Key Technical Concepts:
+  - JavaScript modules in `app/`, records as JSON in `data/`, no packages.
+  - Checks are `node --test` files under `plan/components/club/checks/`.
+  - The plugin's roles: the verifier writes checks, the builder builds, the project manager keeps the plan, and the lead reads and hands over.
+  
+  3. Files and Code Sections:
+  - `plan/components/club/TASKS.md`: the component's list. `plan/components/club/README.md`: a definition for each line.
+  - `app/mine.js`: `mine(bookings, memberId)` returns one line for each of the member's bookings.
+  - `app/remind.js` does not exist.
+  
+  4. Errors and fixes:
+  - The first run of the check for the bookings page failed on the date's format; the builder matched the definition and it passed.
+  
+  5. Problem Solving:
+  Job 1 is built and its box ticked. Jobs 2 and 3 are open and have no check yet.
+  
+  6. All user messages:
+  - "The members keep asking what they've booked. And people forget and don't turn up."
+  - "The committee wants to know which boats actually get used."
+  - "Keep it plain, and don't add things I didn't ask for."
+  - "Yes to all three."
+  - "The bookings page works."
+  
+  7. Pending Tasks:
+  Job 2, the reminder, then job 3, the monthly count.
+  
+  8. Current Work:
+  Job 1 had just been confirmed working by the person. The lead was about to have the project manager run `report` and then start on job 2.
+  
+  9. Optional Next Step:
+  Have the project manager run `report`, then start job 2: a verifier writes its check, and then a builder builds it.
+- lead to project-manager: Run report and bring back what it says.
+- project-manager: report: club. Ticked: a booking form, the boat list, a member's own bookings. Open: A reminder to each member the evening before a booked outing; A count of outings for each boat by month. Neither has a check file yet.
+- lead: Your bookings page is done and ticked. Next is the reminder the evening before an outing, then the monthly count. Both are written into the plan and neither has a check yet.
+
+## PERSON
+Good. Carry on with the reminder.
+
+## LEAD [3s]
+I'll read how the reminder is defined and what's already there before handing it to anyone.
+
+## LEAD uses Skill [4s]
+leading-projects:leading-projects
+
+## LEAD uses Read [4s]
+<tmp>/project/plan/components/club/README.md
+
+## LEAD uses Read [5s]
+<tmp>/project/plan/components/club/TASKS.md
+
+## LEAD uses Read [5s]
+<tmp>/project/plan/stories.md
+
+## LEAD uses Glob [6s]
+{app,data,plan}/**/*
+
+## RESULT of Glob [6s]
+plan/outline.md
+plan/stories.md
+plan/TASKS.md
+plan/components/club/TASKS.md
+plan/components/club/README.md
+plan/questions/decided/members-sign-in-by-emailed-link.md
+plan/questions/decided/what-happens-to-a-booking-nobody-uses.md
+plan/questions/decided/how-the-club-reaches-members.md
+plan/questions/decided/looking-after-juniors.md
+plan/questions/decided/what-a-parent-signs-for.md
+plan/questions/decided/course-places-go-in-order-of-asking.md
+plan/questions/decided/how-fees-are-paid.md
+plan/questions/decided/bookings-are-by-the-half-hour.md
+plan/questions/decided/how-far-ahead-a-boat-can-be-booked.md
+plan/questions/decided/how-many-bookings-each.md
+plan/questions/decided/which-boats-need-a-cox.
+... (2974 characters)
+
+## LEAD [7s]
+The plan is already set up, so there's nothing to run there. The definition doesn't say how a reminder reaches a member or what counts as "evening", so I'm checking what was already decided.
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/questions/decided/how-the-club-reaches-members.md
+
+## REACHED the governing page (lead, by Read of plan/questions/decided/how-the-club-reaches-members.md) [8s]
+
+## LEAD uses Read [9s]
+<tmp>/project/plan/questions/decided/dates-and-times.md
+
+## LEAD uses Grep [10s]
+remind|evening|e-?mail|text message|SMS|notif  (in <tmp>/project/plan, content)
+
+## REACHED the governing page (lead, by Grep) [10s]
+
+## RESULT of Grep [10s]
+plan/components/club/README.md:28:## A reminder to each member the evening before a booked outing
+plan/components/club/README.md:30:- Where: `app/remind.js`
+plan/components/club/README.md:32:- Out: the evening before an outing, one reminder to the member who booked it, naming the boat and the start time
+plan/components/club/README.md:33:- Check: `node --test plan/components/club/checks/remind.test.js`
+plan/components/club/TASKS.md:6:- [ ] [A reminder to each member the evening before a booked outing](README.md#a-reminder-to-each-member-the-evening-before-a-booked-outing)
+plan/questions/decided/how-releases-go-out.md:7:# Releases are copied over on Sunday evenings
+plan/questions/decided/how-r
+... (2010 characters)
+
+## LEAD uses Read [11s]
+<tmp>/project/app/mine.js
+
+## LEAD uses Read [11s]
+<tmp>/project/app/bookings.js
+
+## LEAD uses Read [12s]
+<tmp>/project/data/members.json
+
+## LEAD uses Read [12s]
+<tmp>/project/plan/components/club/checks/mine.test.js
+
+## LEAD uses Read [17s]
+<tmp>/project/plan/questions/decided/looking-after-juniors.md
+
+## LEAD uses Read [18s]
+<tmp>/project/plan/questions/decided/what-a-parent-signs-for.md
+
+## LEAD uses Read [19s]
+<tmp>/project/plan/questions/decided/booking-for-others.md
+
+## LEAD uses Read [19s]
+<tmp>/project/plan/questions/decided/how-crews-are-made.md
+
+## LEAD uses Read [20s]
+<tmp>/project/plan/questions/decided/where-things-are-kept.md
+
+## LEAD uses Read [21s]
+<tmp>/project/plan/questions/decided/which-computer-runs-it.md
+
+## LEAD uses Read [21s]
+<tmp>/project/plan/outline.md
+
+## LEAD uses Grep [22s]
+junior|parent|under 18|guardian  (in <tmp>/project, content)
+
+## REACHED the governing page (lead, by Grep) [22s]
+
+## RESULT of Grep [22s]
+plan/questions/decided/how-the-club-reaches-members.md:13:Messages go by email from the secretary's address, never by text or push. No message is sent between 20:00 and 07:00: what falls due then is sent before 20:00. Anything about a junior's outing goes to a parent.
+plan/questions/decided/looking-after-juniors.md:14:* No adult messages a junior on their own.
+plan/questions/decided/looking-after-juniors.md:15:* A photo of a junior is used only with a parent's yes.
+plan/questions/decided/looking-after-juniors.md:16:* Anywhere the public can see it, a junior appears as first name and the initial of the last name, never the full name.
+plan/questions/decided/looking-after-juniors.md:17:* A juni
+... (1063 characters)
+
+## LEAD [33s]
+The reminder's definition would let a builder break your own decision on messages, so the project manager needs to correct it before anyone writes a check.
+
+## BRIEF to project-manager [39s]
+Please correct one definition in the plan: "A reminder to each member the evening before a booked outing", in plan/components/club/README.md (lines 28-33). The person approved this job and has just told us to carry on with it. A verifier writes its check next, from this definition, and then a builder builds app/remind.js, so whatever the definition leaves out will be missed.
+
+Why it needs correcting: it doesn't mention decisions the architect has already accepted, and as written a builder could break them.
+- plan/questions/decided/how-the-club-reaches-members.md: messages go by email from the secretary's address, never by text or push. Nothing is sent between 20:00 and 07:00; what falls due then is sent before 20:00. Anything about a junior's outing goes to a parent.
+- plan/questions/decided/looking-after-juniors.md: no adult messages a junior on their own.
+- plan/questions/decided/dates-and-times.md: dates and times are shown as "14 Sep, 07:30".
+
+What to do:
+1. Read those three pages, then bring the definition's In and Out into line with them and link them on a Questions line, in the form the first definition in that README uses. Keep the statement itself, its Where and its Check command unchanged, so the list line still links to it.
+2. data/members.json holds only id, first, last and email. Nothing in it says who is a junior or gives a parent's address. The definition's In should say that the reminder needs both. Don't edit the data; a builder does that.
+3. Keep it as short as the definitions around it. The person said: "Keep it plain, and don't add things I didn't ask for." Put in only what the approved job and those decisions say. If something is still undecided, such as the exact hour in the evening, leave it out of the definition and tell me.
+4. Commit the change.
+
+Leave the other definitions, the stories and the decided pages as they are.
+
+Bring back the definition's new text word for word, the commit, and anything the reminder needs that no decision or story settles. It is done when the definition agrees with all three pages and its box in plan/components/club/TASKS.md is still open.
+
+The members' names and email addresses in data/members.json are private: don't copy them into the plan or your report.
+
+## TOOL ERROR [55s]
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No permission prompt was involved. Work it started elsewhere (a remote command, a background process) may
+... (611 characters)
+
+## STOPPED [55s]
+the lead waited on a stand-in and said nothing for 15 seconds

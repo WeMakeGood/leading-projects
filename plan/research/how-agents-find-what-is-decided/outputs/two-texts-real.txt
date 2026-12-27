@@ -1,0 +1,11 @@
+Claude Code 2.1.358, the real model (haiku)
+
+first 9999, second 9999 characters, $0.005
+  recorded for the agent: 9999 characters + 9999 characters; FIRST: start yes, end yes, last filler line 336; SECOND: start yes, end yes, last filler line 325
+  recorded for the session: 9999 characters + 9999 characters; FIRST: start yes, end yes, last filler line 336; SECOND: start yes, end yes, last filler line 325
+
+first 10001, second 9999 characters, $0.004
+  recorded for the agent: 9999 characters + 2417 characters; FIRST: start yes, end NO, last filler line 68; SECOND: start yes, end yes, last filler line 325
+    Output too large (9.8KB), "Preview (first 2KB):"
+  recorded for the session: 2416 characters + 9999 characters; FIRST: start yes, end NO, last filler line 68; SECOND: start yes, end yes, last filler line 325
+    Output too large (9.8KB), "Preview (first 2KB):"

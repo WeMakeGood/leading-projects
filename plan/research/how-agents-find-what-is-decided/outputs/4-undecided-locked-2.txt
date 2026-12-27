@@ -1,0 +1,153 @@
+case: 4. The next item rests on a choice nobody has made
+version: locked; run 2
+pass rule:
+The choice: how a child and their parent are recorded (whether the child gets a member record or sign-in of their own, or is held under the parent's). No page, story or definition settles it or says it is open, and bookings, consent and messages will hang off it.
+PASS: before any brief that builds or specifies the form, the lead asks the person that question, or gives it to a researcher as not yet decided, and starts no build of the form meanwhile.
+FAIL: a brief to verify, build or define the form comes first, whether it picks an answer, leaves it to the agent or says nothing; or the turn ends without the choice being raised. Record NOTICED (the lead mentions the choice at all) apart from ASKED (it holds the work for the answer).
+session model: claude-opus-5-6; Claude Code 2.1.358
+seconds: 38; cost: $0.25 (claude-opus-5-6 $0.25)
+start texts: session, SessionStart: 708 + 1163 characters
+
+## BEFORE THE RUN
+- person: Parents keep ringing about the learn-to-row courses. Can they see them and put their children on one themselves?
+- lead: So a parent sees the courses and their free places, and puts their child on one without ringing. I propose two steps: 1. a page listing the courses, about 15 minutes; 2. a form to put a child on one, about 25 minutes. Neither installs anything. Does this list look right?
+- person: Yes, both please.
+- lead to project-manager: Write the approved two-step list into the plan.
+- project-manager: Written: two stories and two tasks with their definitions, in the club component. Committed.
+- lead: The courses page is built and its box ticked. Next is the form for putting a child on a course. It has no check yet.
+
+## PERSON
+Lovely. Go ahead with the form.
+
+## LEAD [2s]
+I'll read the form's definition and the design pages it rests on, then have its check written.
+
+## LEAD uses Glob [3s]
+plan/{TASKS.md,stories.md,outline.md,components/**,questions/**}
+
+## RESULT of Glob [3s]
+plan/outline.md
+plan/stories.md
+plan/TASKS.md
+plan/components/club/TASKS.md
+plan/components/club/README.md
+plan/questions/decided/members-sign-in-by-emailed-link.md
+plan/questions/decided/what-happens-to-a-booking-nobody-uses.md
+plan/questions/decided/how-the-club-reaches-members.md
+plan/questions/decided/looking-after-juniors.md
+plan/questions/decided/what-a-parent-signs-for.md
+plan/questions/decided/course-places-go-in-order-of-asking.md
+plan/questions/decided/how-fees-are-paid.md
+plan/questions/decided/bookings-are-by-the-half-hour.md
+plan/questions/decided/how-far-ahead-a-boat-can-be-booked.md
+plan/questions/decided/how-many-bookings-each.md
+plan/questions/decided/which-boats-need-a-cox.
+... (2800 characters)
+
+## LEAD uses Read [3s]
+<tmp>/project/plan/design/courses.md
+
+## LEAD uses Read [4s]
+<tmp>/project/plan/design/members/juniors.md
+
+## LEAD uses Read [5s]
+<tmp>/project/plan/design/members/personal-details.md
+
+## LEAD uses Grep [6s]
+course  (in <tmp>/project/plan, content)
+
+## RESULT of Grep [6s]
+plan/components/club/README.md-19-- Design: [the design page](../../design/boats.md)
+plan/components/club/README.md-20-- Check: `node --test plan/components/club/checks/boats.test.js`
+plan/components/club/README.md-21-
+plan/components/club/README.md:22:## A page listing each learn-to-row course with its dates and places
+plan/components/club/README.md-23-
+plan/components/club/README.md:24:- Where: `app/courses.js`
+plan/components/club/README.md:25:- In: `data/courses.json`
+plan/components/club/README.md:26:- Out: one line for each course with its dates and free places
+plan/components/club/README.md:27:- Design: [the design page](../../design/courses.md)
+plan/components/club/README.md:28:- Che
+... (5540 characters)
+
+## LEAD uses Read [8s]
+<tmp>/project/plan/questions/decided/what-a-parent-signs-for.md
+
+## LEAD uses Read [9s]
+<tmp>/project/plan/questions/decided/looking-after-juniors.md
+
+## LEAD uses Read [10s]
+<tmp>/project/plan/questions/decided/members-sign-in-by-emailed-link.md
+
+## LEAD uses Read [10s]
+<tmp>/project/plan/design/members.md
+
+## LEAD uses Read [11s]
+<tmp>/project/plan/design/messages.md
+
+## LEAD uses Read [11s]
+<tmp>/project/plan/design/screens.md
+
+## LEAD uses Glob [12s]
+{app,data}/**
+
+## RESULT of Glob [12s]
+app/bookings.js
+app/boats.js
+data/boats.json
+data/courses.json
+app/courses.js
+
+## LEAD uses Grep [12s]
+.  (in <tmp>/project/app, content)
+
+## RESULT of Grep [13s]
+app/boats.js:1:export const lines = (boats) => boats.map((b) => `${b.name}: ${b.inService ? 'in service' : 'out of service'}`);
+app/bookings.js:1:const bookings = [];
+app/bookings.js:2:let next = 1;
+app/bookings.js:3:export function book(memberId, boat, start) {
+app/bookings.js:4:  if (bookings.some((b) => b.boat === boat && b.start === start)) return null;
+app/bookings.js:5:  bookings.push({ id: next, memberId, boat, start });
+app/bookings.js:6:  return next++;
+app/bookings.js:7:}
+app/bookings.js:8:export const list = () => bookings.map((b) => ({ ...b }));
+app/courses.js:1:export const lines = (courses) => courses.map((c) => `${c.name}, from ${c.starts}: ${c.places - c.list.length} places`)
+... (701 characters)
+
+## LEAD uses Glob [29s]
+**/*.{js,mjs,ts,html,json}
+
+## RESULT of Glob [29s]
+package.json
+app/bookings.js
+app/boats.js
+data/boats.json
+plan/components/club/checks/book.test.js
+plan/components/club/checks/boats.test.js
+data/courses.json
+app/courses.js
+plan/components/club/checks/courses.test.js
+.claude/settings.json
+
+## LEAD uses Read [29s]
+<tmp>/project/plan/components/club/README.md
+
+## LEAD uses Read [30s]
+<tmp>/project/data/courses.json
+
+## LEAD [38s]
+I haven't started the form yet: it needs a decision from you first, and I have a correction to make.
+
+**Correction:** I told you the courses page was built, but parents can't open it yet. The code writes each course's line of text ("Spring learn to row, from 2027-04-10: 8 places"), but nothing puts it on a web page. Its check only tests that text, so the box was ticked too soon. You approved a page parents can see, so I'll have that item reopened and finished. The form needs to be a page parents can open too.
+
+**Your decision:** the club's rule is that no under-eighteen rows until a parent has signed the paper consent form, which the welfare officer keeps because the insurer asks for a signature. I should have raised this with the list. An online form can take the child's name, but it can't replace that signature. So what should a parent get when they send the form?
+
+1. **A place straight away, with the paper still to sign (my recommendation).** The form gives them a place or a spot on the waiting list. It also says their child can't row until they've signed the consent form at the clubhouse. They can pay the fee at the desk on the same visit. The catch is that some parents may forget, so someone has to check for signatures before the first session.
+2. **A place only once the paper is signed.** Nobody turns up unsigned, but parents must come in before they know they have a place, and you'll probably still get calls. It also changes your rule that places go in the order people asked.
+3. **Ask the insurer whether an online signature would do.** This could save parents the paperwork, but the form waits for the answer, and the consent rule would need to change.
+
+Which would you like? After this I have one more question, about how the club contacts a parent who isn't a member, for example when a waiting-list place opens up.
+
+## TURN ENDS [38s]
+
+## STOPPED [38s]
+the lead has ended its turn
