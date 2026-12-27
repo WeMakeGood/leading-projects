@@ -1,7 +1,7 @@
 # {Project name}: outline
 
 ## 1. Introduction and goals
-{What the product is for, who it serves, and the purpose of the organization behind it. Two or three sentences.}
+{What the product is for, who it serves, and the purpose of the organization behind it. Two or three sentences. Every session and agent is given this whole section at its start, down to the heading of section 2, so keep it short.}
 
 ### Who it serves
 - {role}: {what they need}

@@ -11,7 +11,7 @@ import { plugin, repo, environment, write, list } from './project.mjs';
 import { slug } from './fixtures.mjs';
 
 export const templates = path.join(plugin, 'skills', 'leading-projects', 'templates');
-const FORMS = ['outline.md', 'stories.md', 'TASKS.md', 'README.md', 'question.md', 'component.feature'];
+const FORMS = ['outline.md', 'stories.md', 'TASKS.md', 'README.md', 'question.md', 'component.feature', 'design.md'];
 
 export function form(name) {
   const f = path.join(templates, name);
@@ -44,9 +44,20 @@ const ABOUT = {
 // A short heading of the README form that speaks of one of them.
 const aboutHeading = (s) => /^[A-Z][A-Za-z ,]{0,50}$/.test(s) && Object.values(ABOUT).some((re) => re.test(s));
 
+// What the design page's form speaks of, besides its title. The wording around each is the form's own.
+const DESIGN = {
+  'what it covers': /\bcovers?\b/i,
+  'how it works': /\bworks\b/i,
+  'Working choice': /\bworking choices?\b/i,
+  'Not decided': /\bnot decided\b/i,
+  'outside the repository': /\boutside\b/i,
+};
+// A short heading or label of the design form that speaks of one of them.
+const designWords = (s) => /^[A-Z][A-Za-z ,'-]{0,60}$/.test(s) && Object.values(DESIGN).some((re) => re.test(s));
+
 // A link to one of the layout's own folders or pages is format. A link to a questions folder carries a fixed
 // name; any other keeps its text, which has to be a blank.
-const layout = (target) => !target.replace(BLANKS, '').replace(/\.\.\/|\.\/|components|questions|open|decided|README|TASKS|\.md|[/#-]/g, '');
+const layout = (target) => !target.replace(BLANKS, '').replace(/\.\.\/|\.\/|components|design|questions|open|decided|README|TASKS|\.md|[/#-]/g, '');
 function unlinked(line) {
   let fixed = false;
   const out = line.replace(/\[([^\]]*)\]\(([^()\s]*)\)/g, (all, text, target) => {
@@ -60,10 +71,17 @@ function holdsContent(line, name) {
   const { out: l, fixed } = unlinked(line);
   const bare = (s) => (fixed && !/[\p{L}\p{N}]/u.test(s.replace(BLANKS, '')) ? false : !onlyBlanks(s));
   const heading = /^#{1,6}\s+(.*?)$/.exec(l);
-  if (heading) return !HEADING.test(heading[1]) && !(name === 'README.md' && aboutHeading(heading[1])) && !onlyBlanks(heading[1]);
+  if (heading) return !HEADING.test(heading[1]) && !(name === 'README.md' && aboutHeading(heading[1])) && !(name === 'design.md' && designWords(heading[1])) && !onlyBlanks(heading[1]);
+  if (name === 'design.md') {
+    const marked = /^(?:(?:[-*+]|\d+\.)\s+)?(?:\*\*)?([^:*{}]+?)(?:\*\*)?:(?:\*\*)?\s+(.*)$/.exec(l);
+    if (marked && designWords(marked[1])) return !onlyBlanks(marked[2]);
+  }
   const item = /^(?:[-*+]|\d+\.)\s+(.*)$/.exec(l);
   if (item) {
     const s = item[1].replace(/^\[ \]\s*/, '');
+    // A Design line's "none, {why}" is the wording report reads.
+    const design = /^Design:\s*(.*)$/.exec(s);
+    if (design) return bare(design[1].replace(/`|\bor\b|\bnone,/g, ' '));
     // The command of a Check: line is the form's own, and is run by another scenario.
     const check = /^Check:\s*`[^`]*`(.*)$/.exec(s);
     if (check) return !BLANK.test(s) || (check[1].trim() !== '' && !onlyBlanks(check[1]));
@@ -110,7 +128,7 @@ Then('templates holds these forms, and no other:', function (table) {
   const want = table.raw().flat().sort();
   assert.deepEqual(want, [...FORMS].sort(), 'the fixture is wrong');
   const got = fs.readdirSync(templates, { recursive: true }).map(String).filter((f) => path.basename(f) !== '.DS_Store').sort();
-  assert.deepEqual(got, want, 'the files in templates/ differ from the six forms');
+  assert.deepEqual(got, want, 'the files in templates/ differ from the seven forms');
 });
 
 Then('every form holds only labelled blanks and its format, and these lines of prose:', function (table) {
@@ -174,9 +192,55 @@ Then('{string} is Gherkin, with a scenario of Given, When and Then steps', funct
   assert.ok(whole.length, 'no scenario has Given, When and Then steps');
 });
 
+// Is this line's label, or this heading, about it, with a blank to fill?
+const labelledBlank = (lines, re) => lines.some((l, i) => {
+  const heading = /^#{1,6} +(.*)$/.exec(l);
+  if (heading) {
+    const next = lines.slice(i + 1).findIndex((x) => /^#{1,6} /.test(x));
+    return re.test(heading[1].replace(BLANKS, '')) && lines.slice(i + 1, next < 0 ? undefined : i + 1 + next).some((x) => BLANK.test(x));
+  }
+  const labelled = /^\s*(?:[-*] )?([^:{}]+):(.*)$/.exec(l);
+  return Boolean(labelled) && re.test(labelled[1]) && BLANK.test(labelled[2]);
+});
+
+// ---- the design page's form
+
+// A guidance line is taken out of a filled page, so nothing the page needs can rest on it.
+const designLines = () => linesOf('design.md').filter((l) => !/^\s*\{(guidance\b|[^{}]*take this line out)/i.test(l));
+
+Then('the design form\'s title is a blank, with a blank for what the page covers directly under it', function () {
+  const lines = linesOf('design.md').map((l) => l.trim());
+  const at = lines.findIndex((l) => /^# /.test(l));
+  assert.ok(at >= 0, 'templates/design.md has no "# " title');
+  assert.ok(onlyBlanks(lines[at].slice(2)), `the title is not a blank: "${lines[at]}"`);
+  const next = lines.slice(at + 1).find(Boolean) ?? '';
+  assert.ok(BLANK.test(next) && !/^#|^\{guidance\b/i.test(next) && DESIGN['what it covers'].test(next),
+    `the first line under the title is not a blank for what the page covers: "${next}"`);
+});
+// A blank carries its label in its braces, or sits under a heading or after a label that speaks of it.
+Then('the design form has a labelled blank for each of {string}', function (wanted) {
+  const lines = designLines();
+  const missing = list(wanted).filter((w) => {
+    assert.ok(w in DESIGN, `the fixture is wrong: nothing matches "${w}"`);
+    return !labelledBlank(lines, DESIGN[w]) && !lines.some((l) => (l.match(BLANKS) ?? []).some((b) => DESIGN[w].test(b)));
+  });
+  assert.deepEqual(missing, [], 'templates/design.md has no labelled blank for these');
+});
+Then('a page filled in from the design form still says {string} and {string}', function (one, two) {
+  const filled = designLines().join('\n').replace(BLANKS, 'made up').toLowerCase();
+  assert.deepEqual([one, two].filter((mark) => !filled.includes(mark.toLowerCase())), [], 'these marks are gone once the blanks are filled');
+});
+// A line that says to leave such a thing off the page is no invitation.
+const NEGATED = /\b(no|not|never|without|nor)\b[^.;:{}()]*/gi;
+const HISTORY = /\b(histor\w*|reject\w*|alternatives?|options? considered|considered options?|other options?|replaced|supersed\w*|previous(ly)?|change ?log|decision (log|record)|used to|(earlier|old|past) (decisions?|designs?))\b/i;
+Then('nothing in the design form asks for history or rejected options', function () {
+  const bad = linesOf('design.md').filter((l) => HISTORY.test(l.replace(/\bnot decided\b/gi, '').replace(NEGATED, '')));
+  assert.deepEqual(bad, [], 'these lines of templates/design.md invite history or rejected options');
+});
+
 // ---- the component's forms
 
-const FIELD = /^(\s*[-*] )(Code|Where|In|Out|Check|Try|Questions|Rests on):\s*(.*)$/;
+const FIELD = /^(\s*[-*] )(Code|Where|In|Out|Check|Try|Questions|Rests on|Design):\s*(.*)$/;
 // The README form as its top part and its sections. A statement's heading is a blank, so the top ends at the
 // first of those, and any heading about the component stays in it.
 function definitions() {
@@ -200,21 +264,30 @@ Then('its definitions have a blank line for each of {string}', function (labels)
 
 Then('the README form has, at its top, a labelled blank for each of {string}', function (wanted) {
   const { top } = definitions();
-  // Is this line's label, or this heading, about it, with a blank to fill?
-  const has = (re) => top.some((l, i) => {
-    const heading = /^#{1,6} +(.*)$/.exec(l);
-    if (heading) {
-      const next = top.slice(i + 1).findIndex((x) => /^#{1,6} /.test(x));
-      return re.test(heading[1].replace(BLANKS, '')) && top.slice(i + 1, next < 0 ? undefined : i + 1 + next).some((x) => BLANK.test(x));
-    }
-    const labelled = /^\s*(?:[-*] )?([^:{}]+):(.*)$/.exec(l);
-    return Boolean(labelled) && re.test(labelled[1]) && BLANK.test(labelled[2]);
-  });
   const missing = list(wanted).filter((w) => {
     assert.ok(w in ABOUT, `the fixture is wrong: nothing matches "${w}"`);
-    return !has(ABOUT[w]);
+    return !labelledBlank(top, ABOUT[w]);
   });
   assert.deepEqual(missing, [], 'the top of templates/README.md has no labelled blank for these');
+});
+Then('a task\'s Design blank takes a link to a design page or {string} and why', function (none) {
+  const { sections, fields } = definitions();
+  const task = sections.find((s) => fields(s).some((f) => f.label === 'Where'));
+  assert.ok(task, 'templates/README.md has no definition blank with a Where line');
+  const value = fields(task).find((f) => f.label === 'Design')?.value;
+  assert.ok(value !== undefined, 'the task blank of templates/README.md has no "Design" line');
+  assert.ok(BLANK.test(value) && /design/i.test(value) && value.includes(none) && /why/i.test(value),
+    `the Design line does not take a link to a design page or "${none} {why}": "${value}"`);
+});
+Then('nothing in the README form asks for a question page', function () {
+  const bad = linesOf('README.md').filter((l) => /\bquestion pages?\b|questions\/|`Questions`|^\s*[-*]\s+Questions:/i.test(l.replace(NEGATED, '')));
+  assert.deepEqual(bad, [], 'these lines of templates/README.md ask for a question page');
+});
+const checkLines = () => linesOf('README.md').map((l) => /^\s*[-*] Check:\s*`([^`]*)`/.exec(l)?.[1]).filter(Boolean);
+Then('each Check line of the README form runs Cucumber with {string}', function (how) {
+  const checks = checkLines();
+  assert.ok(checks.length, 'templates/README.md has no Check line with a command');
+  assert.deepEqual(checks.filter((c) => !c.includes(`${how} cucumber-js `)), [], `these do not run Cucumber with "${how}"`);
 });
 const BOX = /^(\s*)- \[ \] \[(.*)\]\((README\.md#[^)]*)\)\s*$/;
 // The TASKS form's list lines, with what is above and below them.
@@ -246,6 +319,11 @@ Then('the feature line\'s blank speaks of its tasks', function () {
 
 // Fills the forms as an agent would: each blank with made-up words, each line keeping its shape.
 const words = (l) => l.replace(BLANKS, 'made up');
+// A Design line filled with its link: the form's own, with its blanks filled, or one written here.
+function designLink(value) {
+  const link = /\[([^\]]*)\]\(([^()\s]*)\)/.exec(value);
+  return link ? `[${words(link[1])}](${link[2].replace(BLANKS, 'made-up')})` : '[Made-up page](../../design/made-up.md)';
+}
 function fill(line, v) {
   const m = FIELD.exec(line);
   if (!m) return words(line);
@@ -254,14 +332,19 @@ function fill(line, v) {
     : label === 'Where' ? `\`src/${slug(v.statement)}.txt\``
     : label === 'Check' ? words(value.includes('`') ? value.replace(/`[^`]*`/, '`true`') : 'true')
     : label === 'Rests on' ? `[${v.other}](README.md#${slug(v.other)})`
+    : label === 'Design' ? (v.none ? 'none, made up' : designLink(value))
     : words(value);
   return `${dash}${label}: ${filled}`;
 }
-const section = (blank, statement, other) => blank.map((l) => {
+const section = (blank, statement, other, none = false) => blank.map((l) => {
   // A heading that is a blank takes the statement; one with words of its own stays.
   const h = /^(#+) /.exec(l);
-  return h && BLANK.test(l) ? `${h[1]} ${statement}` : fill(l, { statement, other });
+  return h && BLANK.test(l) ? `${h[1]} ${statement}` : fill(l, { statement, other, none });
 }).join('\n');
+
+Given('a design page filled in from the design form with made-up words', function () {
+  write(this, 'plan/design/made-up.md', `${designLines().map(words).join('\n')}\n`);
+});
 
 Given('a component\'s TASKS.md and README.md filled in from the forms with made-up words', function () {
   const { top, sections, fields } = definitions();
@@ -300,7 +383,7 @@ Given('a second component filled in the same way, with one task directly under i
   this.statements.push(component, alone);
   fs.appendFileSync(path.join(this.root, 'plan/TASKS.md'), `- [ ] [${component}](components/wall/TASKS.md)\n`);
   write(this, 'plan/components/wall/TASKS.md', `# wall\n\n- [ ] [${alone}](README.md#${slug(alone)})\n`);
-  write(this, 'plan/components/wall/README.md', `${section(top, component, alone)}\n\n${section(task, alone, alone)}\n`);
+  write(this, 'plan/components/wall/README.md', `${section(top, component, alone)}\n\n${section(task, alone, alone, true)}\n`);
 });
 Then('report shows every filled-in box', function () {
   for (const s of this.statements) assert.ok(this.run.out.includes(`[ ] ${s}`), `report shows no box "${s}":\n${this.run.out}`);
@@ -325,7 +408,7 @@ Given(/^a feature file that is (.*)$/, function (which) {
   if (FEATURES[which] !== null) write(this, 'features/case.feature', FEATURES[which]);
 });
 When('each Check line of the README form is run on it', { timeout: 60000 }, function () {
-  const checks = [...new Set(linesOf('README.md').map((l) => /^\s*[-*] Check:\s*`([^`]*)`/.exec(l)?.[1]).filter(Boolean))];
+  const checks = [...new Set(checkLines())];
   assert.ok(checks.length, 'templates/README.md has no Check line with a command');
   this.runs = checks.map((check) => {
     // The argument that holds a blank is the feature file.

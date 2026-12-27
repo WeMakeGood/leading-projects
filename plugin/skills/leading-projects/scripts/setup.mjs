@@ -18,7 +18,8 @@ const root = path.resolve(process.argv[2] || process.cwd());
 const say = (s) => console.log(s);
 
 // What stat or a read gives, or null when there is nothing there.
-const found = (get) => { try { return get(); } catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return null; throw e; } };
+const found = (get) => { try { return get(); } catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR' || e.code === 'ELOOP') return null; throw e; } };
+const isDir = (f) => { const at = found(() => fs.statSync(f)); return !!at && at.isDirectory(); };
 const read = (f) => { const text = found(() => fs.readFileSync(f, 'utf8')); return text === null ? null : text.replace(/^\uFEFF/, ''); };
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -31,7 +32,28 @@ const address = /^https:\/\/github\.com\//.test(repository) && !repository.endsW
 
 // ---- the plan's files. Paths are from the project's top, with forward slashes.
 
-const kept = [];
+const kept = [], changed = [];
+// Whether something that is there, and is no folder or link to one, is in the way of a folder setup makes. It is
+// said the first time, and nothing is written under it.
+const inWay = new Set();
+function blocked(folder) {
+  const parts = folder.split('/');
+  for (let i = 1; i <= parts.length; i++) {
+    const at = parts.slice(0, i).join('/');
+    const f = path.join(root, at);
+    if (!found(() => fs.lstatSync(f))) return false;
+    if (isDir(f)) continue;
+    if (!inWay.has(at)) say(`skipped  ${at} is in the way: it isn't a folder, and setup makes one there. It was left as it is, and nothing was written under it. Move or rename it, then run setup again.`);
+    inWay.add(at);
+    return true;
+  }
+  return false;
+}
+// Line endings are no difference: git on Windows changes them. What can't be read is not the same.
+const sameText = (a, b) => {
+  const text = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+  try { return text(a) === text(b); } catch { return false; }
+};
 // Writes only where there is nothing, a broken link included. False when something was there.
 function add(to, content) {
   const f = path.join(root, to);
@@ -39,16 +61,22 @@ function add(to, content) {
   try { fs.writeFileSync(f, content, { flag: 'wx' }); return true; } catch (e) { if (e.code !== 'EEXIST') throw e; return false; }
 }
 function fromForm(name, to) {
+  if (blocked(path.posix.dirname(to))) return;
   if (add(to, fs.readFileSync(path.join(tpl, name)))) say(`created  ${to} (to undo, delete it)`);
-  else kept.push(to);
+  else {
+    kept.push(to);
+    // A form an earlier version wrote stays, so someone has to be told. The outline and stories are filled in.
+    if (to.startsWith('plan/templates/') && !sameText(path.join(root, to), path.join(tpl, name))) changed.push(to);
+  }
 }
 
 say('The plan');
 for (const f of ['outline.md', 'stories.md']) fromForm(f, `plan/${f}`);
-for (const f of ['TASKS.md', 'README.md', 'question.md', 'component.feature']) fromForm(f, `plan/templates/${f}`);
+for (const f of ['TASKS.md', 'README.md', 'question.md', 'component.feature', 'design.md']) fromForm(f, `plan/templates/${f}`);
 
 // git drops an empty folder, so an empty one holds a .keep.
-for (const d of ['plan/components', 'plan/questions/open', 'plan/questions/decided']) {
+for (const d of ['plan/design', 'plan/components', 'plan/questions/open', 'plan/questions/decided']) {
+  if (blocked(d)) continue;
   const was = fs.existsSync(path.join(root, d));
   if (was && fs.readdirSync(path.join(root, d)).length) { kept.push(`${d}/`); continue; }
   add(`${d}/.keep`, '');
@@ -57,12 +85,15 @@ for (const d of ['plan/components', 'plan/questions/open', 'plan/questions/decid
 
 const ignore = 'plan/research/.gitignore';
 let unignored = false;
-if (add(ignore, 'private/\n')) say(`created  ${ignore}, which keeps plan/research/private/ out of git (to undo, delete it)`);
-else {
-  kept.push(ignore);
-  unignored = !fs.readFileSync(path.join(root, ignore), 'utf8').split(/\r?\n/).some((l) => /^\/?private\/?$/.test(l.trimEnd()));
+if (!blocked(path.posix.dirname(ignore))) {
+  if (add(ignore, 'private/\n')) say(`created  ${ignore}, which keeps plan/research/private/ out of git (to undo, delete it)`);
+  else {
+    kept.push(ignore);
+    unignored = !fs.readFileSync(path.join(root, ignore), 'utf8').split(/\r?\n/).some((l) => /^\/?private\/?$/.test(l.trimEnd()));
+  }
 }
 if (kept.length) say(`kept     already there, left as they were: ${kept.join(', ')}`);
+if (changed.length) say(`warning  each of these differs from the plugin's own form and was left as it was, perhaps because an earlier version of the plugin wrote it: ${changed.join(', ')}. Unless the project changed it on purpose, have the lead get it replaced with the file of that name in ${tpl}`);
 if (unignored) say(`warning  ${ignore} lacks the line private/, which keeps plan/research/private/ (material from outside the project) out of git. Have the line added before anything goes there.`);
 
 // ---- Claude Code's own files
@@ -102,27 +133,40 @@ This note is for Claude Code. This project is set up for the \`leading-projects\
 
 The rest is for a main session only, not a subagent. If you aren't the lead, can start agents but no \`leading-projects:\` one, and neither \`${settings}\` nor the person's own \`.claude/settings.local.json\` sets \`${key}\` to \`false\` under \`enabledPlugins\`, the plugin isn't installed. ${offer}
 `;
-if (fs.existsSync(path.join(root, note))) say(`kept     ${note} (already there)`);
+if (blocked(path.posix.dirname(note))) { /* said */ }
+else if (fs.existsSync(path.join(root, note))) say(`kept     ${note} (already there)`);
 else if (leaves(note)) say(`skipped  ${note}: the note was not written, because a link takes it out of the project, and other projects would be given it.`);
 else if (add(note, noteText)) say(`created  ${note}, a note for a session without the plugin (to undo, delete it)`);
 else say(`kept     ${note} (already there)`);
 
 // Settings: each entry only where it isn't there. What a project has set is never changed.
 let wrote = []; // the names of the entries written
-const holds = read(path.join(root, settings));
+const noSettings = blocked(path.posix.dirname(settings));
+const holds = noSettings ? null : read(path.join(root, settings));
 const s = holds === null ? {} : parse(holds);
-if (!isObject(s)) say(`skipped  ${settings} isn't plain JSON, so it was left as it was, and nothing in it is listed here. Once it is mended, run setup again.`);
+if (noSettings) { /* said */ }
+else if (!isObject(s)) say(`skipped  ${settings} isn't plain JSON, so it was left as it was, and nothing in it is listed here. Once it is mended, run setup again.`);
 else {
+  // A compaction size the project set itself, in each form Claude Code reads. One in the person's own settings
+  // is theirs alone.
+  const WINDOW = 'autoCompactWindow', WINDOW_ENV = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW';
+  const sizes = [
+    [WINDOW, s[WINDOW]],
+    ...Object.entries(isObject(s.modelSettings) ? s.modelSettings : {}).map(([model, m]) => [`modelSettings["${model}"].${WINDOW}`, isObject(m) ? m[WINDOW] : undefined]),
+    [`env.${WINDOW_ENV}`, isObject(s.env) ? s.env[WINDOW_ENV] : undefined],
+  ].filter(([, v]) => v !== undefined);
   // The key an entry sits under (none for a key of its own), its name, the value and what it is for.
   const entries = [
     ['enabledPlugins', key, true, 'to turn the plugin on'],
     ['extraKnownMarketplaces', market, address ? { source: { source: 'git', url: address } } : undefined, `where the plugin comes from: ${address}`],
     [null, 'agent', lead, "the plugin's lead"],
     [null, 'effortLevel', 'high', "the lead's effort"],
+    [null, WINDOW, sizes.length ? undefined : 700000, `so that Claude Code replaces a conversation with a summary (compaction) at about 667,000 tokens. To get your own size back, set ${WINDOW} to it in ${local}. The size added here applies to every session started in this project's folder and to subagents, not only the lead, is capped at the model's own window, and overrides what you set with /autocompact`],
   ];
-  // The effort is there for the lead's sake: another agent would only cost more at it.
-  const effortWanted = asLead(s, parse(read(path.join(root, local)) || ''));
-  const added = [], there = [];
+  // The effort and the compaction size are there for the lead's sake: another agent would only cost more with them.
+  const forLead = ['effortLevel', WINDOW];
+  const leadStarts = asLead(s, parse(read(path.join(root, local)) || ''));
+  const added = [], there = sizes.map(([label, v]) => `${label} ${JSON.stringify(v)}`);
   for (const [under, name, value, why] of entries) {
     const label = under === 'enabledPlugins' ? `${under}["${name}"]` : under ? `${under} "${name}"` : name;
     const holder = under ? s[under] : s;
@@ -133,7 +177,7 @@ else {
         const source = isObject(holder[name]) && holder[name].source;
         there.push(`${label} from ${(source && (source.url || source.repo || source.path)) || JSON.stringify(holder[name])}`);
       } else if (holder[name] === value) there.push(`${label} ${JSON.stringify(value)}`);
-    } else if (value !== undefined && (name !== 'effortLevel' || effortWanted)) {
+    } else if (value !== undefined && (!forLead.includes(name) || leadStarts)) {
       if (under) s[under] = { ...s[under], [name]: value }; else s[name] = value;
       added.push({ label, line: `added    ${settings}: ${under === 'extraKnownMarketplaces' ? label : `${label} ${JSON.stringify(value)}`}, ${why} (to undo, remove that entry)` });
     }
@@ -174,7 +218,6 @@ if (windows && !shell) say('warning  there is no shell to run checks in, so no b
 
 // ---- what of the project's own would act in the plugin's sessions. It is read and named, never changed.
 
-const isDir = (f) => { const at = found(() => fs.statSync(f)); return !!at && at.isDirectory(); };
 const names = (dir) => found(() => fs.readdirSync(dir).sort()) || [];
 
 // Every .md file under a folder, subfolders and links included, as paths from that folder.

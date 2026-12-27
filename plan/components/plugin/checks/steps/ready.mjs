@@ -172,6 +172,19 @@ Then('a new session there is an ordinary one, and is given the note', slow, asyn
   assert.ok([main.sent, main.system].some((s) => s.includes(`--marketplace ${this.public.address}`)), 'the session is not given the note');
 });
 
+// What only git carried over: a folder with no file in it would not be here.
+Then('the clone has the folder for design pages, holding none, and the blank form for one', function () {
+  const has = (f) => fs.existsSync(path.join(this.place.project, f));
+  assert.ok(has('plan/design'), 'the clone has no plan/design/');
+  assert.deepEqual(fs.readdirSync(path.join(this.place.project, 'plan/design'), { recursive: true }).filter((f) => String(f).endsWith('.md')), [], 'plan/design/ holds a page');
+  assert.ok(has('plan/templates/design.md'), 'the clone has no plan/templates/design.md');
+});
+// Claude Code answers /autocompact itself, with the window it would use here and where it has it from.
+Then('Claude Code there takes a compaction window of {string} from the project\'s settings', slow, async function (size) {
+  const said = await must('claude', ['-p', '/autocompact'], { cwd: this.place.project, env: quiet(this.place, NOWHERE) });
+  assert.match(said, new RegExp(`\\b${size} tokens \\(from settings\\)`), `the window is another:\n${said}`);
+});
+
 Given('the project is committed and cloned to a computer without the plugin', slow, async function () {
   const from = this.place;
   const env = quiet(from, NOWHERE);

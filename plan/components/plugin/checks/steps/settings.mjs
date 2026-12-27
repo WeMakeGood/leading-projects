@@ -41,9 +41,37 @@ Then('the shared settings are byte for byte as they were', function () {
   assert.equal(bytes(this, SHARED).toString(), this.settings, `${SHARED} was changed:\n${this.run.out}`);
 });
 
-Then('the shared settings have no effortLevel, and no line says one was added', function () {
-  assert.ok(!('effortLevel' in JSON.parse(bytes(this, SHARED))), `effortLevel was added:\n${this.run.out}`);
-  assert.deepEqual(this.run.out.split('\n').filter((l) => /^added\b.*effortLevel/i.test(l)), [], `said to be added:\n${this.run.out}`);
+const noLineAdds = (world, name) => assert.deepEqual(world.run.out.split('\n').filter((l) => new RegExp(`^added\\b.*${name}`, 'i').test(l)), [], `said to be added:\n${world.run.out}`);
+Then('the shared settings have no {word}, and no line says one was added', function (name) {
+  assert.ok(!(name in JSON.parse(bytes(this, SHARED))), `${name} was added:\n${this.run.out}`);
+  noLineAdds(this, name);
+});
+Then('no line says {word} was added', function (name) { noLineAdds(this, name); });
+
+Then('the shared settings have an autoCompactWindow of {int}', function (size) {
+  assert.equal(JSON.parse(bytes(this, SHARED)).autoCompactWindow, size, `the shared settings differ:\n${this.run.out}`);
+});
+// this.local is what the step that wrote the file noted.
+Then('the local settings are as they were', function () {
+  assert.equal(bytes(this, '.claude/settings.local.json').toString(), this.local, `the local settings were changed:\n${this.run.out}`);
+});
+
+// Each thing the statement has the line say, loosely worded. All of it on one line, the one for the setting.
+const SIZE_LINE = {
+  'that it applies to every session': /\b(every|all|each) sessions?\b/i,
+  'that it is those started in the project\'s folder': /\b(folder|directory)\b/i,
+  'that subagents get it': /\bsub-?agents?\b/i,
+  'that it is not the lead\'s alone': /\bnot (only|just|for)\b[^.;]{0,20}\blead\b|\bas well as\b[^.;]{0,20}\blead\b|\blead and\b/i,
+  'that it is capped at the model\'s own window': /(?=.*\b(cap(s|ped)?|limit(ed)?|no (more|larger|bigger) than|never (more|larger|bigger) than|at most)\b)(?=.*\bmodel\b)/i,
+  'that it overrides /autocompact': /(?=.*\/autocompact\b)(?=.*(\boverrid|\boutranks?\b|\bbeats\b|\bwins\b|\bprecedence\b|\breplaces\b|\b(over|above|instead of)\b))/i,
+  'that a person\'s own goes in .claude/settings.local.json': /(?=.*\.claude\/settings\.local\.json)(?=.*\b(own|yourself|theirs|yours)\b)/i,
+};
+Then('the line that adds autoCompactWindow says what it affects and how a person gets their own back', function () {
+  const lines = this.run.out.split('\n').filter((l) => /\bautoCompactWindow\b/.test(l));
+  assert.ok(lines.length, `no line names autoCompactWindow:\n${this.run.out}`);
+  const unsaid = (l) => Object.entries(SIZE_LINE).filter(([, re]) => !re.test(l)).map(([what]) => what);
+  const nearest = lines.map(unsaid).sort((a, b) => a.length - b.length)[0];
+  assert.deepEqual(nearest, [], `the line for autoCompactWindow does not say these:\n${this.run.out}`);
 });
 
 Then('nothing in the project says where the plugin was installed from', function () {

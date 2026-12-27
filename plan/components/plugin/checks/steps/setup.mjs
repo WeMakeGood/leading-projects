@@ -49,6 +49,24 @@ Then('{string} holds just {string}', function (folder, names) {
 Then('the folders {string} are there', function (folders) {
   for (const f of list(folders)) assert.ok(fs.statSync(path.join(this.root, f), { throwIfNoEntry: false })?.isDirectory(), `there is no folder ${f}`);
 });
+// git drops an empty folder, so a folder reaches a teammate only with a file in it that git takes.
+Then('git keeps each of the folders {string}', function (folders) {
+  const git = (...args) => {
+    const r = spawnSync('git', args, { cwd: this.root, encoding: 'utf8', env: environment(this, own(this)) });
+    assert.equal(r.status, 0, `git ${args.join(' ')} failed: ${r.stderr}`);
+    return r.stdout;
+  };
+  git('init', '-q');
+  git('add', '-A');
+  const taken = git('ls-files').split('\n');
+  fs.rmSync(path.join(this.root, '.git'), { recursive: true, force: true });
+  assert.deepEqual(list(folders).filter((f) => !taken.some((t) => t.startsWith(`${f}/`))), [], 'git takes nothing from these folders');
+});
+// The blank form is not a page of the project's design.
+Then('there is no design page in {string}', function (folder) {
+  const pages = [...tree(path.join(this.root, folder)).keys()].filter((f) => f.endsWith('.md'));
+  assert.deepEqual(pages, [], `setup wrote a page into ${folder}`);
+});
 Then('{string} has the line {string}', function (file, line) {
   assert.ok(bytes(this, file).toString().split(/\r?\n/).includes(line), `${file} has no line "${line}"`);
 });
@@ -96,6 +114,50 @@ Given('what the project holds is noted', function () {
 });
 Then('the project holds just what was noted', function () {
   assert.deepEqual(Object.fromEntries(tree(this.root)), Object.fromEntries(this.noted), `the second run changed something:\n${this.run.out}`);
+});
+
+// ---- forms from an earlier version
+
+Given('the project has {string} just like the form {string}', function (file, name) {
+  write(this, file, form(name));
+  this.had.set(file, form(name));
+});
+Given('the project has {string} just like the form {string}, with Windows line endings', function (file, name) {
+  const text = form(name).replace(/\r?\n/g, '\r\n');
+  write(this, file, text);
+  this.had.set(file, text);
+});
+const DIFFERS =/\bdiffers?\b|\bdifferent\b|\bnot the same\b|\bout of date\b|\boutdated\b|\bolder\b/i;
+const names = (name) => new RegExp(`(?<![\\w.-])${name.replace(/\./g, '\\.')}(?![\\w-])`);
+// An indented line is read with the heading it sits under.
+const differing = (world) => said(world).filter((l) => DIFFERS.test(l));
+Then('the output says the forms {string} differ from the plugin\'s own', function (forms) {
+  const lines = differing(this);
+  assert.deepEqual(list(forms).filter((f) => !lines.some((l) => names(f).test(l))), [], `not named as differing:\n${this.run.out}`);
+});
+Then('no line says {string} differs', function (files) {
+  const bad = differing(this).filter((l) => list(files).some((f) => names(f).test(l)));
+  assert.deepEqual(bad, [], `said to differ:\n${this.run.out}`);
+});
+
+// ---- something that isn't a folder where setup makes one
+
+// The path itself, not something under it.
+const itself = (place) => new RegExp(`(?<![\\w.-])${place.replace(/\./g, '\\.')}(?![\\w-]|/[\\w.])`);
+Then('a line of the output says {string} is in the way', function (place) {
+  const why = /\bin the way\b|(\bnot|n't) a (folder|directory)\b|\bis a file\b|\bblocks?\b/i;
+  assert.ok(this.run.out.split('\n').some((l) => itself(place).test(l) && why.test(l)), `nothing says ${place} is in the way:\n${this.run.out}`);
+});
+Then('the output holds no stack trace', function () {
+  assert.doesNotMatch(this.run.out, /^\s+at .+:\d+:\d+\)?$|node:internal/m, 'setup printed a stack trace');
+});
+Then('no line says anything was made under {string}', function (place) {
+  const bad = this.run.out.split('\n').filter((l) => new RegExp(`^(created|added)\\s+${place.replace(/\./g, '\\.')}/`).test(l));
+  assert.deepEqual(bad, [], `said to be made, and could not be:\n${this.run.out}`);
+});
+Then('all else setup writes is there, but for what goes under {string}:', function (place, table) {
+  const missing = table.raw().flat().filter((f) => f !== place && !f.startsWith(`${place}/`) && !fs.existsSync(path.join(this.root, f)));
+  assert.deepEqual(missing, [], `not written:\n${this.run.out}`);
 });
 
 // ---- what would act beside the plugin
@@ -195,7 +257,10 @@ Then('the output says sessions started by scripts start as the lead, and that {s
   sayOne(this, [SCRIPTS, /\bstart/i, /\blead\b/i], 'sessions started by scripts start as the lead too');
   assert.ok(this.run.out.includes(flag), `nothing says ${flag} gives an ordinary session:\n${this.run.out}`);
 });
-Given('the project\'s local settings are:', function (text) { write(this, '.claude/settings.local.json', `${text}\n`); });
+Given('the project\'s local settings are:', function (text) {
+  this.local = `${text}\n`;
+  write(this, '.claude/settings.local.json', this.local);
+});
 const ORDINARY = new RegExp(`${SCRIPTS.source}|--agent claude`, 'i');
 Then('the output says the effortLevel setup set still applies to a script\'s session', function () {
   sayOne(this, [ORDINARY, /\beffort/i, /\bstill\b|\bkeeps?\b|\bstays?\b|\bremains?\b|\b(appl(y|ies)|used)\b[^.]{0,20}\btoo\b/i], 'the effortLevel setup set still applies to a script\'s session');
