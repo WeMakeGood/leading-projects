@@ -2,12 +2,13 @@
 // Hooks for leading-projects. They guide; they never wall anyone off.
 // Letting something through is exit 0 with no output, never an "allow", which could skip the person's own prompt.
 // Nothing is imported from tasks.mjs, because importing it runs its command line; what both need is in pages.mjs.
-// Usage: hook.mjs context | tree | guard | guard-reading | record | forget | summary | compacted | remind | look |
-//        looked | handback   (event JSON on stdin)
+// Usage: hook.mjs context | tree | news | guard | guard-reading | record | forget | summary | compacted | remind |
+//        look | looked | handback   (event JSON on stdin)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import {
   design, designLine, pagesAbove, load, field, paths, holds, checkNames,purposeOf, purposeText, treeLine, treeText, tasks, LIMIT,
   notesFolder, noteFile, readNote, writeNote, comparedTo, saidCommand, expanded, checkPaths, checkPattern,
@@ -19,6 +20,16 @@ const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { if 
 const out = (o) => console.log(JSON.stringify(o));
 const slashed = (p) => p.split(path.sep).join('/');
 
+// Where to cut a text that has to fit in `room` characters: after a line, or else a word, unless that would leave
+// less than half of the room used.
+function lastBreak(text, room) {
+  const within = text.slice(0, room + 1);
+  let end = within.lastIndexOf('\n');
+  if (end < room / 2) end = within.lastIndexOf(' '); // one long line
+  return end < room / 2 ? room : end;
+}
+const upTo = (text, end) => text.slice(0, end).replace(/[\uD800-\uDBFF]$/, '').trimEnd(); // never half a character
+
 // The purpose, cut to fit: whole subsections from the end where it can be, or else from the end of a line or word.
 function shortPurpose(purpose) {
   const note = (from) => `[Left out to fit Claude Code's limit on a start text: the rest of the purpose${from ? `, from "${from}" on` : ''}. Read it all in plan/outline.md, under its first "##" heading.]`;
@@ -26,14 +37,8 @@ function shortPurpose(purpose) {
   const room = LIMIT - purposeText(`\n\n${note('x'.repeat(longest))}`).length;
   let end = [...purpose.matchAll(/^#{3,6}[ \t].*$/gm)].map((m) => m.index).filter((i) => i > 0 && purpose.slice(0, i).trimEnd().length <= room).pop();
   const from = end === undefined ? '' : purpose.slice(end).split(/\r?\n/)[0].slice(0, longest);
-  if (end === undefined) {
-    const within = purpose.slice(0, room + 1);
-    end = within.lastIndexOf('\n');
-    if (end < room / 2) end = within.lastIndexOf(' '); // one long line
-    if (end < room / 2) end = room;
-  }
-  const kept = purpose.slice(0, end).replace(/[\uD800-\uDBFF]$/, '').trimEnd(); // never half a character
-  return purposeText(`${kept}\n\n${note(from)}`);
+  end ??= lastBreak(purpose, room);
+  return purposeText(`${upTo(purpose, end)}\n\n${note(from)}`);
 }
 
 // The tree, cut to fit: first without the lines on what pages cover, then without the deepest levels, and where
@@ -901,11 +906,84 @@ function remind(root, input) {
   out({ hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: `${REMINDER}\n${saidCommand(record)}` } });
 }
 
+// ---- what is new
+//
+// At a lead's start, what changed in the plugin since the version last seen in the project. That version is kept
+// in the data folder, in a file for each project named by a hash of its folder. prune() leaves it alone.
+
+const shipped = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
+const FORMS = ['TASKS.md', 'README.md', 'question.md', 'component.feature', 'design.md']; // as setup.mjs writes them
+
+// As numbers, part by part: 0.10.0 is newer than 0.9.0.
+function byVersion(a, b) {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+// The notes' sections, newest first. Each starts "## {version}", alone on its line.
+const sections = (notes) => notes.replace(/\r\n/g, '\n').split(/^(?=##(?!#))/m).flatMap((text) => {
+  const m = /^## (\d+\.\d+\.\d+)[ \t]*(\n|$)/.exec(text);
+  return m ? [{ version: m[1], text: text.trim() }] : [];
+}).sort((a, b) => byVersion(b.version, a.version));
+
+// The forms setup would add to a project that has a folder of them. One the project has changed is there.
+function missingForms(root) {
+  const folder = path.join(root, 'plan', 'templates');
+  if (!statOf(folder)?.isDirectory()) return [];
+  return FORMS.filter((name) => !fs.lstatSync(path.join(folder, name), { throwIfNoEntry: false }));
+}
+
+// The sections and what to do with them, cut to fit: whole sections, newest first, and where the newest is too
+// long by itself, as much of it as fits.
+function newsText(version, seen, all, missing) {
+  const head = [
+    seen
+      ? `leading-projects: the plugin has been updated, from ${seen} to ${version}, since this person last had a session in this project.`
+      : `leading-projects: an earlier version of the plugin set this project up. The plugin is now at ${version}.`,
+    'In your opening, tell them in a few plain words of your own what they will notice and what they have to do, whatever they asked for first. You are given this once.',
+    ...(missing.length ? [`This project lacks a form that this version has (${missing.map((name) => `plan/templates/${name}`).join(', ')}), so setup needs to run again here: tell them, and offer to have it done.`] : []),
+    'What changed, newest first, from the plugin\'s own notes:',
+  ].join('\n');
+  const together = (n) => [head, ...all.slice(0, n).map((s) => s.text)].join('\n\n');
+  if (together(all.length).length <= LIMIT) return together(all.length);
+  const note = (what) => `[Left out to fit Claude Code's limit on a start text: ${what}. Read it in ${slashed(shipped('whats-new.md'))} before you tell them.]`;
+  for (let n = all.length - 1; n > 0; n--) {
+    const text = `${together(n)}\n\n${note(`the notes for ${all[n].version} and older`)}`;
+    if (text.length <= LIMIT) return text;
+  }
+  const rest = note(`the rest of the notes for ${all[0].version}, and any older ones`);
+  const room = LIMIT - head.length - rest.length - 4; // two blank lines
+  return [head, upTo(all[0].text, lastBreak(all[0].text, room)), rest].join('\n\n');
+}
+
+function news(root, input) {
+  // A start after a compaction is no new session, so the news waits for one.
+  if (!isLead(input) || input.source === 'compact' || !statOf(path.join(root, 'plan'))?.isDirectory()) return;
+  const { version } = JSON.parse(fs.readFileSync(shipped('.claude-plugin/plugin.json'), 'utf8'));
+  const file = path.join(data(), 'versions', hash(real(root).normalize('NFC')));
+  const seen = readJson(file);
+  if (seen === version) return;
+  const missing = missingForms(root);
+  // Where no version has been seen, the person is new, unless a form is missing: then an earlier version set the
+  // project up, and they may have skipped several.
+  const due = seen === null ? missing.length > 0 : byVersion(version, seen) > 0;
+  // With no notes there is nothing to say. Notes that are there and can't be read throw, so the version isn't noted.
+  const since = due ? sections(read(shipped('whats-new.md')) ?? '').filter((s) => byVersion(s.version, version) <= 0
+    && (seen === null || byVersion(s.version, seen) > 0)) : [];
+  const o = {};
+  if (since.length) o.hookSpecificOutput = { hookEventName: input.hook_event_name, additionalContext: newsText(version, seen, since, missing) };
+  // Noted only now that the news is made, and a failure to note it doesn't hold the news back.
+  try { keepJson(file, version); } catch (e) {
+    o.systemMessage = `leading-projects: hook "news" couldn't note the version this project has now seen (${e.message}), so a later start may tell what is new again, or miss it. The session goes on.`;
+  }
+  if (Object.keys(o).length) out(o);
+}
+
 let input;
 try {
   input = JSON.parse(fs.readFileSync(0, 'utf8'));
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const run = { context, tree, guard, 'guard-reading': guard, record, forget, summary, compacted, remind, look, looked, handback }[process.argv[2]];
+  const run = { context, tree, news, guard, 'guard-reading': guard, record, forget, summary, compacted, remind, look, looked, handback }[process.argv[2]];
   if (!run) throw new Error(`unknown hook "${process.argv[2]}"`);
   run(root, input);
 } catch (e) {
