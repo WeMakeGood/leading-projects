@@ -26,7 +26,7 @@ Two kinds of release are kept apart here. This page is about this plugin, the re
 
 ## Decision Outcome
 
-Chosen option: "Every finished piece goes out by itself", because a fix is there to be had as soon as it is ready, with nothing for the person to ask for. It reaches someone who has the plugin when they [update](#automatic-updates-are-each-persons-choice).
+Chosen option: "Every finished piece goes out by itself", because a fix is there to be had as soon as it is ready, with nothing for the person to ask for. It reaches someone who has the plugin when it is next [updated](#automatic-updates-are-each-teams-to-settle).
 
 What holds, for this repository:
 
@@ -51,16 +51,17 @@ Pushing is this repository's own step, not a feature of the plugin, so the list 
 
 `claude plugin tag` isn't used: `claude plugin validate --strict` already fails when the manifest and marketplace versions differ, and its `--push` sends the tag without `main`.
 
-### Automatic updates are each person's choice
+### Automatic updates are each team's to settle
 
-Setup doesn't turn automatic updates on: it writes no `"autoUpdate": true` in a project's shared `.claude/settings.json`, because it has to be a choice. They are off until a person turns them on for themselves, and the README and [the notes](#what-changed) tell people that they can.
+Everyone working on a project has to be on the same version of the plugin, or they work with different tooling. Whether the project gets new versions automatically is for its team to settle when they choose to use the plugin, not for the plugin to decide, so setup neither turns it on nor asks about it.
 
-The other option was for setup to write that line, which [was tried](../../research/automatic-updates/README.md) and brings new versions to everyone who works in the project and has trusted the folder, with no step of theirs. Without it, someone who misses the README stays on an old version without knowing.
+The plugin's part is to say correctly how it works. It is off until turned on. Turned on [from inside a set-up project](../../research/automatic-updates/README.md), it is written to the project's shared `.claude/settings.json`, and reaches the whole team once that is committed.
 
 ### Consequences
 
 * Good, because a fix is there for the people who use it without anyone asking for it to go out
-* Bad, because someone who hasn't turned automatic updates on, and misses that they can, stays on an old version without knowing
+* Bad, because a team that doesn't turn automatic updates on has to keep itself on one version by hand
+* Bad, because even with them on, each computer fetches in its own session, so a team isn't moved to a new version at one moment
 * Good, because the mark is plain git (`git tag -n`, `git describe`, `git show {tag}:plugin/.claude-plugin/plugin.json`)
 * Good, because an earlier version can be found again by its tag, which putting it back needs
 * Good, because this plugin's releases and a using project's releases stay apart
