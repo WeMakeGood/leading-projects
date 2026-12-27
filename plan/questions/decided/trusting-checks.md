@@ -4,9 +4,9 @@ date: 2026-12-17
 decision-makers: architect
 ---
 
-# Count a rule as done only while its check is proven
+# Have another agent write each check first and see it fail, and rerun it
 
-In this page, a rule is a statement that had to hold and had a check.
+In this page, a rule is a statement on a list, which a check proves.
 
 ## Context and Problem Statement
 
@@ -28,11 +28,9 @@ Tests passed while the product didn't work. How is a check trusted, and what hap
 
 ## Decision Outcome
 
-Chosen option: "Another agent writes them first, and the proof belongs to the check's exact code", because it's the established test-first practice, with the writing and the building kept apart, and a proof that outlives a change to what it proved isn't one.
+Chosen option: "Another agent writes them first, and each is seen to fail once", because it's the established test-first practice, with the writing and the building kept apart. No hook records the failure and no proof is stored against a check's code, because the box is the only record of done: every ticked box is rerun, and the second verifier's review catches a check that was made weaker ([what the plugin keeps](what-the-plugin-keeps.md)).
 
 When a verifier finds that the code is wrong or faked, or that a check is weak, it changes the check and shows it failing, which opens the box until the check passes. A verifier who wrote none of it looks at the checks and the code before the person is told a feature is ready. A ticked box means the work was tested, stands alone and works.
-
-[What the plugin keeps](what-the-plugin-keeps.md) replaces how a changed check is caught. No proof is stored against a check's code: every ticked box is rerun, and the second verifier's review catches a check that was made weaker.
 
 ### Consequences
 
@@ -49,7 +47,6 @@ When a verifier finds that the code is wrong or faked, or that a check is weak, 
 
 ### Another agent writes them first, and each is seen to fail once
 
-* Good, because the failure is recorded by the hook, not reported
 * Good, because a time limit on the whole run keeps it quick
 * Bad, because in a trial a check changed afterwards kept its proof while accepting any answer at all
 

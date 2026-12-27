@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-22
+date: 2026-12-27
 decision-makers: architect
 ---
 
@@ -29,21 +29,20 @@ Chosen option: "C: publish once from a clean start, then develop in the open", b
 
 What holds:
 
-* `WeMakeGood/leading-projects` is created empty and public. Its first commit is the current tree, tagged as a release.
-* The plugin's manifests name Make Good as the author. Commits and tags, the first included, carry the git identity of whoever makes them.
-* From then on all development, of the plan, the checks and the plugin, happens there.
-* The repository the plugin was made in is a private archive, `WeMakeGood/leading-projects-archive-2026-12`. Making it public, or pushing its history to the public one, is ruled out: neither is a clean start.
-* The version is raised and tagged at publishing, and then with each release, as [what marks a release of the plugin](what-marks-a-release-of-the-plugin.md) says.
+* `WeMakeGood/leading-projects` is public, and all development, of the plan, the checks and the plugin, happens on its `main`.
+* Everything committed there is public and stays so, so nothing from outside the project goes into a committed file or a commit message.
+* Its history starts at the first release. No history from before that release is pushed to it: it would not be a clean start.
+* The plugin's manifests name Make Good as the author. Commits and tags carry the git identity of whoever makes them.
+* The version is raised and tagged with each release, as [what marks a release of the plugin](what-marks-a-release-of-the-plugin.md) says.
 * The one README is at the top of the repository. The license is Apache-2.0: its text is in `LICENSE` at the top and, the same file, in `plugin/LICENSE`, and `plugin.json` says `"license": "Apache-2.0"` ([why there](#where-the-readme-and-license-sit)).
-* What is done before and at publishing is under [the public repository](../../components/plugin/README.md#the-public-repository-wemakegoodleading-projects-starts-at-one-commit-of-this-tree-and-claude-code-installs-the-plugin-from-it), on the list.
 
 ### Consequences
 
 * Good, because there is one repository to work in, and nothing is copied between two
 * Good, because it is how every public plugin surveyed is built, so users and contributors find what they expect
 * Good, because the plan and the checks are open to the people the plugin is released to
-* Bad, because everything committed after publishing is public and stays so, so material from outside the project has to stay out of commits
-* Bad, because the public history starts at publishing: what a page said before then is only in the archive
+* Bad, because everything committed is public and stays so, so material from outside the project has to stay out of commits
+* Bad, because the public history starts at the first release: it doesn't show what a page said before then
 
 ## Pros and Cons of the Options
 
@@ -69,9 +68,7 @@ What holds:
 
 Evidence: the public plugin repositories surveyed, Anthropic's claude-plugins-official, anthropics/skills, anthropics/knowledge-work-plugins and four community projects, each keep development files beside the shipped plugin in one repository. Only the plugin folder is copied to the user's cache ([Plugin loading reference](https://code.claude.com/docs/en/plugins/loading.md), "In-place and copied plugins"). The survey is not reproduced here.
 
-GitHub redirects a renamed repository's old name only until the name is used again ([Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)). So the archive's clone has to name the archive as its remote, or its next push goes to the public repository.
-
-The publishing steps are [rehearsed against stand-ins](../../research/publishing-steps/README.md).
+The first publishing was [rehearsed against stand-ins](../../research/publishing-steps/README.md).
 
 ### Where the README and license sit
 

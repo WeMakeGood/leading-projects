@@ -29,7 +29,7 @@ Each project keeps its choices as pages in `plan/questions/`, and each page's `s
 
 Chosen option: "Two folders, `decided/` and `open/`, and a page moves when its status changes", because it is the only one that answers the person's need in the place they look, the file tree, and the two things that could go wrong, a status that disagrees with a folder and a link that breaks on a move, are both ones a check can catch.
 
-It holds for every project. A project starts with both folders. A new page is made in `open/`, so a page that isn't decided never sits in `decided/`. A page that no longer waits on a person is in `decided/`: one that's `accepted`, or closed as superseded.
+It holds for every project. A project starts with both folders. A new page is made in `open/`, so a page that isn't decided never sits in `decided/`. A page that no longer waits on a person is in `decided/`: one that's `accepted`. It says what holds now.
 
 The project manager, recording the choice, changes the page's status, moves it with `git mv` and corrects the links to it. No command or report does it.
 

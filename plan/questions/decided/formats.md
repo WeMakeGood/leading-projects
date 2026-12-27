@@ -26,7 +26,7 @@ Tools and formats for this already exist. What's adopted and what's built?
 
 ## Decision Outcome
 
-Chosen option: "Published formats with our own enforcement", because it's the only one that can meet all four.
+Chosen option: "Published formats with our own enforcement", because it's the only one that can meet all four. A design page follows no published format: it is plain Markdown in the plugin's own blank form ([what the plugin keeps](what-the-plugin-keeps.md)).
 
 ### Consequences
 

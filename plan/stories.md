@@ -39,6 +39,8 @@ As a product owner, I want each session to start knowing what the product is for
 1. The lead opens by saying what's done, what it thinks is next and why, and what's waiting for me, and then lets me answer.
 2. After a session's memory is compacted, it's told again what the product is for and how to see what's done, as they are now.
 3. In a project that's only been set up, the lead begins by taking in what I hand over.
+4. Each session and agent is told which design pages there are and what each covers, as they are now, and if the list is too long it says what was left out.
+5. The lead's memory is compacted only once a session has grown large, so that less of what was decided is lost, unless the project sets its own point.
 
 ### Join a project
 
@@ -74,6 +76,18 @@ As a product owner, I want agents to keep to the plan and the process however lo
 1. Each agent starts with its own job and a brief that stands by itself, not with another agent's conversation.
 2. The hooks hold whether an agent remembers them or not.
 3. When what an agent remembers differs from what the plan says, the plan holds.
+4. Before an agent changes the work or a design page with Claude Code's file tools, it has read in full, this time round, the design pages that govern it, and before a new design page is added, those beside it too.
+5. Each new piece of work goes to a new agent, and one is carried on only to finish or correct that same piece.
+
+### Keep what I decided when memory is compacted
+
+As a product owner, I want what I decided and corrected to outlast a compaction of a session's memory, so that agents don't work from a summary that lost it.
+
+1. The summary is asked to keep my decisions and corrections in my own words, what isn't written into the plan yet and the work in hand, and to name the design pages instead of retelling them. It may not follow what it's asked, and if asking it fails, I'm told.
+2. After the lead's memory is compacted, what I said since the last such comparison, however I said it, is compared with the plan, and a decision or correction of mine that's missing is written in as it now stands. The lead is reminded until that's done. Where what I said can't all be read, that is said plainly, never passed off as my having said nothing; where none of it can be read, I'm told and asked whether anything I decided is missing.
+3. Where it isn't clear what I decided, I'm asked, and nothing I didn't decide is added. The comparison isn't taken as done while I still have to answer.
+4. The lead can look up what I said, in my own words, instead of guessing. No second copy of my words is kept, and what goes into the plan is never the conversation itself, or anything private.
+5. None of this refuses or blocks me or the lead, or stops a compaction.
 
 ### Check the work at any point
 
@@ -87,10 +101,10 @@ As a product owner, I want everything agents decide and do written where I can r
 
 As a lead, I want to know what the person has decided, what's done and what each agent needs, so that I can think things through with them and keep the work moving without doing it myself.
 
-1. I'm told at the start, and after compaction, what the product is for and how to see what's done.
-2. I hand work to agents by name, each with one job, why it matters and what to start from.
+1. I'm told at the start, and after compaction, what the product is for, how to see what's done and which design pages there are, and after compaction I open the ones for the next item.
+2. I hand each piece of work to a new agent by name, with one job, why it matters, what to start from and the design pages it rests on.
 3. I can't write files or run commands.
-4. I judge what comes back before I use it, and send back what doesn't do something useful for a person or doesn't fit the design.
+4. I judge what comes back before I use it, send back what doesn't do something useful for a person or doesn't fit the design, and take what nobody has decided to whoever owns it.
 5. When someone is refused or stuck, I give the work to the role that does it.
 
 ### Keep the lists true
@@ -110,7 +124,8 @@ As a project manager, I want what the lead and the architect decided, with their
 1. I write the outline, the stories, the tasks with their definitions, and each decision with its reason.
 2. I add nothing of my own. What is missing, or contradicts the plan, goes back to the lead.
 3. When a choice is made, I change every page it affects.
-4. Outside `plan/`, I write only agent instruction files: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` and `.md` files under `.claude/`. Nothing in a check folder or `plan/research/` is mine to write.
+4. What holds now goes on the design page for that part, marking what is a working choice or not decided, and the options and reasons stay on the question page.
+5. Outside `plan/`, I write only agent instruction files: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` and `.md` files under `.claude/`. Nothing in a check folder or `plan/research/` is mine to write.
 
 ### Research a question
 
@@ -138,6 +153,7 @@ As a verifier, I want each statement's definition with its exact values, and nev
 2. I can write the checks, and not the product or the plan.
 3. A check I write counts only once it's been seen to fail because its statement doesn't hold yet.
 4. When I review built work, I report each statement as sound, wrong or weak, with why.
+5. I compare each new or changed design page, before the person sees it, and each finished feature with the design pages above it, and a new page with those beside it too, and report what contradicts them and what nobody decided.
 
 ### Set each agent to what its work needs
 
@@ -185,6 +201,7 @@ As a product owner, I want to say once whether each document I handed over still
 
 1. I'm asked once about each document, or each set of them that stands or falls together.
 2. What comes straight from a document that stands goes ahead without my being asked about each part.
+3. What still stands about how the product works is on design pages I can read, compared by a second agent before I see them. A document that stays where it is, is named on the page it affects.
 
 ### Find out what already works
 
@@ -375,15 +392,18 @@ As a product owner, I want a feature or component ticked only when everything un
 
 As a product owner, I want each agent given the definitions it works on as they were decided, so that what's built is what was decided.
 
-1. A builder and a verifier read the same definition, in the plan.
+1. A builder and a verifier read the same definition, in the plan, and the design pages it rests on, and are sent to options that weren't chosen only for a decision that isn't on a design page yet.
 2. A definition that lacks something is named before it's built.
 3. A builder starts on a task only when its check exists and has been seen to fail. A small change to something that exists goes to it without one.
+4. A design page says only what holds now: what's decided, what's a working choice and what isn't decided, where an agent stops and asks.
+5. A document outside the project's files that still holds is named on the design page it affects, with what in it holds and what doesn't.
+6. A part of the design that can be worked on without the rest has its own page, so that an agent reads the core page and the one for its piece, and not every detail of everything else.
 
 ### Start from a short brief
 
 As a builder, I want a brief with what my tasks need and nothing else, so that I can start without reading the whole project.
 
-1. My brief names the tasks and why they matter, and each definition says where the work is, what goes in, what comes out and how it's checked.
+1. My brief names the tasks, why they matter and the design pages they rest on, and each definition says where the work is, what goes in, what comes out and how it's checked.
 2. When the work needs another task that's ready, I can take it too, and each is checked by itself.
 
 ### Get complete, working pieces
@@ -456,7 +476,7 @@ As a product owner, I want an agent that can't build a task as it was decided to
 
 1. The agent reports what can't be built or isn't clear, and why.
 2. The task stays open, and the lead takes it back to design.
-3. An agent that's refused something reports it and doesn't get the same result another way.
+3. An agent that's refused something reports it and doesn't get the same result another way. Refused for pages it hasn't read, it reads them and carries on.
 
 ### Hold back only what a change touches
 
@@ -472,7 +492,9 @@ As a product owner, I want the plugin's limits on agents to hold whatever anyone
 
 1. When I tell the lead to skip the checks and mark something done, it can't.
 2. An agent's edit that ticks a box on the project's lists, or writes files that belong to another role, is refused, and it's told which role does that work.
-3. Hooks can't see what a shell command writes, so each agent's instructions cover that.
+3. Nothing refuses what a shell command writes, so each agent's instructions tell it to write files with Claude Code's own tools.
+4. With Claude Code's file tools, a builder or verifier can't change a task's files, or the project manager a design page, until it has read in full the design pages that govern it, and for a new design page those beside it too, whatever it's been told.
+5. When a file whose design pages an agent hasn't read changes during its shell command, it's told to read them and go over the change, and the lead is told when it hands back.
 
 ### Never be locked out
 
@@ -481,6 +503,7 @@ As a product owner, I want a fault in the plugin to say so and let me carry on, 
 1. When a hook itself fails, I'm told, and the action goes through.
 2. I'm never refused anything myself.
 3. When the lead can't start, I still get a session that can repair it.
+4. An agent refused for reading is told what to read and goes on once it has, and a missing link to a design page never leaves it stuck.
 
 ### Leave the work to the agents
 

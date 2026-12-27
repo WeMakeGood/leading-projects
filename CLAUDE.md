@@ -39,8 +39,8 @@ A statement of what holds is a box on a list. A script ticks it when its check p
 - A new file, rule, check or step has to earn its place: leave it out unless a person or the plugin would be failed without it.
 - Nothing in the plugin may lock anyone out: no sandbox rules, permission denials or file locks, and no hook that blocks on its own failure. Every refusal says why and names the way through.
 - No sample content in anything the plugin ships. Templates have labelled blanks like `{what it does}`.
-- Use published formats: arc42, MADR, Gherkin, JSON Schema.
+- Use published formats where there is one: arc42, MADR, Gherkin, JSON Schema. The design page's form is the exception, having none.
 - Pages say what holds now. No status prose, counts or changelogs; git has the history.
 - Name roles, never people, and leave out other projects: a reader of this one doesn't need them.
-- The plugin is developed in its public repository, `WeMakeGood/leading-projects`, which starts at one commit. The history of how it was made is in a private archive, `WeMakeGood/leading-projects-archive-2026-12`, and never goes to the public one.
+- The plugin is developed on `main` of its public repository, `WeMakeGood/leading-projects`. Everything committed is public, so nothing from outside this project goes into a committed file or a commit message.
 - Commit each finished piece, with a message that says why. Push only when the person asks.

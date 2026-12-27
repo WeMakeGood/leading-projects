@@ -6,9 +6,7 @@ decision-makers: product owner
 
 # Take each story through the finished product before building what it needs
 
-In this page, a rule is a statement that had to hold and had a check.
-
-[What the plugin keeps](what-the-plugin-keeps.md) replaces how this is held. Research comes before any task exists, the architect chooses the design on a question page, and the lead decides with the architect what is built next. No story is signed off, no outline is approved, the design need not be whole before building starts, and an open question holds back only what rests on it, by the lead's judgment.
+In this page, a rule is a statement on a list, which a check proves.
 
 ## Context and Problem Statement
 
@@ -30,7 +28,9 @@ Small parts were built in the hope that they'd fit together. Nothing showed that
 
 ## Decision Outcome
 
-Chosen option: "Each story is walked by itself, and the whole is read when someone asks to go on", because each story shows its own gaps before what it needs is built, and nothing has to be kept up to date.
+Chosen option: the first half of "Each story is walked by itself, and the whole is read when someone asks to go on". Each story is walked by itself, because it shows its own gaps before what it needs is built, and nothing has to be kept up to date. Reading the whole is not a step.
+
+Research comes before any task exists, the architect chooses the design on a question page, and the lead decides with the architect what is built next. No story is signed off, no outline is approved, the design need not be whole before building starts, and an open question holds back only what rests on it, by the lead's judgment ([what the plugin keeps](what-the-plugin-keeps.md)).
 
 Each story says who needs it, what they want to do and why, with acceptance criteria, under its activity on a story map. A criterion that can't be answered is a question. Stories aren't linked to tasks: the project manager checks every change to the tasks against the stories, as [Trace stories to the build by the project manager's judgment, not by links](tracing-stories-to-rules.md) decides. A project already under way is the first case the design is made for.
 
@@ -58,7 +58,7 @@ Each story says who needs it, what they want to do and why, with acceptance crit
 * Good, because it's [story mapping](https://jpattonassociates.com/the-new-backlog/): walking through the steps with people "helps me find things I've missed"
 * Good, because a question found while doing it is worth more than a guess. [Example mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/) writes it down, and reads many of them as a story that isn't ready.
 * Good, because tracing both ways is established practice: every need has something that meets it, and [anything with no need behind it is questioned](https://swehb.nasa.gov/display/SWEHBVB/SWE-059+-+Bidirectional+Traceability+Between+Software+Requirements+and+Software+Design). [Spec Kit](https://github.com/github/spec-kit/blob/main/templates/commands/analyze.md) looks for both before building too, as advice.
-* Neutral, because a change found after the outline is agreed is reviewed against the stories, and holds back only a task that was added and isn't reviewed yet
+* Neutral, because a change found during the build is checked against the stories, and holds nothing back
 
 ### Any gap stops everything
 

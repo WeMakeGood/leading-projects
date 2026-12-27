@@ -4,9 +4,9 @@ date: 2026-12-17
 decision-makers: architect
 ---
 
-# Use the rules themselves as the task list
+# Use the statements the product is held to as the task list
 
-[What the plugin keeps](what-the-plugin-keeps.md) sets the form: the list is each statement the product is held to, a box linked to the section that defines it. A feature file is one way to check a statement, and is not the list.
+In this page, a rule is a statement on a list, which a check proves.
 
 ## Context and Problem Statement
 
@@ -28,6 +28,8 @@ A separate task file can leave out something that was agreed, and somebody has t
 
 Chosen option: "The rules are the tasks", because a list that is the agreed rules can't leave one out, and it's the only list. Whether the rules themselves are enough is settled in [design](design-drives-the-build.md).
 
+The list is each statement the product is held to, a box linked to the section that defines it. A feature file is one way to check a statement, and is not the list ([what the plugin keeps](what-the-plugin-keeps.md)).
+
 ### Consequences
 
 * Good, because a builder has nothing to guess between the task and the rule
@@ -46,7 +48,7 @@ Chosen option: "The rules are the tasks", because a list that is the agreed rule
 
 * Good, because a Gherkin rule already says what's expected, with exact values
 * Good, because it's a work breakdown structure: the product, its parts, and what each must do. NASA's [WBS Handbook](https://www.nasa.gov/wp-content/uploads/2023/08/nasa-work-breakdown-structure-handbook.pdf) defines one as "a product-oriented hierarchical division of the hardware, software, services, and data required to produce the program's or project's end product(s)".
-* Neutral, because the order comes from the order of the parts and what each part needs
+* Neutral, because the list sets no order: the lead decides with the architect what is built next
 
 ## More Information
 

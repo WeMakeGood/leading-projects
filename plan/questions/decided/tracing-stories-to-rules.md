@@ -6,7 +6,7 @@ decision-makers: product owner
 
 # Trace stories to the build by the project manager's judgment, not by links
 
-In this page, a rule is a statement that had to hold and had a check.
+In this page, a rule is a statement on a list, which a check proves.
 
 ## Context and Problem Statement
 

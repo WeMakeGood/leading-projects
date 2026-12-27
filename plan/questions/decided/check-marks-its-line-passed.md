@@ -31,7 +31,7 @@ Chosen option: "A check marks the one line it's for as passed", because it stays
 
 ### Consequences
 
-* Good, because closing a task touches one line
+* Good, because a check ticks only its own line. A feature or component has a check of its own, which runs once everything under it is ticked.
 * Good, because agents can work on different parts without sharing a file that holds everything
 * Bad, because nothing gives a total. Someone who wants one can count the open lines.
 
@@ -57,6 +57,6 @@ Chosen option: "A check marks the one line it's for as passed", because it stays
 
 ## More Information
 
-The architect decided on 2026-12-17 that nothing keeps a running picture of the whole project, and each piece is checked and marked passed by itself. Keeping totals costs effort and adds nothing.
+The architect decided on 2026-12-17 that no total of the whole project is kept, and each piece is checked and marked passed by itself. Keeping totals costs effort and adds nothing.
 
 An agent takes as many tasks as the work needs. Each task is checked and marked passed on its own.
