@@ -1,14 +1,45 @@
 {
-  "description": "leading-projects: gives a starting session or agent the project's purpose and the report command, and keeps the plugin's agents from ticking boxes by hand or writing another role's files with Claude Code's own file edits, which are all they see. Both let the action through if they error.",
+  "description": "leading-projects: gives a starting session or agent the project's purpose with the report command, and the tree of its design pages, keeps the plugin's agents from ticking boxes by hand or writing another role's files, and keeps them from changing files before they have read the design pages those rest on, counting what Read returned since the agent last started, was compacted or was sent a message. Those refusals see only Claude Code's own file tools, so after an agent's shell command it tells the agent of a covered file that changed before those pages were read, and tells the lead when the agent hands back. Before a compaction, tells the summary what to keep; after the lead's, says where the person's words are kept and reminds it, with each message, that comparing them with the plan is due until that is noted done. Each lets the action through if it errors.",
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "context"] } ] }
+      { "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "context"] },
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "tree"] }
+      ] },
+      { "matcher": "compact", "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "forget"] },
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "compacted"] }
+      ] }
+    ],
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "summary"] } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "remind"] },
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "handback"] }
+      ] }
     ],
     "SubagentStart": [
-      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "context"] } ] }
+      { "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "context"] },
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "tree"] },
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "forget"] }
+      ] }
     ],
     "PreToolUse": [
-      { "matcher": "Write|Edit|NotebookEdit", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "guard"] } ] }
+      { "matcher": "Write|Edit|NotebookEdit", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "guard-reading"] } ] },
+      { "matcher": "SendMessage", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "forget"] } ] },
+      { "matcher": "Bash|PowerShell", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "look"] } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Read|Write|Edit|NotebookEdit", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "record"] } ] },
+      { "matcher": "Bash|PowerShell", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "looked"] } ] },
+      { "matcher": "Agent", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "handback"] } ] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": "Bash|PowerShell", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "looked"] } ] },
+      { "matcher": "Agent", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "handback"] } ] }
     ]
   }
 }

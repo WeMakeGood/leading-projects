@@ -13,6 +13,13 @@ Feature: The hook tells a starting session or agent what the project is for and 
     When the agent "leading-projects:reader" starts
     Then it is told nothing
 
+  Scenario: design pages without a plan/TASKS.md bring nothing of the purpose or of report
+    Given the hooks have a project with an outline and a design page, and no plan/TASKS.md
+    When a session starts, from "startup"
+    Then it is told nothing of the purpose or of report
+    When the agent "leading-projects:builder" starts
+    Then it is told nothing of the purpose or of report
+
   Scenario: a project with no plan is told nothing
     Given the hooks have a project with no plan
     When a session starts, from "startup"

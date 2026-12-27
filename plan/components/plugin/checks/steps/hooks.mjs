@@ -5,14 +5,14 @@
 //   told      what reaches the session's or the agent's context
 import { Given, When, Then, After } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { plugin, shipped, environment, write } from './project.mjs';
 import { build } from './fixtures.mjs';
 
-const PURPOSE = 'A visitor desk that greets each caller and tells their host they have arrived.';
-const LATER = 'The desk runs on one shared tablet.';
+export const PURPOSE = 'A visitor desk that greets each caller and tells their host they have arrived.';
+export const LATER = 'The desk runs on one shared tablet.';
 const slow = { timeout: 60000 };
 
 Given('the hooks have a planned project', function () {
@@ -26,6 +26,15 @@ Given('the hooks have a planned project', function () {
   write(this, 'plan/outline.md', `# Outline\n\n## 1. Introduction and goals\n${PURPOSE}\n\n## 2. Constraints\n${LATER}\n`);
 });
 Given('the hooks have a project with no plan', function () { write(this, 'README.md', '# A project\n'); });
+Given('the hooks have a project with an outline and a design page, and no plan\\/TASKS.md', function () {
+  write(this, 'plan/outline.md', `# Outline\n\n## 1. Introduction and goals\n${PURPOSE}\n\n## 2. Constraints\n${LATER}\n`);
+  write(this, 'plan/design/arrivals.md', '# Arrivals\n\nHow a caller is received.\n');
+});
+Then('it is told nothing of the purpose or of report', function () {
+  const all = texts(this.hooks).join('\n');
+  assert.ok(!all.includes(PURPOSE), `the purpose is given${shown(this.hooks)}`);
+  assert.ok(!/tasks\.mjs["']?\s+report\b/.test(all), `the report command is given${shown(this.hooks)}`);
+});
 Given('the hooks cannot read {string}', function (rel) {
   const f = path.join(this.root, rel);
   fs.chmodSync(f, 0o000);
@@ -42,21 +51,66 @@ const fits = (matcher, value) => !matcher || matcher === '*'
   || (/^[\w\- ,|]+$/.test(matcher) ? matcher.split(/[|,]/).map((s) => s.trim()).includes(value) : new RegExp(matcher).test(value));
 const config = (from = plugin) => JSON.parse(fs.readFileSync(path.join(from, 'hooks', 'hooks.json'), 'utf8')).hooks ?? {};
 
-export function runHooks(world, event, matched, stdin) {
+// Whatever a hook keeps outside the project goes under the scenario's own folder: every place it could choose for
+// it is pointed there, so that a run leaves nothing on this computer and touches nothing of a running session.
+export const machine = (world) => path.join(world.base, 'machine');
+export const configFolder = (world) => path.join(machine(world), 'home', '.claude');
+export function hookEnvironment(world, from, opened) {
+  const at = (...parts) => { const d = path.join(machine(world), ...parts); fs.mkdirSync(d, { recursive: true }); return d; };
+  const env = environment(world);
+  // The session this run may be inside says nothing to a hook under test.
+  for (const k of Object.keys(env)) if (k.startsWith('CLAUDE')) delete env[k];
+  const home = at('home'), tmp = at('tmp');
+  return {
+    ...env, ...world.env,
+    HOME: home, USERPROFILE: home, APPDATA: at('home', 'AppData', 'Roaming'), LOCALAPPDATA: at('home', 'AppData', 'Local'),
+    TMPDIR: tmp, TMP: tmp, TEMP: tmp,
+    XDG_CONFIG_HOME: at('home', '.config'), XDG_CACHE_HOME: at('home', '.cache'), XDG_STATE_HOME: at('home', '.local', 'state'),
+    XDG_DATA_HOME: at('home', '.local', 'share'), XDG_RUNTIME_DIR: at('run'),
+    CLAUDE_CONFIG_DIR: at('home', '.claude'), CLAUDE_PLUGIN_DATA: at('home', '.claude', 'plugins', 'data', world.pluginData ?? 'leading-projects-inline'),
+    CLAUDE_PROJECT_DIR: opened, CLAUDE_PLUGIN_ROOT: from,
+  };
+}
+
+// The commands hooks.json gives for an event, ready to start, and what one of them answered.
+function commands(world, event, matched) {
   const opened = world.opened ?? world.root;
   const from = shipped(world);
-  const env = environment(world, { CLAUDE_PROJECT_DIR: opened, CLAUDE_PLUGIN_ROOT: from });
+  const env = hookEnvironment(world, from, opened);
   const sub = (s) => String(s).replaceAll('${CLAUDE_PLUGIN_ROOT}', from);
   return (config(from)[event] ?? []).filter((g) => matched === null || fits(g.matcher, matched)).flatMap((g) => g.hooks ?? []).map((h) => {
-    const options = { cwd: opened, input: stdin, encoding: 'utf8', env, timeout: 20000 };
-    const r = h.args
-      ? spawnSync(h.command === 'node' ? process.execPath : sub(h.command), h.args.map(sub), options)
-      : spawnSync(sub(h.command), [], { ...options, shell: true });
+    const options = { cwd: opened, env };
     const last = h.args?.at(-1);
-    let json = null;
-    try { json = JSON.parse((r.stdout ?? '').trim()); } catch { /* plain text */ }
-    return { event, name: last && !last.includes('/') ? last : null, status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', json };
+    return {
+      name: last && !last.includes('/') ? last : null,
+      command: h.args ? (h.command === 'node' ? process.execPath : sub(h.command)) : sub(h.command),
+      args: h.args ? h.args.map(sub) : [],
+      options: h.args ? options : { ...options, shell: true },
+    };
   });
+}
+function answered(event, name, status, stdout, stderr) {
+  let json = null;
+  try { json = JSON.parse(stdout.trim()); } catch { /* plain text */ }
+  return { event, name, status, stdout, stderr, json };
+}
+export function runHooks(world, event, matched, stdin) {
+  return commands(world, event, matched).map((c) => {
+    const r = spawnSync(c.command, c.args, { ...c.options, input: stdin, encoding: 'utf8', timeout: 20000 });
+    return answered(event, c.name, r.status, r.stdout ?? '', r.stderr ?? '');
+  });
+}
+// The same event many times at once, as when an agent makes several calls together.
+export async function runHooksAtOnce(world, event, matched, stdins) {
+  const list = commands(world, event, matched);
+  return (await Promise.all(stdins.flatMap((stdin) => list.map((c) => new Promise((done) => {
+    const child = spawn(c.command, c.args, { ...c.options, timeout: 30000 });
+    let out = '', err = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('close', (status) => done(answered(event, c.name, status, out, err)));
+    child.stdin.end(stdin);
+  })))));
 }
 
 export const shown = (runs) => `\n--- the hooks answered ---\n${runs.map((r) => `exit ${r.status}: ${`${r.stdout}${r.stderr}`.trim() || '(nothing)'}`).join('\n') || '(no hook in hooks.json fits this)'}`;
@@ -73,13 +127,26 @@ export const failedRuns = (runs) => runs.filter((r) => r.status !== 0 && r.statu
 const told = (runs) => runs.map((r) => r.json?.hookSpecificOutput?.additionalContext
   ?? (r.event === 'SessionStart' && !r.json ? r.stdout : '')).join('\n').trim();
 
+// Each hook command's text by itself, as Claude Code adds it: none leans on another, and they come in no fixed order.
+export function texts(runs) {
+  assert.deepEqual(failedRuns(runs), [], `a hook failed${shown(runs)}`);
+  assert.deepEqual(warnings(runs), [], `a warning was shown${shown(runs)}`);
+  for (const r of runs) {
+    const d = r.json?.hookSpecificOutput;
+    if (d?.additionalContext) assert.equal(d.hookEventName, r.event, `a text is given under another event's name${shown(runs)}`);
+  }
+  return runs.map((r) => told([r])).filter(Boolean);
+}
+
 // ---- sessions and agents starting
 
+// Where Claude Code says the session's record is, which every hook is told. It need not be there.
+const transcript = (world) => path.join(configFolder(world), 'projects', 'p', 's1.jsonl');
 When('a session starts, from {string}', slow, function (source) {
-  this.hooks = runHooks(this, 'SessionStart', source, JSON.stringify({ hook_event_name: 'SessionStart', session_id: 's1', cwd: this.root, source, agent_type: 'leading-projects:lead' }));
+  this.hooks = runHooks(this, 'SessionStart', source, JSON.stringify({ hook_event_name: 'SessionStart', session_id: 's1', transcript_path: transcript(this), cwd: this.root, source, agent_type: 'leading-projects:lead' }));
 });
 When('the agent {string} starts', slow, function (type) {
-  this.hooks = runHooks(this, 'SubagentStart', type, JSON.stringify({ hook_event_name: 'SubagentStart', session_id: 's1', cwd: this.root, agent_id: 'a1', agent_type: type }));
+  this.hooks = runHooks(this, 'SubagentStart', type, JSON.stringify({ hook_event_name: 'SubagentStart', session_id: 's1', transcript_path: transcript(this), cwd: this.root, agent_id: 'a1', agent_type: type }));
 });
 
 Then('it is told the purpose of the project', function () {
@@ -119,10 +186,11 @@ const lineBreaks = (s) => s.replace(/\\n/g, '\n');
 const now = (world, rel) => fs.readFileSync(path.join(world.root, rel), 'utf8');
 const holds = (world, rel, text) => assert.ok(now(world, rel).replace(/\r\n/g, '\n').includes(text), `the fixture is wrong: ${rel} does not hold "${text}"`);
 
-function state(world, dir = world.base, acc = {}) {
+export function state(world, dir = world.base, acc = {}) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const f = path.join(dir, e.name);
-    if (e.isSymbolicLink() || world.shut?.includes(f)) continue;
+    // What a hook keeps for itself is not a change to anyone's files.
+    if (e.isSymbolicLink() || world.shut?.includes(f) || f === machine(world)) continue;
     if (e.isDirectory()) state(world, f, acc);
     else acc[path.relative(world.base, f)] = fs.readFileSync(f, 'utf8');
   }
@@ -218,8 +286,19 @@ When('every hook in hooks.json is given input that is not JSON', slow, function 
   for (const e of ['SessionStart', 'SubagentStart', 'PreToolUse']) assert.ok(events.includes(e), `hooks.json wires no ${e} hook`);
   this.each = events.map((e) => runHooks(this, e, null, 'not json {'));
 });
+// The one before a compaction can't warn: what it prints goes into the summary's instructions, and exit 2 would
+// block the compaction. It says why on standard error and exits 1.
 Then('each lets the action through, warning which hook failed and why', function () {
-  for (const runs of this.each) for (const r of runs) warnsOfFailure([r], /JSON|parse|Unexpected/i);
+  const unread = /JSON|parse|Unexpected/i;
+  for (const runs of this.each) {
+    for (const r of runs) {
+      if (r.event !== 'PreCompact') warnsOfFailure([r], unread);
+      else {
+        assert.deepEqual([r.status, r.stdout], [1, ''], `before a compaction, a hook that fails prints nothing and exits 1${shown([r])}`);
+        assert.match(r.stderr, unread, `it does not say why on standard error${shown([r])}`);
+      }
+    }
+  }
 });
 Then('the hooks let it through, warning which hook failed and why', function () {
   warnsOfFailure(this.hooks, /EACCES|EPERM|permission|(can ?not|can't|could not|unable to) (be )?read/i);

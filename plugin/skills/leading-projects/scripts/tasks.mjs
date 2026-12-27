@@ -5,127 +5,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  design, designLine, purposeOf, purposeText, treeText, LINK, LIMIT, address,
+  readFile as read, relative, BOX, linesOf, sections, first, field, checksOf, paths, unmarked, inside, checkNames, load,
+} from './pages.mjs';
 
 const WINDOWS = process.platform === 'win32';
 const USAGE = 'usage: tasks.mjs report [component] | check | check "{statement}" | tried "{statement}"\nA statement is one argument, in quotes, without its backticks.';
-// A box line is read loosely, so that one nearly in the form (STRICT) is named rather than skipped.
-const MARK = '(?:[-*+]|\\d+[.)])';
-const BOX = new RegExp(`^(\\s*)${MARK}\\s*\\[([ xX]?)\\](?!\\()\\s*(?:\\[(.*)\\]\\(([^()\\s]*)\\)|(.*?))\\s*$`);
-const STRICT = /^\s*- \[[ xX]\] /;
-const LINK = /\[((?:[^[\]]|\[[^\]]*\])+)\]\(([^()\s]*)\)/g;
-// A line that reads as a Check: or a Try:, the two labels that can decide a tick, however it is written.
-const NEARLY = new RegExp(`^\\s*(?:${MARK}\\s*)?[*_]*(?:check|try)[*_]*\\s*(?:\\([^)]*\\)\\s*)?[*_]*:`, 'i');
 let root, shell; // the project's folder, and what runs its checks (null: nothing can)
 
 // ---- reading the plan
 
-const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(e.code)) return null; throw e; } };
-const rel = (f) => path.relative(root, f).split(path.sep).join('/');
-const slug = (s) => s.replace(LINK, '$1').toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '').trim().replace(/ /g, '-');
-const decode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
-
-// A page's lines, each with its number and whether it is part of a fenced code block.
-function linesOf(text) {
-  let fence = null, opened = 0;
-  const lines = (text ?? '').replace(/^\uFEFF/, '').split('\n').map((line, i) => {
-    const l = line.replace(/\r$/, ''), m = /^\s*(```|~~~)/.exec(l), fenced = fence !== null || m !== null;
-    if (m && fence === null) [fence, opened] = [m[1], i];
-    else if (m && fence === m[1]) fence = null;
-    return { l, i, fenced };
-  });
-  // A fence that never closes hides nothing: what follows is read, and marked.
-  if (fence !== null) for (const x of lines.slice(opened + 1)) Object.assign(x, { fenced: false, unclosed: true });
-  return lines;
-}
-
-// How to put right a line that reads as a Check: or a Try:, or null when it is in the form.
-function misformed(l, f, unclosed) {
-  if (!NEARLY.test(l)) return null;
-  const [, label, value] = f || [];
-  if (unclosed) return 'close the code fence above it';
-  if (label !== 'Check' && label !== 'Try') return 'write it as "- Check: ..." or "- Try: ...", under the statement\'s own heading';
-  if (label === 'Try' && !value) return 'write what a person is to try after the colon';
-  if (label === 'Try') return null;
-  if (/^`*\s*(#|`*$)/.test(value)) return 'write the command that proves it, or take the line out';
-  return value.startsWith('`') && !/^`[^`]*`$/.test(value) ? 'write one command to a Check: line, alone in its backticks' : null;
-}
-
-// A page's sections by anchor, as GitHub makes them: the heading, its text, its `- Label: value` lines, and those nearly so.
-function sections(text) {
-  const out = new Map(), seen = new Map();
-  let cur = null;
-  for (const { l, i, fenced, unclosed } of linesOf(text)) {
-    const h = !fenced && /^(#{1,6})\s+(.*?)\s*#*$/.exec(l);
-    if (h) {
-      const s = slug(h[2]), n = seen.get(s) ?? 0;
-      seen.set(s, n + 1);
-      cur = { anchor: n ? `${s}-${n}` : s, line: i, level: h[1].length, body: l, fields: {}, faults: [] };
-      out.set(cur.anchor, cur);
-    } else if (cur) {
-      cur.body += `\n${l}`;
-      if (fenced) continue;
-      const f = /^\s*[-*] ([A-Z][\w ]*?):\s*(.*?)\s*$/.exec(l);
-      if (f && f[2]) (cur.fields[f[1]] ??= []).push(f[2]);
-      if (NEARLY.test(l)) cur.label ??= i;
-      const how = misformed(l, f, unclosed);
-      if (how) cur.faults.push({ line: i, how });
-    }
-  }
-  return out;
-}
-const first = (s) => s.values().next().value;
-const field = (n, name) => n.def?.fields[name] ?? [];
-const checksOf = (n) => field(n, 'Check').map((c) => c.replace(/^`(.*)`$/, '$1'));
-// The paths a Where: or Code: line names: what is in backticks, or else the words between commas.
-const paths = (values) => values.flatMap((v) => (v.includes('`') ? [...v.matchAll(/`([^`]+)`/g)].map((m) => m[1]) : v.split(',')))
-  .map((p) => path.posix.normalize(p.trim()).replace(/\/$/, '')).filter((p) => p !== '.');
-const inside = (p, folders) => folders.some((f) => p === f || p.startsWith(`${f}/`));
+const rel = (f) => relative(root, f);
 const codeOf = (n) => paths(first(sections(read(path.join(n.dir, 'README.md'))))?.fields.Code ?? []);
-
-// plan/TASKS.md and every list it links, as a tree. `all` holds every box, children before parents.
-function load() {
-  const top = { children: [] }, all = [], seen = new Set();
-  const walk = (file, parent) => {
-    seen.add(file);
-    const stack = [{ indent: -1, node: parent }];
-    for (const { l, i, fenced, unclosed } of linesOf(read(file))) {
-      const m = !fenced && BOX.exec(l);
-      if (!m) continue;
-      const indent = m[1].length;
-      while (stack.at(-1).indent >= indent) stack.pop();
-      const above = stack.at(-1).node;
-      const [to, anchor] = (m[4] ?? '').split('#');
-      const target = to ? path.resolve(path.dirname(file), to) : file;
-      const isList = target !== file && path.basename(target) === 'TASKS.md';
-      const n = { text: m[3] ?? m[5], link: m[4], list: file, line: i, children: [], parent: above === top ? null : above, dir: path.dirname(target), isList };
-      n.page = isList ? path.join(n.dir, 'README.md') : target;
-      if (m[4] !== undefined) n.def = isList ? first(sections(read(n.page))) : sections(read(n.page)).get(decode(anchor ?? ''));
-      n.noList = isList && read(target) === null;
-      const how = unclosed ? 'close the code fence above it' : !STRICT.test(l) ? 'start it with "- " and its box, as the other lines do'
-        : to && fs.statSync(target, { throwIfNoEntry: false })?.isDirectory() ? 'change its link, which names a folder, to a TASKS.md or a section' : null;
-      if (how) n.fault = { at: `${rel(file)}:${i + 1}`, how };
-      above.children.push(n);
-      stack.push({ indent, node: n });
-      if (isList && !seen.has(target)) walk(target, n);
-    }
-  };
-  walk(path.join(root, 'plan', 'TASKS.md'), top);
-  const add = (n) => { n.children.forEach(add); all.push(n); };
-  top.children.forEach(add);
-  // A definition's faults include those under its smaller headings, where no box's own definition begins.
-  const linked = new Set(all.filter((n) => n.def).map((n) => `${n.page}#${n.def.anchor}`));
-  for (const n of all) {
-    if (n.fault || !n.def) continue;
-    const page = [...sections(read(n.page)).values()];
-    const own = page.findIndex((s) => s.anchor === n.def.anchor);
-    let i = own;
-    do {
-      const bad = page[i].faults[0] ?? (i > own && page[i].label !== undefined ? { line: page[i].label, how: 'move it up, above the smaller heading' } : null);
-      if (bad) { n.fault = { at: `${rel(n.page)}:${bad.line + 1}`, how: bad.how }; break; }
-    } while (page[++i] && page[i].level > Math.max(n.def.level, 2) && !linked.has(`${n.page}#${page[i].anchor}`));
-  }
-  return { top, all };
-}
 
 // ---- the boxes
 
@@ -179,23 +71,8 @@ function changedFiles(commit) {
   }
   return filesSince.get(commit);
 }
-// The changed files a check names: a file, a folder, a pattern with *, or a file with :line after it.
-function namedChanged(n, changed) {
-  const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const hits = [];
-  let base = root, last = '';
-  for (const word of checksOf(n).join(' ').split(/[\s'"();&|<>=$`]+/).filter(Boolean)) {
-    const file = path.resolve(base, word.replace(/(:\d+)+$/, ''));
-    if (last === 'cd') base = file;
-    else if (!word.startsWith('-') && file !== root) {
-      const pattern = rel(file).split('**').map((s) => s.split('*').map(literal).join('[^/]*')).join('.*');
-      const re = new RegExp(`^${pattern}(/|$)`);
-      hits.push(...changed.filter((c) => re.test(c)));
-    }
-    last = word;
-  }
-  return hits;
-}
+// The changed files a check names.
+const namedChanged = (n, changed) => checkNames(root, n).flatMap((re) => changed.filter((c) => re.test(c)));
 // The hook's meaning of a check file; plugin/hooks/hook.mjs has a copy.
 const isCheckFile = (f) => /(^|\/)(checks|tests?|__tests__)\/|\.feature$|\.(test|spec)\.|_test\./.test(f);
 // What has changed since a commit in what a box means: its definition's section, or a file its check names.
@@ -356,7 +233,7 @@ function barred(n) {
 // `check` with a statement, `check` with none, and `tried`. Boxes are taken children first, and a box
 // that passes lets the parent above it run once every box under that parent is ticked.
 async function check(statement, tried) {
-  const { all } = load();
+  const { all } = load(root);
   const named = new Set(statement === undefined ? [] : all.filter((n) => bare(n.text) === bare(statement)));
   if (statement !== undefined && !named.size) {
     console.log(`not run: no box states "${statement}". Way through: give the statement as its list has it, without its backticks; \`report\` shows them.`);
@@ -459,13 +336,25 @@ async function check(statement, tried) {
 
 // ---- report
 
+const NEAR = 8000; // a start text this long is named, ahead of the limit
+// The texts the hook gives at a start that are near the limit or over it, each measured in full, on its own.
+function longTexts() {
+  const { pages } = design(root);
+  const size = (n) => n.toLocaleString('en-US');
+  return [
+    ['The purpose text, with the report command,', purposeText(purposeOf(root)), "the outline's first section, in plan/outline.md"],
+    ['The tree of design pages', pages.length ? treeText(pages) : '', 'the pages in plan/design/, their titles and the first line under each'],
+  ].filter(([, text]) => text.length >= NEAR).map(([what, text, source]) => `${what} given at each start is ${size(text.length)} characters, ${text.length > LIMIT
+    ? `over the limit of ${size(LIMIT)}, so the hook shortens it` : `near the limit of ${size(LIMIT)}, past which the hook shortens it`}. Shorten its source: ${source}.`);
+}
+
 // Each statement a box's Rests on: lines name, with the box that states it when one does.
 function restsOn(n, all) {
   return field(n, 'Rests on').flatMap((value) => {
     const links = [...value.matchAll(LINK)];
     if (!links.length) return [{ text: value }];
     return links.map(([, text, to]) => {
-      const [file, anchor] = to.split('#');
+      const [file, anchor] = address(to).split('#');
       const page = file ? path.resolve(path.dirname(n.page), file) : n.page;
       const same = all.filter((x) => x.text === text);
       return { text, box: same.find((x) => x.page === page && x.def?.anchor === anchor) ?? same[0] };
@@ -474,7 +363,7 @@ function restsOn(n, all) {
 }
 
 async function report(component) {
-  const { top, all } = load();
+  const { top, all } = load(root);
   const components = path.join(root, 'plan', 'components');
   const folders = fs.existsSync(components) ? fs.readdirSync(components, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
   const linked = new Set(all.filter((n) => n.isList).map((n) => n.dir));
@@ -492,6 +381,7 @@ async function report(component) {
   if (!component && !all.length) console.log('plan/TASKS.md has no boxes yet.');
 
   const waiting = [], resting = [], changed = [], wrong = [];
+  const { pages, bare } = design(root);
   let untold = false; // a try's check couldn't run
   shell = lookForShell();
   const on = branch();
@@ -518,6 +408,10 @@ async function report(component) {
       const code = codeOf(n);
       const outside = code.length ? paths(field(n, 'Where')).filter((p) => !inside(p, code)) : [];
       if (outside.length) flag(defined, `works in ${outside.join(', ')}, outside the Code: folders (${code.join(', ')}). Fix the Where: or the Code: line.`);
+      for (const p of unmarked(field(n, 'Where'))) flag(defined, `has a Where: path with no backticks and more text after it, "${p}". Put the path alone in backticks.`);
+      const line = designLine(root, pages, n.page, field(n, 'Design'));
+      for (const to of line.missing) flag(defined, `has a Design: line to ${to}, where there is no design page. Fix the link, or write the page.`);
+      if (pages.length && task && !line.linked.length && !line.missing.length && !line.none) flag(defined, 'has no Design: line. Add "- Design:" with a link to its design page, or "- Design: none, {why}".');
     }
     for (const x of restsOn(n, all)) {
       if (!x.box) flag(defined, `rests on "${x.text}", which no box states. Fix the Rests on: line.`);
@@ -542,6 +436,8 @@ async function report(component) {
     wrong.push("plan/TASKS.md  holds lines that aren't components. Move them to plan/components/{component}/.");
   }
   for (const f of unlinked) wrong.push(`plan/components/${f}/  is a component folder plan/TASKS.md doesn't link. Add its line, or remove the folder.`);
+  // In a project with no design page, its folders are not asked about.
+  if (!component && pages.length) for (const f of bare) wrong.push(`${f}/  is a design folder with no page above it. Write ${f}.md, or move its pages.`);
 
   const part = (title, lines) => { if (lines.length) console.log(`\n${title}\n${lines.join('\n')}`); };
   part('Waiting for a try:', waiting);
@@ -549,6 +445,7 @@ async function report(component) {
   part('Resting on an open box:', resting);
   part('Changed on this branch:', changed);
   part('To fix in the plan:', wrong);
+  if (!component) part('Start texts to shorten:', longTexts());
   return 0;
 }
 

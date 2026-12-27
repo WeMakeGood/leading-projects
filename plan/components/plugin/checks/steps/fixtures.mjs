@@ -96,6 +96,8 @@ function addToSection(world, statement, more, line) {
   odd(world, readmeOf(box(world, statement)), line);
 }
 Given('the definition of {string} also has the line {string}', function (s, line) { addToSection(this, s, [line], line); });
+// For lines that go on to an indented one, which the step above can't give.
+Given('the definition of {string} also has the lines:', function (s, text) { editSection(this, s, (l) => appended(l, ...text.split('\n'))); });
 // The smaller heading is added too; the section is still the statement's.
 Given('the definition of {string} has, under a smaller heading, the line {string}', function (s, line) {
   addToSection(this, s, ['', '### More', line], line);

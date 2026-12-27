@@ -73,6 +73,21 @@ Feature: report names what is wrong with the lists
     When report is run
     Then there is a remark on "A host is told"
 
+  Scenario: a Where path without backticks and with more text after it
+    Given "A host is told" has the Where line "code/desk/host.txt (new)"
+    When report is run
+    Then one remark names both "A host is told" and "code/desk/host.txt"
+
+  Scenario Outline: a Where line with <what> draws no remark
+    Given "A host is told" has the Where line "<where>"
+    When report is run
+    Then there is no remark on any box
+
+    Examples:
+      | what                             | where                                 |
+      | paths without backticks or text  | code/desk/host.txt, code/desk/two.txt |
+      | text after a path that has them  | `code/desk/host.txt` (new)            |
+
   Scenario: a Rests on that names no statement
     Given "A host is told" also rests on a statement no box states
     When report is run
