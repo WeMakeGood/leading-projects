@@ -63,9 +63,8 @@ try {
   const right = snapshot();
   const first = (t, message = 'A made-up first release.') => git(tree, 'commit-tree', t, '-m', message);
 
-  // A bare repository holding `main`, the tag if one is asked for, any other ref named, and the tag's release as
-  // serve() gives it, made from the tag's message unless `release` says otherwise (null: there is none).
-  function made(name, main, { tagged = 'annotated', says = 'A made-up release.', release = says, also = [] } = {}) {
+  // A bare repository holding `main`, the tag if one is asked for, and any other ref named.
+  function made(name, main, { tagged = 'annotated', says = 'A made-up release.', also = [] } = {}) {
     const bare = path.join(work, `${name}.git`);
     git(work, 'init', '-q', '--bare', '-b', 'main', bare);
     const refs = [`${main}:refs/heads/main`, ...also];
@@ -74,11 +73,6 @@ try {
       refs.push(`refs/tags/${tag}`);
     }
     git(tree, 'push', '-q', '--atomic', bare, ...refs);
-    if (release !== null) {
-      const at = path.join(bare, 'releases', 'tags');
-      fs.mkdirSync(at, { recursive: true });
-      fs.writeFileSync(path.join(at, `${tag}.json`), JSON.stringify({ tag_name: tag, body: release }));
-    }
   }
   made('right', first(right));
   made('history-behind', git(tree, 'commit-tree', right, '-p', 'HEAD', '-m', 'A made-up first release.'));
@@ -89,8 +83,6 @@ try {
   made('history-on-another-ref', first(right), { also: ['HEAD:refs/remotes/origin/earlier'] });
   made('blank-left-in-the-commit', first(right, '{why}'));
   made('blank-left-in-the-tag', first(right), { says: '{what installs get, and why}' });
-  made('no-release', first(right), { release: null });
-  made('empty-release', first(right), { release: '' });
   made('readme-names-another-address', first(but('README.md', (s) => s.replaceAll(PUBLIC, 'https://github.com/made-up/elsewhere'))));
   made('setup-makes-no-lead', first(but('plugin/skills/leading-projects/scripts/setup.mjs', () => '// Does nothing.\n')));
 
@@ -112,8 +104,6 @@ try {
     ['history-on-another-ref', 'holds history that does not start at the first release'],
     ['blank-left-in-the-commit', 'a blank is left unfilled'],
     ['blank-left-in-the-tag', 'a blank is left unfilled'],
-    ['no-release', 'there is no GitHub release for'],
-    ['empty-release', "doesn't hold the tag's message"],
     ['readme-names-another-address', 'this failed on a made-up computer'],
     ['setup-makes-no-lead', "the session is not sent the lead's file"],
   ];

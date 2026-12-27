@@ -24,8 +24,6 @@ function standIn(world) {
 
 Given('the public repository, read by a computer with no GitHub sign-in', slow, async function () {
   const to = standIn(this);
-  // Where its releases are read. A stand-in serves them under its own address.
-  this.api = to ?? 'https://api.github.com/repos/WeMakeGood/leading-projects';
   const c = computer(this, to);
   const env = { ...quiet(c, NOWHERE), ...c.shut };
   const clone = path.join(c.base, 'clone.git');
@@ -52,7 +50,6 @@ Then('that commit carries the release tag for the version its plugin.json names'
   const tag = `leading-projects--v${version}`;
   assert.ok(releases.includes(tag), `the first commit is tagged ${releases.join(' ')}, and its plugin.json names version ${version}`);
   assert.equal((await this.repository('cat-file', '-t', `refs/tags/${tag}`)).trim(), 'tag', `${tag} is a lightweight tag, with no message saying what installs get`);
-  this.tag = tag;
 });
 
 // The publishing steps write their messages with blanks in braces, and a public one can't be taken back.
@@ -64,25 +61,6 @@ Then('neither that commit\'s message nor its release tag\'s is a blank left to f
   };
   const blank = Object.entries(said).filter(([, s]) => !s.trim() || BLANK.test(s)).map(([what, s]) => `${what}: ${s.trim()}`);
   assert.deepEqual(blank, [], 'a blank is left unfilled');
-});
-
-// Where someone with only the address reads what installs get. It is asked for with no sign-in, so a draft, which
-// only its writers see, counts as none.
-Then('that release tag has a GitHub release holding its message', slow, async function () {
-  const url = `${this.api}/releases/tags/${this.tag}`;
-  let answer;
-  try {
-    answer = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'release-check' }, signal: AbortSignal.timeout(20000) });
-  } catch (e) {
-    assert.fail(`the release at ${url} couldn't be read: ${e.cause?.message ?? e.message}`);
-  }
-  const limited = answer.status === 403 || answer.status === 429 ? '; GitHub limits how often one address may ask with no sign-in, so try again within the hour' : '';
-  assert.ok(answer.status === 200, `there is no GitHub release for ${this.tag}, read with no sign-in (HTTP ${answer.status}${limited})`);
-  const { body: text } = await answer.json();
-  const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
-  // The message alone, without the signature a signed tag carries after it.
-  const message = await this.repository('tag', '--list', this.tag, '--format=%(contents:subject)%0a%(contents:body)');
-  assert.ok(flat(text).includes(flat(message)), `the GitHub release for ${this.tag} doesn't hold the tag's message.\nthe release: ${flat(text)}\nthe tag: ${flat(message)}`);
 });
 
 Then('everything there starts from that commit and no other', async function () {

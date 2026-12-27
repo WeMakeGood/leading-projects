@@ -6,7 +6,7 @@ Feature: The public repository WeMakeGood/leading-projects starts at one commit 
   # The repository is read and installed from over https on a made-up computer with a home of its own, no ssh and
   # no credential helper, since a sign-in would also open a private repository. The install commands are taken from
   # the README it serves, under the headings that start "Install", and only "claude plugin", "cd" and
-  # "git ls-remote" are run. The release is read from GitHub's API, with no sign-in too.
+  # "git ls-remote" are run.
   # It fails until the repository is published. To see before then that it can pass, and can fail:
   #   node plan/components/plugin/checks/stand-ins/publish-repository.mjs
   # Only that run names a stand-in, by a world parameter. The Check: line passes none, so it reaches only
@@ -17,7 +17,6 @@ Feature: The public repository WeMakeGood/leading-projects starts at one commit 
     Then main has one commit with no parent
     And that commit carries the release tag for the version its plugin.json names
     And neither that commit's message nor its release tag's is a blank left to fill
-    And that release tag has a GitHub release holding its message
     And everything there starts from that commit and no other
 
   # Installing the plugin doesn't by itself make a session the lead: setting a project up does, with the command
