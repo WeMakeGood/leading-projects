@@ -52,23 +52,36 @@ function code(text) {
   return spans.filter(Boolean);
 }
 const argsOf = (s) => [...s.matchAll(/"[^"]*"|'[^']*'|\S+/g)].map((m) => m[0].replace(/^["']|["']$/g, ''));
-// The commands a page gives the script, each as the words after its name.
+// The commands a page gives the two scripts, each as the script and the words after its name.
 function commands(text, others) {
   return code(text).flatMap((span) => {
-    const run = /tasks\.mjs["']?(?=\s|$)(.*)$/.exec(span);
+    const run = /(tasks|said)\.mjs["']?(?=\s|$)(.*)$/.exec(span);
     if (run) {
-      const args = argsOf(run[1]);
-      return args.length || /(^|\s)node\s/.test(span) ? [args] : [];
+      const args = argsOf(run[2]);
+      return args.length || /(^|\s)node\s/.test(span) ? [{ to: run[1], args }] : [];
     }
     const short = /^(?:tasks\s+([a-z][a-z-]*)|([a-z][a-z-]*))((?:\s+(?:[A-Z]\w*|"[^"]*"|\{[^}]*\}|\[[^\]]*\]))*)$/.exec(span);
     if (!short) return [];
     const word = short[1] ?? short[2];
     // An agent's or the skill's name in code marks is not a command either.
-    return !short[1] && [...others, ...AGENTS, 'leading-projects'].includes(word) ? [] : [[word, ...argsOf(short[3])]];
+    if (!short[1] && [...others, ...AGENTS, 'leading-projects'].includes(word)) return [];
+    // `compared` alone is said.mjs's command.
+    return [{ to: !short[1] && word === 'compared' ? 'said' : 'tasks', args: [word, ...argsOf(short[3])] }];
   });
 }
-function accepted(world, args) {
-  const run = (a) => spawnSync(process.execPath, [script, ...a], { cwd: world.root, encoding: 'utf8', env: environment(world), timeout: 20000 }).status;
+const commandsTo = (to, page, others) => commands(page.text, others).filter((c) => c.to === to).map((c) => c.args);
+// The forms said.mjs's definition gives. It takes any first word for a record, so its status can't show a
+// wrong command word. A record or a place is written as anything but an option or a plain lower-case word.
+const value = (a) => a !== undefined && !/^(-|[a-z][a-z-]*$)/.test(a);
+function saidForm([a, b, c, ...more]) {
+  if (more.length) return false;
+  if (a === 'compared') return (b === undefined || value(b)) && (c === undefined || value(c));
+  return value(a) && (b === undefined || (b === '--from' && value(c)));
+}
+function accepted(world, file, args) {
+  // said.mjs keeps a note outside the project: nothing of this machine's is its to read or write here.
+  const env = environment(world, { HOME: world.state, USERPROFILE: world.state, CLAUDE_CONFIG_DIR: world.state });
+  const run = (a) => spawnSync(process.execPath, [file, ...a], { cwd: world.root, encoding: 'utf8', env, timeout: 20000 }).status;
   // Status 2 is the usage line: the script does not know the command. A bare word may be one that takes a statement.
   return run(args) !== 2 || (args.length === 1 && run([...args, '{statement}']) !== 2);
 }
@@ -82,11 +95,13 @@ function there(world, name, folder) {
   if (name.startsWith('${CLAUDE_PLUGIN_ROOT}/')) return fs.existsSync(path.join(plugin, name.slice(22)));
   if (name.endsWith('.mjs')) return walk(plugin).some((f) => path.basename(f) === path.basename(name));
   if (name.startsWith('plan/templates/') && name !== 'plan/templates/') return fs.existsSync(path.join(skillDir, 'templates', name.slice(15)));
+  const oneName = (part) => part.split(/\{[\w-]+\}/).map((s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('[^/]+');
   const inLayout = world.layout.some((p) => {
-    const re = p.split(/\{[\w-]+\}/).map((s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('[^/]+');
+    if (p.endsWith('/') && /\.\w+$/.test(name)) return false;
+    const re = p.split('**/').map(oneName).join('(?:[^/]+/)*');
     return new RegExp(`^${re.replace(/\/$/, '/?')}$`).test(name);
   });
-  return inLayout || (!name.startsWith('plan/') && [folder, skillDir, plugin].some((d) => fs.existsSync(path.join(d, name))));
+  return inLayout || (!name.startsWith('plan/') && [folder, skillDir, path.join(skillDir, 'templates'), plugin].some((d) => fs.existsSync(path.join(d, name))));
 }
 
 Given('a project\'s files are laid out so:', function (table) { this.layout = table.raw().flat(); });
@@ -100,7 +115,7 @@ When('the skill and the six agent files are read', function () {
 });
 // A reading that finds nothing would pass each look below at it.
 Then('agents, files and commands were each found named in them', function () {
-  const found = { agents: (p) => named(p.text), files: (p) => paths(p.text), commands: (p) => commands(p.text, this.others) };
+  const found = { agents: (p) => named(p.text), files: (p) => paths(p.text), commands: (p) => commandsTo('tasks', p, this.others) };
   assert.deepEqual(Object.keys(found).filter((kind) => !this.pages.some((p) => found[kind](p).length)), [], 'the reading found no name of these kinds');
 });
 
@@ -110,7 +125,13 @@ const find = {
   files: (w, p) => paths(p.text).filter((n) => !there(w, n, p.folder)),
   commands: (w, p) => {
     write(w, 'plan/TASKS.md', '# Tasks\n');
-    return commands(p.text, w.others).filter((args) => !accepted(w, args)).map((args) => args[0] ?? 'bare run');
+    return commandsTo('tasks', p, w.others).filter((args) => !accepted(w, script, args)).map((args) => args[0] ?? 'bare run');
+  },
+  said: (w, p) => {
+    const said = path.join(path.dirname(script), 'said.mjs');
+    return commandsTo('said', p, w.others)
+      .filter((args) => !(fs.existsSync(said) && saidForm(args) && accepted(w, said, args)))
+      .map((args) => args.join(' ') || 'bare run');
   },
 };
 const wanting = (w, kind) => w.pages.flatMap((p) => [...new Set(find[kind](w, p))].map((n) => [p.name, n]));
@@ -124,3 +145,4 @@ Then('each agent or skill they name by the plugin\'s name exists', function () {
 });
 Then('each file they name is one of the plugin\'s, or has a place in a project\'s layout', function () { none(this, 'files', 'files are named that are not there'); });
 Then('tasks.mjs accepts each command they give it', function () { none(this, 'commands', 'commands are given that tasks.mjs does not accept'); });
+Then('said.mjs accepts each command they give it', function () { none(this, 'said', 'commands are given that said.mjs does not accept'); });

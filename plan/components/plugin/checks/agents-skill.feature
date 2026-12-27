@@ -7,11 +7,15 @@ Feature: SKILL.md gives the lead the process that crosses roles
   # Time limit: a session answers in seconds, and is stopped after 60 s so that a hung one can't block the run.
 
   Background:
-    # Where a path they name may be, besides the plugin's own files. {…} stands for any one name.
+    # Where a path they name may be, besides the plugin's own files. {…} stands for any one name,
+    # and **/ for any folders, or none. A row ending in / is a folder, so a name with an extension isn't one.
     Given a project's files are laid out so:
       | plan/                                  |
       | plan/outline.md                        |
       | plan/stories.md                        |
+      | plan/design/                           |
+      | plan/design/**/{page}.md               |
+      | plan/design/**/{page}/                 |
       | plan/TASKS.md                          |
       | plan/questions/open/                   |
       | plan/questions/open/{page}             |
@@ -21,6 +25,7 @@ Feature: SKILL.md gives the lead the process that crosses roles
       | plan/research/{question}/              |
       | plan/research/{question}/{file}        |
       | plan/research/private/                 |
+      | plan/research/.gitignore               |
       | plan/components/                       |
       | plan/components/{component}/           |
       | plan/components/{component}/TASKS.md   |
@@ -48,3 +53,4 @@ Feature: SKILL.md gives the lead the process that crosses roles
     And each agent or skill they name by the plugin's name exists
     And each file they name is one of the plugin's, or has a place in a project's layout
     And tasks.mjs accepts each command they give it
+    And said.mjs accepts each command they give it
