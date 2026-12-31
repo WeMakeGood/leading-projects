@@ -70,7 +70,8 @@ export default (args, { root }) => refusing('merge', async () => {
 
   // Commit each, the system's own repository last, since its commit says the task is done.
   const look = worthALook(repos);
-  // Nothing ran only where a component's work came in with no test: a merge of the project's own repository alone says nothing new.
+  // Nothing ran only where a component's work came in with no test. A merge with no component's work, such as a research task's, says nothing new;
+  // one into the project's own repository that holds a component the task names has merged that component's work, so it is said.
   const noneRan = !tests.length && untested.length > 0;
   const notTested = [...(noneRan ? ['No tests were run.'] : []), ...untested.map((c) => `Nothing tested ${c}: system.json names no test for it.`)];
   const status = system.systemTest ? 'done' : 'merged';
