@@ -9,6 +9,8 @@ import { findRoot } from '../runner/runner.mjs';
 import { readPages, findTask } from '../runner/pages.mjs';
 
 const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Claude Code cuts what a hook hands over at this many characters, and saves the rest to a file that the session may never open.
+export const limit = 10000;
 
 export function place(root, event, taskName) {
   const has = (f) => fs.existsSync(path.join(root, f));
@@ -20,8 +22,10 @@ export function place(root, event, taskName) {
     const noLead = ['settings.json', 'settings.local.json'].some(agentIn) ? '' :
       'This project sets no lead: its `.claude/settings.json` names no `agent`, so this session doesn\'t have the lead\'s instructions. ' +
       'Tell the person first. Adding `"agent": "leading-projects:lead"` there makes each new session the lead.\n\n';
-    return `${noLead}The project's folder is ${root}. Its design starts at docs/architecture.md.\n` +
-      `The templates for its pages are in ${path.join(plugin, 'templates')}.\n\n${status.stdout || 'project status gave no answer.'}`;
+    const head = `${noLead}The project's folder is ${root}. Its design starts at docs/architecture.md.\n` +
+      `The templates for its pages are in ${path.join(plugin, 'templates')}.\n\n`;
+    const whole = head + (status.stdout || 'project status gave no answer.');
+    return whole.length <= limit ? whole : `${head}What project status answered is too long to include here. Read tasks/OVERVIEW.md, which it has just written.`;
   }
   const pages = readPages(root);
   const task = findTask(pages, taskName);
@@ -38,8 +42,10 @@ export function place(root, event, taskName) {
     ...(task.fields.contracts || []).map((c) => `contracts/${c.trim().split(/\s+/)[0]}`),
     'tools/README.md',
   ].filter(has);
-  return `This session's task is ${task.file}, in ${folder}/, with a branch folder of ${repositories.join(', ') || 'no repository yet'}.\n` +
-    `Read before working: ${read.join(', ')}.\n\n${fs.readFileSync(path.join(root, task.file), 'utf8')}`;
+  const where = `This session's task is ${task.file}, in ${folder}/, with a branch folder of ${repositories.join(', ') || 'no repository yet'}.\n`;
+  const whole = `${where}Read before working: ${read.join(', ')}.\n\n${fs.readFileSync(path.join(root, task.file), 'utf8')}`;
+  return whole.length <= limit ? whole :
+    `${where}Read before working: ${[task.file, ...read].join(', ')}.\n\nThe task's page is too long to include here, so it is first in that list. Read all of it.`;
 }
 
 // One word of a shell command, in quotes or not, and git with whatever options come before what it is to do.

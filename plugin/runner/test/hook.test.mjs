@@ -58,6 +58,47 @@ test('a session of a project that sets no lead is told so first, and one that se
   assert.strictEqual(runHook(s, 'place', { hook_event_name: 'SessionStart' }, { LEADING_TASK: '0003-quantity' }).additionalContext.includes('sets no lead'), false, 'a task\'s session isn\'t told');
 });
 
+// Claude Code cuts what a hook hands over at 10,000 characters.
+const limit = 10000;
+
+test('a task\'s page that would take its text over the limit is listed first to read instead, for its session and its subagents', () => {
+  const s = system();
+  s.run('start', '3');
+  const file = path.join(s.root, 'tasks/0003-quantity.md');
+  const page = fs.readFileSync(file, 'utf8');
+  const told = (event) => runHook(s, 'place', { hook_event_name: event }, { LEADING_TASK: '0003-quantity' }).additionalContext;
+  const room = limit - told('SessionStart').length;
+  for (const [pad, whole] of [[room, true], [room + 1, false]]) {
+    fs.writeFileSync(file, page + 'x'.repeat(pad));
+    for (const event of ['SessionStart', 'SubagentStart']) {
+      const text = told(event);
+      const said = `${event}, page padded by ${pad}: ${text.length} characters, beginning ${JSON.stringify(text.slice(0, 400))}`;
+      assert.ok(text.length <= limit, said);
+      if (whole) assert.ok(text.endsWith(page + 'x'.repeat(pad)), said);
+      else {
+        assert.doesNotMatch(text, /# Orders say how many|xxx/, said);
+        assert.match(text, /Read before working: tasks\/0003-quantity\.md, docs\/architecture\.md, /, said);
+        assert.match(text, /too long/, said);
+      }
+    }
+  }
+});
+
+test('the lead\'s text keeps what comes before the status, and points to the overview for the rest, when the status would take it over the limit', () => {
+  const s = system();
+  const told = () => runHook(s, 'place', { hook_event_name: 'SessionStart' }).additionalContext;
+  const before = told();
+  const head = before.slice(0, before.indexOf('Status at'));
+  assert.match(head, /sets no lead[\s\S]*templates/);
+  s.edit('tasks/0005-price.md', '# Core says what an order costs', `# Core says what an order costs ${'y'.repeat(limit)}`);
+  const text = told();
+  const said = `${text.length} characters, beginning ${JSON.stringify(text.slice(0, 600))}`;
+  assert.ok(text.length <= limit, said);
+  assert.ok(text.startsWith(head), said);
+  assert.doesNotMatch(text, /Tasks by state|yyy/, said);
+  assert.match(text, /tasks\/OVERVIEW\.md/, said);
+});
+
 test('a hook that fails in a project says so, prints nothing for Claude Code to act on, and ends with 1, which Claude Code shows and lets through', () => {
   const s = system();
   for (const mode of ['git', 'place']) {
