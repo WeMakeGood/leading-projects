@@ -6,7 +6,7 @@ A Claude Code plugin that keeps a large software project, made of several compon
 
 ## What it is for
 
-Agents build small things well. On a large project they lose the thread: parts you agreed on are dropped, code that exists is built again, and one component is changed in a way that breaks another. This plugin gives the project one folder, one design and one lead, and gives each piece of work a session of its own that knows its place in the whole.
+Agents build small things well. On a large project they lose the thread: parts you approved are dropped, code that exists is built again, and one component is changed in a way that breaks another. This plugin gives the project one folder, one design and one lead, and gives each piece of work a session of its own that knows its place in the whole.
 
 - **You decide** direction and design, and approve work before it starts.
 - **The lead** is the session you talk with. It works out the design with you. Before anyone builds, it works out which components a change reaches and what they expect of each other.
@@ -35,7 +35,7 @@ In the folder that is to hold the project, new or with code in it, ask Claude:
 Set this project up with leading-projects.
 ```
 
-It looks at what is there and shows you every folder and setting it would write. It writes them when you agree, and moves no repository without asking. Then start a new session in the folder. That one is the lead.
+It looks at what is there and shows you every folder and setting it would write. It writes them when you approve them, and moves no repository without asking. Then start a new session in the folder. That one is the lead.
 
 ```
 {project}/                   a git repository of its own; every session starts here
@@ -54,11 +54,11 @@ Tell the lead what you want built, or what you have already.
 
 ## How work goes
 
-1. You and the lead work out the design. What isn't known becomes a research question, with what a good answer must do agreed first.
+1. You and the lead work out the design. What isn't known becomes a research question, with what a good answer must do approved first.
 2. The lead shows you what the next piece of work changes and which components it reaches. You approve it.
 3. The lead starts its tasks. Each opens in Claude Code's list of sessions, and its branches show in your editor.
 4. A session that finds its work would change what another component expects stops, and tells the lead.
-5. The lead reads and tries what comes back, and merges it. In each repository the task changed, the merge is made but not committed. Your project's own tests run on all of them together, and then every merge is committed or every one is cancelled.
+5. The lead reads and tries what comes back, and merges it. In each repository the task changed, the merge is made but not committed. Your project's own tests run on all of them together, and then every merge is committed or every one is canceled.
 
 The lead runs these for you. They also work in any session's shell in the project:
 

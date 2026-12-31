@@ -4,7 +4,7 @@ description: Makes a folder ready to be led as a project, new or with code that 
 ---
 # Set up a project
 
-Find out what is there, show the person the whole of what you would write, and write it when they have said yes. Never overwrite a file, and never move a repository without asking first: say what else points at where it is now.
+Find out what is there, show the person the whole of what you would write, and write it when they have approved it. Never overwrite a file, and never move a repository without asking first: say what else points at where it is now.
 
 The templates are in `${CLAUDE_PLUGIN_ROOT}/templates/`; its README says what each becomes.
 
@@ -62,7 +62,7 @@ A task's session runs in the background, where nobody sees a question. Ask the p
 
 ## 4. Write, and check
 
-- Write what was agreed, commit it in the project's own repository, and run `project status`. It should name no page it can't read.
+- Write what was approved, commit it in the project's own repository, and run `project status`. It should name no page it can't read.
 - Tell the person to reload the editor's window, and to start a new session in the folder. That one is the lead.
 
 ## 5. Where there is code already

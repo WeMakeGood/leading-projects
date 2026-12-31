@@ -31,7 +31,7 @@ export default (args, { root }) => refusing('merge', async () => {
   // Merge each, without committing.
   const cancel = () => {
     const stuck = repos.filter((r) => r.merging && !git(r.dir, 'merge', '--abort').ok);
-    if (stuck.length) changed(`The merge couldn't be cancelled in ${stuck.map((r) => r.where).join(' and ')}: run git merge --abort there.`);
+    if (stuck.length) changed(`The merge couldn't be canceled in ${stuck.map((r) => r.where).join(' and ')}: run git merge --abort there.`);
     else changed('Nothing has changed.');
   };
   changed(`A merge may be unfinished in ${repos.map((r) => r.where).join(' and ')}: git merge --abort there cancels it.`);
@@ -131,7 +131,7 @@ function repositories(root, system, task) {
   });
 }
 
-// What would lose work, or keep git from merging and cancelling cleanly.
+// What would lose work, or keep git from merging and canceling cleanly.
 function ready(root, repos, task) {
   const unsaved = [];
   for (const r of repos) {
