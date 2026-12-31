@@ -54,7 +54,8 @@ function check(root, pages, task) {
 export async function steps(args, { root }) {
   const { pages, task } = readTask(root, args[0], 'start');
   check(root, pages, task);
-  const all = folders(root, pages, task, task.fields.components || [], (task.fields.contracts || []).length > 0);
+  const all = folders(root, pages, task, task.fields.components || [],
+    (task.fields.contracts || []).length > 0 || task.fields.type === 'research');
   return [
     ...all.map((f) => ({
       name: `branch folder ${f.folder}`, run: () => makeFolder(root, task, f),
@@ -109,17 +110,17 @@ async function openSession(root, task, all) {
     `${all.map((f) => `${f.names.join(' and ')} in ${f.folder.split('/').pop()}/`).join(', ')}. ${leadIs}`;
   const since = Date.now();
   const r = claude(root, session
-    ? ['--bg', '--resume', session.sessionId || session.id, '--name', task.name, '--agent', agentFor(root), '--settings', settings,
+    ? ['--bg', '--resume', session.sessionId || session.id, '--name', task.name, '--agent', agentFor(root, task), '--settings', settings,
       `You were stopped. Carry on with the task in ${task.file} from where you left off, in the same folders. ${leadIs}`]
-    : ['--bg', '--name', task.name, '--agent', agentFor(root), '--settings', settings, prompt]);
+    : ['--bg', '--name', task.name, '--agent', agentFor(root, task), '--settings', settings, prompt]);
   const id = (r.out.match(/backgrounded\s*·\s*(\S+)/) || [])[1];
   if (/no agent named/.test(r.err)) {
     // A new session is also taken off the list, so that it isn't resumed; a resumed one is the task's, and is kept.
     const stopped = id && claude(root, ['stop', id]);
     if (id && !session) claude(root, ['rm', id]);
-    refuse(`Claude Code has no agent named "${agentFor(root)}" here, so the session would run without its instructions. ` +
+    refuse(`Claude Code has no agent named "${agentFor(root, task)}" here, so the session would run without its instructions. ` +
       (id ? `It was stopped at once${session ? '' : ', and taken off the list of sessions'}${stopped.code === 0 ? '' : ' (stopping failed: stop it by hand)'}.` : 'Its id couldn\'t be read, so stop it by hand: `claude agents` lists it.'),
-      `make the agent ${agentFor(root)} available to background sessions: install the plugin that carries it ` +
+      `make the agent ${agentFor(root, task)} available to background sessions: install the plugin that carries it ` +
       '(one loaded with --plugin-dir isn\'t found), or add it in .claude/agents/. Then run start again; the folders are kept.');
   }
   if (r.code !== 0 || !id) {
