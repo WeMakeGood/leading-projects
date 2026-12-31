@@ -298,3 +298,12 @@ test('a new file inside an ignored folder writes over nothing, and is merged', (
   assert.strictEqual(r.code, 0, r.err);
   assert.strictEqual(fs.readFileSync(path.join(s.root, 'components/store/local/mine'), 'utf8'), 'mine\n');
 });
+
+test('where a repository\'s files take no account of case, as on macOS, a file that differs only in case is written over too, so it is refused', (t) => {
+  const s = inTheWay({ store: { 'Config.env': 'from the task\n' } }, { store: { exclude: '*.env', files: { 'config.env': 'mine\n' } } });
+  if (git(path.join(s.root, 'components/store'), 'config', '--bool', 'core.ignorecase').trim() !== 'true') return t.skip('this file system tells case apart');
+  const r = s.run('merge', '3', ...SAID);
+  assert.match(r.err, /merging would write over what git ignores[\s\S]*components\/store: config\.env\n/, `merge said:\n${r.out}${r.err}`);
+  assertNothingMerged(s, r);
+  assert.strictEqual(fs.readFileSync(path.join(s.root, 'components/store/config.env'), 'utf8'), 'mine\n');
+});
