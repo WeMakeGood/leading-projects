@@ -65,7 +65,7 @@ function gitParts(words) {
   for (; i < words.length && words[i].text.startsWith('-'); i++) {
     const t = words[i].text;
     if (t === '-C') folders.push(words[++i]);
-    else if (['-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--exec-path'].includes(t)) i++;
+    else if (['-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--exec-path', '--super-prefix', '--attr-source', '--list-cmds'].includes(t)) i++;
   }
   return { folders: folders.filter(Boolean), rest: words.slice(i).map((w) => w.text), words: words.slice(i) };
 }
@@ -85,7 +85,7 @@ function pushes({ words }) {
   if (t[1] === 'pr') {
     let i = 2;
     for (; i < t.length && t[i].startsWith('-'); i++) if (t[i] === '-R' || t[i] === '--repo') i++;
-    return t[i] === 'create';
+    return t[i] === 'create' || t[i] === 'new'; // new is gh's other name for create
   }
   return t[1] === 'repo' && t[2] === 'create' && t.some((w) => w === '--push' || w === '--push=true');
 }

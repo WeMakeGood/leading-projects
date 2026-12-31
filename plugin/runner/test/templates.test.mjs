@@ -30,7 +30,9 @@ test('setup\'s settings, the project\'s CLAUDE.md and the README name the plugin
   assert.ok(install, 'the README has no install command');
   const line = read('templates/CLAUDE.md').split('\n').find((l) => l.startsWith('- This project is led with the `leading-projects` plugin.')) || '';
   assert.ok(line.includes(`\`claude plugin install leading-projects --marketplace ${install} --scope project\``), `templates/CLAUDE.md: ${JSON.stringify(line)}`);
-  const settings = JSON.parse(read('skills/setup/SKILL.md').match(/`\.claude\/settings\.json`, added to what is there:\s*```json\n([\s\S]*?)```/)[1]);
+  const block = read('skills/setup/SKILL.md').match(/`\.claude\/settings\.json`, added to what is there:\s*```json\n([\s\S]*?)```/);
+  assert.ok(block, 'SKILL.md has no block of JSON after "`.claude/settings.json`, added to what is there:"');
+  const settings = JSON.parse(block[1]);
   assert.strictEqual(settings.enabledPlugins?.['leading-projects@leading-projects'], true, JSON.stringify(settings));
   assert.deepStrictEqual(settings.extraKnownMarketplaces?.['leading-projects'], { source: { source: 'git', url: `${install}.git` } }, JSON.stringify(settings));
   assert.ok(read('skills/setup/SKILL.md').includes('This project is led with the `leading-projects` plugin'), 'setup shows the line where there is a CLAUDE.md already');

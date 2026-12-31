@@ -33,6 +33,17 @@ test('a push that is only named, in a search, an echo, a commit message or a fil
     'echo "bash -c \\"git push\\"" # git push', 'node -e "console.log(\'git push\')"', 'grep -n "git worktree add ../../../x" .'], 'nothing');
 });
 
+test('a quotation inside $( ) is read, so a command with one is neither taken for a push nor let out of the project', () => {
+  each(['git commit -m "$(echo \'Refuse a push in a task session\')"', 'for f in $(git ls-files "*.mjs"); do grep -l push "$f"; done', 'echo "$(echo "git push")"'], 'nothing');
+  each(['git worktree add /tmp/x -b "task-$(date +\'%s\')"', 'git worktree add /tmp/x -b "$(echo "y")"'], 'deny');
+});
+
+test('a push run through gh pr new, find -exec, or a command that runs the one after it, is a push too', () => {
+  each(['gh pr new', 'find . -name a -exec git push \\;', 'find . -execdir git push {} +', 'watch -n 5 git push', 'stdbuf -o0 git push', 'caffeinate -i git push',
+    'git --super-prefix x push', 'git --attr-source x push'], 'ask');
+  each(['find . -name "git push"', 'find . -exec grep -l "git push" {} \\;'], 'nothing');
+});
+
 test('a command that can\'t be read is a push if it holds the words of one', () => {
   each(['git push "origin', 'echo \'a\' && git push $(x', 'cat <<EOF\ngit push', 'git commit -m "push it'], 'ask');
   each(['echo "unfinished', 'git status "a'], 'nothing');

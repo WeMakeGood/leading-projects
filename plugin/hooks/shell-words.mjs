@@ -2,9 +2,10 @@
 //
 // It reads: words in quotes or not, a backslash that escapes a character or joins two lines, ; & && | || and new lines between
 // commands, ( ) { } and if/then/do and the like around them, comments, redirections, heredocs and here-strings, $( ) and backticks,
-// and text that a shell is given to run: sh -c, eval, or a heredoc, here-string or pipe into a shell.
-// It doesn't read: aliases, functions, scripts and other files, variables' values, case patterns, arrays, or a shell's text
-// passed through a variable. A word whose value is known only when it runs is marked dynamic.
+// commands run by others (env, sudo, xargs, find -exec and the like), and text that a shell is given to run: sh -c, eval,
+// or a heredoc, here-string or pipe straight into a shell.
+// It doesn't read: aliases, functions, scripts and other files, variables' values, case patterns, arrays, escapes in text
+// piped into a shell, or a shell's text passed through a variable. A word whose value is known only when it runs is marked dynamic.
 //
 // readCommand(text) gives { ok, commands }. Each command is { words: [{ text, dynamic }], cds }, where cds are the
 // words of each cd before it in the same script. ok is false where the text can't be read to its end, as with a quotation left open.
@@ -13,7 +14,8 @@ const shells = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 const keywords = new Set(['!', '{', '}', 'if', 'then', 'else', 'elif', 'fi', 'do', 'done', 'while', 'until', 'time']);
 // Commands that run the command after their own options, with the options among them that take a value.
 const wrappers = { env: ['-u', '-C'], command: [], exec: [], nohup: [], sudo: ['-u', '-g', '-C', '-D', '-p', '-r', '-t', '-U', '-h'],
-  nice: ['-n'], timeout: ['-s', '-k', '--signal', '--kill-after'], xargs: ['-I', '-n', '-P', '-L', '-d', '-E', '-s', '-a'] };
+  nice: ['-n'], timeout: ['-s', '-k', '--signal', '--kill-after'], xargs: ['-I', '-n', '-P', '-L', '-d', '-E', '-s', '-a'],
+  watch: ['-n', '-d', '--interval'], stdbuf: ['-i', '-o', '-e'], caffeinate: ['-t', '-w'] };
 
 export const base = (w) => w.slice(w.lastIndexOf('/') + 1);
 
@@ -36,6 +38,15 @@ function readScript(src, cds, state, depth) {
     const name = base(words[0].text);
     if (name === 'cd' && words[1]) here = [...here, words[1]];
     if (name === 'eval') readScript(words.slice(1).map((w) => w.text).join(' '), here, state, depth + 1);
+    if (name === 'find') { // each -exec and -execdir runs the words after it, up to ; or +
+      for (let k = 1; k < words.length; k++) {
+        if (!['-exec', '-execdir', '-ok', '-okdir'].includes(words[k].text)) continue;
+        const end = words.findIndex((w, e) => e > k && (w.text === ';' || w.text === '+'));
+        const run = strip(words.slice(k + 1, end < 0 ? words.length : end));
+        if (run.length) state.commands.push({ words: run, cds: here });
+        k = end < 0 ? words.length : end;
+      }
+    }
     if (shells.has(name)) {
       const given = shellText(words);
       if (given !== null) readScript(given.text, here, state, depth + 1);
@@ -106,8 +117,16 @@ function split(src) {
     const bodies = []; // heredocs inside, whose text is skipped, since a quotation mark in it opens nothing
     for (let depth = 1; i < src.length; i++) {
       const ch = src[i];
+      if (end === "'") { if (ch === "'") return i; continue; }
       if (ch === '\\') { i++; continue; }
       if (end === '`') { if (ch === '`') return i; continue; }
+      if (end === '"') { // inside "...", only $( ) and backticks open anything
+        if (ch === '"') return i;
+        const j = ch === '`' ? close(i + 1, '`') : ch === '$' && src[i + 1] === '(' ? close(i + 2, ')') : i;
+        if (j < 0) return -1;
+        i = j;
+        continue;
+      }
       if (ch === '<' && src[i + 1] === '<' && src[i + 2] !== '<') {
         const m = src.slice(i + 2).match(/^(-?)[ \t]*(['"]?)([\w.-]+)\2/);
         if (m) { bodies.push({ end: m[3], tabs: m[1] === '-' }); i += 1 + m[0].length; continue; }
