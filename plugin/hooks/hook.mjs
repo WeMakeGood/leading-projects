@@ -73,9 +73,12 @@ export function git(command, cwd, root) {
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   try {
-    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-    const root = findRoot(process.env.CLAUDE_PROJECT_DIR || input.cwd);
+    let input = null, unread = null;
+    try { input = JSON.parse(fs.readFileSync(0, 'utf8')); } catch (error) { unread = error; }
+    // Input that can't be read is a failure only in a project. Outside one, the hooks do nothing.
+    const root = findRoot(process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd());
     if (root) {
+      if (unread) throw unread;
       const event = input.hook_event_name;
       let out = null;
       if (process.argv[2] === 'place') { const text = place(root, event, process.env.LEADING_TASK); out = text && { additionalContext: text }; }
@@ -83,6 +86,9 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(file
       if (out) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: event, ...out } }));
     }
   } catch (error) {
+    // Claude Code shows the message of a hook that ends with 1 as a notice, and still lets the action through.
+    // One that ends with 0 it shows only in its debug log, and 2 would block.
     console.error(`leading-projects: the ${process.argv[2]} hook failed, and let this through: ${error.message}`);
+    process.exitCode = 1;
   }
 }

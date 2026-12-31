@@ -21,8 +21,10 @@ test('a branch folder is refused outside the project, and let be inside it or wh
   for (const c of ['git worktree add /p/worktrees/4-y/store', 'git -C /p/components/store worktree add ../../worktrees/4-y/store', 'git worktree add "$WHERE"', 'git worktree list']) assert.strictEqual(decides(c), 'nothing', c);
 });
 
+const spawnHook = (s, mode, input, env = {}) => spawnSync(process.execPath, [hook, mode],
+  { input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', cwd: s.root, env: { ...s.env, CLAUDE_PROJECT_DIR: s.root, ...env } });
 function runHook(s, mode, input, env = {}) {
-  const r = spawnSync(process.execPath, [hook, mode], { input: JSON.stringify(input), encoding: 'utf8', cwd: s.root, env: { ...s.env, CLAUDE_PROJECT_DIR: s.root, ...env } });
+  const r = spawnHook(s, mode, input, env);
   assert.strictEqual(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
 }
@@ -56,7 +58,17 @@ test('a session of a project that sets no lead is told so first, and one that se
   assert.strictEqual(runHook(s, 'place', { hook_event_name: 'SessionStart' }, { LEADING_TASK: '0003-quantity' }).additionalContext.includes('sets no lead'), false, 'a task\'s session isn\'t told');
 });
 
-test('outside a project, and on what it can\'t read, a hook does nothing', () => {
+test('a hook that fails in a project says so, prints nothing for Claude Code to act on, and ends with 1, which Claude Code shows and lets through', () => {
+  const s = system();
+  for (const mode of ['git', 'place']) {
+    const r = spawnHook(s, mode, 'not json');
+    assert.strictEqual(r.status, 1, `${mode} hook given "not json": ended with ${r.status}, stderr ${JSON.stringify(r.stderr)}`);
+    assert.strictEqual(r.stdout, '', `${mode} hook printed on stdout`);
+    assert.match(r.stderr, new RegExp(`^leading-projects: the ${mode} hook failed, and let this through: \\S`), mode);
+  }
+});
+
+test('outside a project, even on what it can\'t read, a hook does nothing and ends with 0', () => {
   const elsewhere = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'no-project-'));
   const at = (input) => spawnSync(process.execPath, [hook, 'git'], { input, encoding: 'utf8', cwd: elsewhere, env: { ...process.env, CLAUDE_PROJECT_DIR: elsewhere } });
   for (const input of [JSON.stringify({ hook_event_name: 'PreToolUse', cwd: elsewhere, tool_input: { command: 'git push' } }), 'not json']) {
