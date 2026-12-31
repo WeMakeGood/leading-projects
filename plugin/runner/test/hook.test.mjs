@@ -9,11 +9,40 @@ import { git } from '../../hooks/hook.mjs';
 import { system } from './task-system.mjs';
 
 const hook = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../hooks/hook.mjs');
-const decides = (command, cwd = '/p/worktrees/3-x/store') => git(command, cwd, '/p')?.permissionDecision ?? 'nothing';
+const decides = (command, cwd = '/p/worktrees/3-x/store', task) => git(command, cwd, '/p', task)?.permissionDecision ?? 'nothing';
+const each = (commands, expected, task) => { for (const c of commands) assert.strictEqual(decides(c, undefined, task), expected, JSON.stringify(c)); };
 
 test('a push is asked about however it is written, and what only looks like one isn\'t', () => {
-  for (const c of ['git push', 'git push origin main', 'cd a && git push -f', 'git -C "a b" push', 'git -c x.y=z push', 'npm test; git push']) assert.strictEqual(decides(c), 'ask', c);
-  for (const c of ['git stash push', 'git commit -m "push it"', 'git status', 'npm run push', 'git log --grep push']) assert.strictEqual(decides(c), 'nothing', c);
+  each(['git push', 'git push origin main', 'cd a && git push -f', 'git -C "a b" push', 'git -c x.y=z push', 'npm test; git push'], 'ask');
+  each(['git stash push', 'git commit -m "push it"', 'git status', 'npm run push', 'git log --grep push'], 'nothing');
+});
+
+test('a push that a shell is given, in backticks or split over lines, by subtree, or by gh as part of what it does, is a push too', () => {
+  each(['bash -c "git push"', 'sh -c \'cd a && git push\'', 'bash -lc "git push origin main"', 'eval "git push"', 'echo `git push`', 'x=$(git push)', 'echo "$(git push)"',
+    'git \\\n  push origin main', 'git -C a \\\n push', 'git push \\\n  origin main', 'env GIT_TRACE=1 git push', 'X=1 git push', 'if git push; then echo ok; fi', '(cd a && git push)', '/usr/bin/git push',
+    'bash <<EOF\ngit push\nEOF', 'echo "git push" | sh', 'bash <<< "git push"',
+    'git subtree push --prefix=docs origin pages', 'git subtree -P docs push origin pages', 'git subtree push -P docs origin pages', 'bash -c "git subtree push -P docs origin pages"',
+    'gh pr create --fill', 'gh pr --repo a/b create', 'bash -c "gh pr create"', 'gh repo create a/b --source=. --push', 'gh repo create a/b --public --source . --push --remote origin'], 'ask');
+  each(['git subtree split -P docs', 'git subtree pull -P docs origin main', 'git subtree add -P docs origin main', 'gh pr list', 'gh pr view 3', 'gh pr checkout 3',
+    'gh repo create a/b --public', 'gh repo clone a/b', 'gh repo create a/b --public; npm run push'], 'nothing');
+});
+
+test('a push that is only named, in a search, an echo, a commit message or a file a command writes, is let through', () => {
+  each(['grep -rn "git push" .', 'rg \'gh pr create\' docs', 'echo git push', 'echo "git push"', 'printf \'%s\\n\' "gh repo create a --push"', 'git log --grep "git push"',
+    'git commit -m "Ask before a git push in bash -c"', 'git commit -qm "$(cat <<EOF\nKeep git push out\nEOF\n)"', 'git commit -m "$(cat <<\'EOF\'\nDon\'t git push (yet)\nEOF\n)"','cat > notes.md <<EOF\nrun git push later\nEOF', 'cat > n.md <<\'EOF\'\n`git push`\nEOF',
+    'echo "bash -c \\"git push\\"" # git push', 'node -e "console.log(\'git push\')"', 'grep -n "git worktree add ../../../x" .'], 'nothing');
+});
+
+test('a command that can\'t be read is a push if it holds the words of one', () => {
+  each(['git push "origin', 'echo \'a\' && git push $(x', 'cat <<EOF\ngit push', 'git commit -m "push it'], 'ask');
+  each(['echo "unfinished', 'git status "a'], 'nothing');
+});
+
+test('in a task\'s or research session, and their subagents, a push is refused at once with a way on; in the lead\'s, the person is asked', () => {
+  each(['git push', 'bash -c "git push"', 'gh pr create', 'git push "origin'], 'deny', '0003-quantity');
+  each(['echo "git push"', 'git status'], 'nothing', '0003-quantity');
+  const said = git('git push', '/p', '/p', '0003-quantity').permissionDecisionReason;
+  assert.match(said, /Nothing was pushed[\s\S]*lead/, said);
 });
 
 test('a branch folder is refused outside the project, and let be inside it or where it can\'t be told', () => {
@@ -97,6 +126,13 @@ test('the lead\'s text keeps what comes before the status, and points to the ove
   assert.ok(text.startsWith(head), said);
   assert.doesNotMatch(text, /Tasks by state|yyy/, said);
   assert.match(text, /tasks\/OVERVIEW\.md/, said);
+});
+
+test('the hook refuses a push in a task\'s session and asks in the lead\'s, by LEADING_TASK', () => {
+  const s = system();
+  const input = { hook_event_name: 'PreToolUse', cwd: s.root, tool_input: { command: 'cd components/store && git push' } };
+  assert.strictEqual(runHook(s, 'git', input).permissionDecision, 'ask');
+  assert.strictEqual(runHook(s, 'git', input, { LEADING_TASK: '0003-quantity' }).permissionDecision, 'deny');
 });
 
 test('a hook that fails in a project says so, prints nothing for Claude Code to act on, and ends with 1, which Claude Code shows and lets through', () => {
