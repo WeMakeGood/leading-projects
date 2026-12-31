@@ -36,7 +36,7 @@ In the folder that is to hold the project, new or with code in it, ask Claude:
 Set this project up with leading-projects.
 ```
 
-It looks at what is there and shows you every folder and setting it would write. It writes them when you approve them, and moves no repository without asking, and ends by saying what it wrote and how to undo each part. Then start a new session in the folder. That one is the lead. A teammate who opens the project without the plugin is told how to install it.
+It looks at what is there and shows you every folder and setting it would write. It writes them when you approve them, and moves no repository without asking. It ends by saying what it wrote and how to undo each part. Then start a new session in the folder. That one is the lead. A teammate who opens the project without the plugin is told how to install it.
 
 ```
 {project}/                   a git repository of its own; every session starts here

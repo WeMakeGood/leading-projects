@@ -53,7 +53,7 @@ test('in a task\'s or research session, and their subagents, a push is refused a
   each(['git push', 'bash -c "git push"', 'gh pr create', 'git push "origin'], 'deny', '0003-quantity');
   each(['echo "git push"', 'git status'], 'nothing', '0003-quantity');
   const said = git('git push', '/p', '/p', '0003-quantity').permissionDecisionReason;
-  assert.match(said, /Nothing was pushed[\s\S]*lead/, said);
+  assert.match(said, /^This command wasn't run, because it would push\. If it did other work too, run that part by itself\. Nothing was pushed\.[\s\S]*lead/, said);
 });
 
 test('a branch folder is refused outside the project, and let be inside it or where it can\'t be told', () => {

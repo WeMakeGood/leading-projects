@@ -52,7 +52,7 @@ export function place(root, event, taskName) {
 // What is done with a push, in this one place. In the lead's session the person is asked. A task's or research session,
 // and their subagents, run where nobody sees a question, and a message can't get past one, so there it is refused.
 function onPush(task) {
-  if (task) return { permissionDecision: 'deny', permissionDecisionReason: 'Nothing was pushed. A task\'s session doesn\'t push: its work reaches the main branches when the lead merges it. ' +
+  if (task) return { permissionDecision: 'deny', permissionDecisionReason: 'This command wasn\'t run, because it would push. If it did other work too, run that part by itself. Nothing was pushed. A task\'s session doesn\'t push: its work reaches the main branches when the lead merges it. ' +
     'Go on with the task, and if something needs to be pushed, tell the lead.' };
   return { permissionDecision: 'ask', permissionDecisionReason: 'This pushes work off this computer. Nothing is pushed in this project without the architect\'s say.' };
 }
@@ -123,7 +123,6 @@ export function git(command, cwd, root, task) {
   }
   return null;
 }
-
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   try {
