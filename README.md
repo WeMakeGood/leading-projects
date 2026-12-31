@@ -36,7 +36,7 @@ In the folder that is to hold the project, new or with code in it, ask Claude:
 Set this project up with leading-projects.
 ```
 
-It looks at what is there and shows you every folder and setting it would write. It writes them when you approve them, and moves no repository without asking. Then start a new session in the folder. That one is the lead.
+It looks at what is there and shows you every folder and setting it would write. It writes them when you approve them, and moves no repository without asking, and ends by saying what it wrote and how to undo each part. Then start a new session in the folder. That one is the lead. A teammate who opens the project without the plugin is told how to install it.
 
 ```
 {project}/                   a git repository of its own; every session starts here
@@ -99,7 +99,9 @@ Removing the marketplace also uninstalls the plugin wherever it came from that m
 
 ## Remove
 
-`claude plugin marketplace remove leading-projects`, from your home folder, uninstalls the plugin too. In a project, delete `"agent": "leading-projects:lead"` and the `leading-projects` entries from `.claude/settings.json`. The project's pages are yours to keep.
+`claude plugin marketplace remove leading-projects`, from your home folder, uninstalls the plugin too.
+
+In a project, delete what setup added to `.claude/settings.json`: `"agent": "leading-projects:lead"`, `"Bash(project *)"` under `permissions.allow`, `"leading-projects@leading-projects"` under `enabledPlugins`, and `"leading-projects"` under `extraKnownMarketplaces`. Keep `worktree.bgIsolation` if anything else uses Claude Code's background sessions there. Delete the line in `CLAUDE.md` that begins "This project is led with the `leading-projects` plugin", which otherwise tells each session to offer to install it. The project's pages are yours to keep.
 
 ## License
 
