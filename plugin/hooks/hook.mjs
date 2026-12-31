@@ -28,7 +28,10 @@ export function place(root, event, taskName) {
   if (!task) return null;
   const folder = `worktrees/${task.name}`;
   const repositories = has(folder) ? fs.readdirSync(path.join(root, folder)) : [];
+  // A research task delivers its question, as research/{question}, whose page says what a good answer must do.
+  const questions = task.fields.type === 'research' ? (task.fields.delivers || []).map((d) => `docs/${d}/README.md`) : [];
   const read = [
+    ...questions,
     'docs/architecture.md',
     ...(task.fields.components || []).map((c) => `docs/components/${c}.md`),
     ...repositories.map((r) => `${folder}/${r}/CLAUDE.md`),

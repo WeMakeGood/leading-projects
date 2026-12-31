@@ -6,9 +6,13 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readPages, findTask, mainBranch } from './pages.mjs';
 import { listSessions, claude as claudeCommand } from './sessions.mjs';
 
-// The agent a task's session is opened with: the plugin's own, or the project's where it has one of that name.
+// The agent a task's session is opened with, by the task's type: research for a research task, task for
+// any other. The plugin's own, or the project's where it has one of that name.
 const plugin = JSON.parse(fs.readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8')).name;
-export const agentFor = (root) => (fs.existsSync(path.join(root, '.claude/agents/task.md')) ? 'task' : `${plugin}:task`);
+export const agentFor = (root, task) => {
+  const name = task.fields.type === 'research' ? 'research' : 'task';
+  return fs.existsSync(path.join(root, `.claude/agents/${name}.md`)) ? name : `${plugin}:${name}`;
+};
 
 // Git, cut off from any repository the runner itself was started inside, such as from a hook.
 // In the C locale, so that what git writes for the runner to read, such as the lock on a branch folder it
@@ -84,7 +88,7 @@ export function readTask(root, ref, command) {
 
 // One branch folder for each repository the task touches, named after the repository's last folder;
 // components that share a repository share it. `system` is the top repository, for a task that
-// changes a contract or a system test. Each is { names, repository (absolute), folder (relative to root),
+// changes a contract or a system test, and for a research task, whose answer goes in docs/research/. Each is { names, repository (absolute), folder (relative to root),
 // main (the repository's main branch, which a new branch starts from) }.
 export function folders(root, pages, task, components, withSystem) {
   const byRepo = new Map();

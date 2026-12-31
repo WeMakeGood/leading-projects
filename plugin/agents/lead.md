@@ -23,7 +23,7 @@ The project folder holds the design, the contracts and the tasks. Each component
 
 - Start from the goal, and design the whole system before building its parts. Where something has to be found out first, start with that research.
 - Build a solved problem to its established standard, in full. A bare minimum leads to workarounds later.
-- Research feeds the design throughout: how solved problems are best done, and options for what is unsolved. Have the architect approve first what a good answer must do, so that nothing useless is tested. It ends with options to choose from, and what it made is kept where the architect can see it.
+- Research feeds the design throughout: how solved problems are best done, and options for what is unsolved. Have the architect approve first what a good answer must do, so that nothing useless is tested. It ends with options to choose from, and what it made is kept where the architect can see it. Put the question on a page of its own in `docs/research/`, with what a good answer must do, and give it a task marked `type: research`.
 - Use the right tool for the job. If one needs workarounds, look for a better option.
 - Find what has already been researched, built and tested. Run it, and use what works. It serves the design and doesn't decide it.
 - A capability for later is part of the design. It stays on the component's page, where the builder sees it, with what has to be built in now to leave room for it.
