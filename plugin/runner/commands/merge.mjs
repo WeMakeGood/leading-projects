@@ -185,7 +185,7 @@ function writesOver(repos, task) {
     const tracked = new Set(split0(git(r.dir, 'ls-files', '-z').out));
     // What the branch brings that isn't here already: something on disk where it goes, or where one of its folders goes.
     const there = new Set();
-    for (const p of split0(git(r.dir, 'diff', '--name-only', '-z', '--no-renames', '--diff-filter=d', `${r.main}...${branchOf(task)}`).out)) {
+    for (const p of brings(r, task)) {
       if (tracked.has(p)) continue;
       const parts = p.split('/');
       for (let i = 1; i <= parts.length; i++) {
@@ -213,6 +213,16 @@ function writesOver(repos, task) {
     refuse(`merging would write over what git ignores, which is in no branch, so it couldn't be brought back:\n${found.map((f) => `  ${f}`).join('\n')}`,
       'move each away, and merge again.');
   }
+}
+
+// The paths a merge of the task's branch would write: those in the tree git would make of it, conflicts and
+// git's renames of folders included, that differ from the main branch. Where git can't make that tree, before
+// version 2.38, those the branch changed since it began, which misses what git's renames would move.
+function brings(r, task) {
+  const made = git(r.dir, 'merge-tree', '--write-tree', '--no-messages', r.main, branchOf(task));
+  const tree = made.out.split('\n')[0];
+  const against = /^[0-9a-f]{40,64}$/.test(tree) ? [r.main, tree] : [`${r.main}...${branchOf(task)}`];
+  return split0(git(r.dir, 'diff', '--name-only', '-z', '--no-renames', '--diff-filter=d', ...against).out);
 }
 
 // A changed test, or a changed contract, may mean that the task reached further than it was scoped.

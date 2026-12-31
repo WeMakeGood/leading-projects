@@ -307,3 +307,58 @@ test('where a repository\'s files take no account of case, as on macOS, a file t
   assertNothingMerged(s, r);
   assert.strictEqual(fs.readFileSync(path.join(s.root, 'components/store/config.env'), 'utf8'), 'mine\n');
 });
+
+test('a file that git\'s rename of a folder would bring onto an ignored one is refused too', () => {
+  // On main, src/ is there before the task renames it to lib/; after, main adds src/new.js, which the merge moves to lib/new.js.
+  const s = started({});
+  const own = path.join(s.root, 'components/store');
+  const task = path.join(s.root, 'worktrees/0003-quantity/store');
+  write(own, { 'src/a.js': 'exports.a = 1;\n', 'src/b.js': 'exports.b = 2;\n' });
+  git(own, 'add', '-A');
+  git(own, 'commit', '-qm', 'Add src');
+  git(task, 'merge', '-q', 'main');
+  git(task, 'mv', 'src', 'lib');
+  git(task, 'commit', '-qm', 'Rename src to lib');
+  write(own, { 'src/new.js': 'from main\n' });
+  git(own, 'add', '-A');
+  git(own, 'commit', '-qm', 'Add src/new.js');
+  fs.appendFileSync(path.join(own, '.git/info/exclude'), 'lib/new.js\n');
+  write(own, { 'lib/new.js': 'mine\n' });
+  s.before = s.mains();
+  const r = s.run('merge', '3', ...SAID);
+  assert.match(r.err, /merging would write over what git ignores[\s\S]*components\/store: lib\/new\.js\n/, `merge said:\n${r.out}${r.err}`);
+  assertNothingMerged(s, r);
+  assert.strictEqual(fs.readFileSync(path.join(own, 'lib/new.js'), 'utf8'), 'mine\n');
+});
+
+test('a file the task changed that main has since moved, and now ignores, is merged where git puts the change', () => {
+  const s = started({});
+  const own = path.join(s.root, 'components/store');
+  const task = path.join(s.root, 'worktrees/0003-quantity/store');
+  write(own, { 'config.json': '{\n  "a": 1,\n  "b": 2,\n  "c": 3\n}\n' });
+  git(own, 'add', '-A');
+  git(own, 'commit', '-qm', 'Add config');
+  git(task, 'merge', '-q', 'main');
+  write(task, { 'config.json': '{\n  "a": 1,\n  "b": 2,\n  "c": 4\n}\n' });
+  git(task, 'commit', '-qam', 'Change c');
+  git(own, 'mv', 'config.json', 'config.example.json');
+  write(own, { '.gitignore': 'config.json\n' });
+  git(own, 'add', '-A');
+  git(own, 'commit', '-qm', 'Keep config local');
+  write(own, { 'config.json': 'mine\n' });
+  const r = s.run('merge', '3', ...SAID);
+  assert.strictEqual(r.code, 0, `merge said:\n${r.out}${r.err}`);
+  assert.strictEqual(fs.readFileSync(path.join(own, 'config.json'), 'utf8'), 'mine\n');
+  assert.match(fs.readFileSync(path.join(own, 'config.example.json'), 'utf8'), /"c": 4/);
+});
+
+test('where git can\'t say what it ignores where the merge writes, the merge is refused', () => {
+  const s = started({ store: { local: 'from the task\n' } });
+  const shut = path.join(s.root, 'components/store/local');
+  fs.mkdirSync(shut);
+  fs.chmodSync(shut, 0o000);
+  const r = s.run('merge', '3', ...SAID);
+  fs.chmodSync(shut, 0o755);
+  assert.match(r.err, /git couldn't say whether merging would write over what it ignores in components\/store/, `merge said:\n${r.out}${r.err}`);
+  assertNothingMerged(s, r);
+});
