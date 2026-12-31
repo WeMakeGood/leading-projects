@@ -1,4 +1,0 @@
-node doing nothing: 78 ms
-tree (each start): 86 ms
-opened (after each Read, the lead's too): 83 ms
-guard (before each edit by a builder or verifier): 85 ms

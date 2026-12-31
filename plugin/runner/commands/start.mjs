@@ -9,7 +9,7 @@ import {
   agentFor, lockTask, readTask, refuse, refusing, stopping, changed, folders, makeFolder, writePage, setField,
   claude, sessionsOfTask, screenOf,
 } from '../task-work.mjs';
-import { tookUpSince, startWould } from '../sessions.mjs';
+import { tookUpSince, startWould, listSessions, runFrom } from '../sessions.mjs';
 
 // What stops a task being started: that the person hasn't approved it, or its approved time is past.
 // Whatever else is worth knowing first is said, and start goes on: the lead weighs it.
@@ -99,12 +99,18 @@ async function openSession(root, task, all) {
   }
   const session = sessions.find((s) => s.began !== false) || null;
   const settings = JSON.stringify({ env: { LEADING_TASK: task.name } });
+  // Its lead is the session start is run from, which the task's session asks and reports to, by its
+  // address or its name. A list that can't be read gives no name, and the address still holds.
+  const { address, name } = runFrom((await listSessions(root)).list);
+  const at = [address && `at \`${address}\``, name && `named "${name}"`].filter(Boolean).join(', ');
+  const leadIs = at ? `Your lead is the session ${at}.` : 'No lead is known: start wasn\'t run from a session whose address or name it could read.';
+  const leadShort = at ? `Its lead: ${[address, name && `"${name}"`].filter(Boolean).join(', ')}.` : 'No lead is known to it.';
   const prompt = `Do the task in ${task.file}. Your folder is worktrees/${task.name}/, with a branch folder of ` +
-    `${all.map((f) => `${f.names.join(' and ')} in ${f.folder.split('/').pop()}/`).join(', ')}.`;
+    `${all.map((f) => `${f.names.join(' and ')} in ${f.folder.split('/').pop()}/`).join(', ')}. ${leadIs}`;
   const since = Date.now();
   const r = claude(root, session
     ? ['--bg', '--resume', session.sessionId || session.id, '--name', task.name, '--agent', agentFor(root), '--settings', settings,
-      `You were stopped. Carry on with the task in ${task.file} from where you left off, in the same folders.`]
+      `You were stopped. Carry on with the task in ${task.file} from where you left off, in the same folders. ${leadIs}`]
     : ['--bg', '--name', task.name, '--agent', agentFor(root), '--settings', settings, prompt]);
   const id = (r.out.match(/backgrounded\s*·\s*(\S+)/) || [])[1];
   if (/no agent named/.test(r.err)) {
@@ -124,7 +130,7 @@ async function openSession(root, task, all) {
   const opened = `${session ? 'resumed' : 'opened'} task ${task.name}'s session, ${id}`;
   if (seen.began) {
     console.log(`${session ? 'Resumed' : 'Opened'} task ${task.name}'s session, ${id}, and saw it take up its task, at the top folder. ` +
-      `Its folders: ${all.map((f) => f.folder).join(', ')}.`);
+      `Its folders: ${all.map((f) => f.folder).join(', ')}. ${leadShort}`);
     return;
   }
   const screen = screenOf(root, id);

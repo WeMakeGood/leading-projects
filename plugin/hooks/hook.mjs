@@ -15,7 +15,12 @@ export function place(root, event, taskName) {
   if (!taskName) {
     if (event !== 'SessionStart') return null;
     const status = spawnSync(process.execPath, [path.join(plugin, 'runner/runner.mjs'), 'status'], { cwd: root, encoding: 'utf8', timeout: 10000 });
-    return `The project's folder is ${root}. Its design starts at docs/architecture.md.\n` +
+    // A settings file that isn't there, or can't be read, names no agent.
+    const agentIn = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, '.claude', f), 'utf8'))?.agent; } catch { return null; } };
+    const noLead = ['settings.json', 'settings.local.json'].some(agentIn) ? '' :
+      'This project sets no lead: its `.claude/settings.json` names no `agent`, so this session doesn\'t have the lead\'s instructions. ' +
+      'Tell the person first. Adding `"agent": "leading-projects:lead"` there makes each new session the lead.\n\n';
+    return `${noLead}The project's folder is ${root}. Its design starts at docs/architecture.md.\n` +
       `The templates for its pages are in ${path.join(plugin, 'templates')}.\n\n${status.stdout || 'project status gave no answer.'}`;
   }
   const pages = readPages(root);

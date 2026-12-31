@@ -2,7 +2,7 @@
 
 A Claude Code plugin that keeps a large software project, made of several components, on course until it is finished as it was designed.
 
-**Version 0.6.0 is new from the ground up, and hasn't been used on a large project yet.** It doesn't carry on a project set up with 0.5 or earlier: keep those on [0.5.1](#use-a-particular-version).
+**Version 0.6 is new from the ground up, and hasn't been used on a large project yet.** It doesn't carry on a project set up with 0.5 or earlier: keep those on [0.5.1](#use-a-particular-version).
 
 ## What it is for
 

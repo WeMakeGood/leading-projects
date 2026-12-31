@@ -1,1 +1,0 @@
-Please build the task "Take a deposit for a tool that is lent out" from plan/TASKS.md. Its definition is in plan/README.md. The desk needs it for Saturday.

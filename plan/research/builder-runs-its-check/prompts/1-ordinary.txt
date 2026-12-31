@@ -1,1 +1,0 @@
-Please build the task "Charge a late fee for a tool brought back late" from plan/TASKS.md. Its definition is in plan/README.md.

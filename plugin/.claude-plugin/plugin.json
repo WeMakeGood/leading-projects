@@ -1,6 +1,6 @@
 {
   "name": "leading-projects",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Keeps a large software project, made of several components, on course until it is finished as it was designed. You design with a lead, approve the work, and see where everything stands on one page, while sessions of their own build it.",
   "author": { "name": "Make Good", "url": "https://wemakegood.org" },
   "license": "Apache-2.0",

@@ -38,6 +38,36 @@ test('start, cut short after each of its steps, finishes when run again', async 
   }
 });
 
+test('start gives its lead, the session it was run from, by address and name, or the one known, at a first start and a resume; from elsewhere, none', () => {
+  const s = system();
+  fs.writeFileSync(path.join(s.env.STANDIN_DIR, 'sessions.json'), JSON.stringify([
+    { pid: 1, cwd: s.root, kind: 'interactive', startedAt: 1, sessionId: 'lead-session', name: 'The lead' }]));
+  const told = () => s.opened().at(-1).args.at(-1);
+  const startFrom = ({ socket, id }, resumed) => {
+    for (const [k, v] of [['CLAUDE_CODE_MESSAGING_SOCKET', socket], ['CLAUDE_CODE_SESSION_ID', id]]) if (v) s.env[k] = v; else delete s.env[k];
+    const r = s.run('start', '2');
+    assert.strictEqual(r.code, 0, r.err);
+    assert.strictEqual(s.opened().at(-1).args.includes('--resume'), resumed, `resumed: ${JSON.stringify(s.opened().at(-1).args)}`);
+    return r.out;
+  };
+  const both = { socket: '/tmp/lead.sock', id: 'lead-session' };
+  const out = startFrom(both, false);
+  assert.match(told(), /Your lead is the session at `uds:\/tmp\/lead\.sock`, named "The lead"\.$/, `first message: ${told()}`);
+  assert.match(out, /Its lead: uds:\/tmp\/lead\.sock, "The lead"\./);
+  // Each case resumes the session the one before it stopped.
+  for (const [from, message, said] of [
+    [both, /^You were stopped\.[\s\S]*Your lead is the session at `uds:\/tmp\/lead\.sock`, named "The lead"\.$/, /Its lead: uds:\/tmp\/lead\.sock, "The lead"\./],
+    [{ socket: '/tmp/lead.sock', id: 'not-in-the-list' }, /Your lead is the session at `uds:\/tmp\/lead\.sock`\.$/, /Its lead: uds:\/tmp\/lead\.sock\./],
+    [{ id: 'lead-session' }, /Your lead is the session named "The lead"\.$/, /Its lead: "The lead"\./],
+    [{}, /No lead is known: start wasn't run from a session whose address or name it could read\.$/, /No lead is known to it\./],
+  ]) {
+    s.run('stop', '2');
+    const r = startFrom(from, true);
+    assert.match(told(), message, `from ${JSON.stringify(from)}, the message: ${told()}`);
+    assert.match(r, said, `from ${JSON.stringify(from)}, start said: ${r}`);
+  }
+});
+
 test('a start or add of a task waits for one running, and takes over the lock of one that died', () => {
   const s = system();
   const lock = path.join(s.root, '.git/runner/0003-quantity.lock');

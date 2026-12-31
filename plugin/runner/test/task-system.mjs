@@ -23,7 +23,8 @@ export function system({ agents = 'leading-projects:task', refuse } = {}) {
   const env = { ...gitEnv, RUNNER_CLAUDE: path.join(here, 'claude-standin'), STANDIN_DIR: standin, STANDIN_AGENTS: agents,
     CLAUDE_CONFIG_DIR: path.join(standin, 'config') };
   if (refuse) env.STANDIN_REFUSE = refuse;
-  delete env.NODE_TEST_CONTEXT;
+  // Run in a session, the tests would take up its task, its id and its address, as if run from it.
+  for (const k of ['NODE_TEST_CONTEXT', 'LEADING_TASK', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_MESSAGING_SOCKET']) delete env[k];
   const s = {
     root: fs.realpathSync(root),
     env,

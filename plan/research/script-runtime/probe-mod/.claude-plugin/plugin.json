@@ -1,5 +1,0 @@
-{
-  "name": "runtime-probe-mod",
-  "version": "0.0.0",
-  "description": "A write guard written as a mod, to see whether mod code runs and is tested with no Node or Python installed."
-}

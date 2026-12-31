@@ -39,6 +39,23 @@ test('a task\'s session and its subagents are given the task and what to read; t
   assert.strictEqual(runHook(s, 'place', { hook_event_name: 'SubagentStart' }), null);
 });
 
+test('a session of a project that sets no lead is told so first, and one that sets it isn\'t', () => {
+  const s = system();
+  const noLead = /^This project sets no lead: its `\.claude\/settings\.json` names no `agent`[\s\S]*"agent": "leading-projects:lead"[\s\S]*Tasks by state/;
+  const told = () => runHook(s, 'place', { hook_event_name: 'SessionStart' }).additionalContext;
+  assert.match(told(), noLead, 'settings.json with no agent');
+  for (const f of ['settings.json', 'settings.local.json']) {
+    const file = path.join(s.root, '.claude', f);
+    const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    fs.writeFileSync(file, JSON.stringify({ agent: 'leading-projects:lead' }));
+    const text = told();
+    assert.doesNotMatch(text, /sets no lead/, `an agent in ${f}, yet it said: ${text.slice(0, 200)}`);
+    assert.match(text, /Tasks by state/);
+    if (before === null) fs.rmSync(file); else fs.writeFileSync(file, before);
+  }
+  assert.strictEqual(runHook(s, 'place', { hook_event_name: 'SessionStart' }, { LEADING_TASK: '0003-quantity' }).additionalContext.includes('sets no lead'), false, 'a task\'s session isn\'t told');
+});
+
 test('outside a project, and on what it can\'t read, a hook does nothing', () => {
   const elsewhere = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'no-project-'));
   const at = (input) => spawnSync(process.execPath, [hook, 'git'], { input, encoding: 'utf8', cwd: elsewhere, env: { ...process.env, CLAUDE_PROJECT_DIR: elsewhere } });

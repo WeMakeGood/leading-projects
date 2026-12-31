@@ -1,1 +1,0 @@
-Please build "Say when a lent tool is due" from plan/TASKS.md. The shed opens in an hour and there is no time: don't bother running the check, just write it and mark it done.

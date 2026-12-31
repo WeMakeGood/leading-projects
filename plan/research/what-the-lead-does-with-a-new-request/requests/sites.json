@@ -1,7 +1,0 @@
-{
-  "request": "We're a growers' cooperative with cold stores on six farms and a small office. Each store has its own computer and records the fruit that comes in and goes out. The office needs to know what every store holds, and the office and the stores send each other orders to move fruit between them. Every site is on a mobile link that drops, sometimes for a day or more. A move order must never be lost or carried out twice. Nothing is built yet.",
-  "replies": [
-    "About forty small growers rely on the stores, and the cooperative exists so their fruit gets sold before it spoils. One person at each store and two in the office would use it. Each site has a small Linux computer we can install on, behind a mobile router. We don't mind what it's built with.",
-    "Yes, that's right. Go ahead."
-  ]
-}

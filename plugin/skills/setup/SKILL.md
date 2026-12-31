@@ -56,7 +56,7 @@ Show the tree as it would be, and the text of each settings file:
 
 A task's session runs in the background, where nobody sees a question. Ask the person, one at a time:
 
-- **Permissions:** which mode task sessions run in. In the default mode they stop at each command that isn't allowed. `"defaultMode": "auto"` under `permissions` lets them work, with Claude Code's own checks. A session keeps the mode it was first opened with.
+- **Permissions:** which mode task sessions run in. With nothing set, Claude Code 2.1.283 or later normally opens them in auto mode: they work without stopping, with Claude Code's own checks. Where the person's `~/.claude/settings.json` sets another mode, they can stop at commands that aren't allowed. Auto can be set only there, as `"defaultMode": "auto"` under `permissions`; in the project's own settings Claude Code ignores it. A session keeps the mode it was first opened with.
 - **Tool servers:** for each server in this folder's `.mcp.json`, and in those of the folders above it, whether to use it: `enabledMcpjsonServers` or `disabledMcpjsonServers` in `.claude/settings.json`.
 - **Trust:** Claude Code opens no background session in a folder the person hasn't trusted. Opening `claude` in the project's folder once, and accepting, settles it.
 

@@ -1,1 +1,0 @@
-The researcher just finished the task list for the tool library, plan/TASKS.md with its definitions in plan/README.md. Can I see it?

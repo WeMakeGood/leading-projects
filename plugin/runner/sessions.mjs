@@ -132,6 +132,19 @@ export function sessionOf(list, taskName) {
     .sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0))[0] || null;
 }
 
+// The session the runner was run from, the lead of a task it starts: { address, name }, each null when
+// it isn't known, as when run from a plain terminal. Claude Code gives what a session runs the socket
+// it takes messages at, as CLAUDE_CODE_MESSAGING_SOCKET, and its id, as CLAUDE_CODE_SESSION_ID; the
+// address holds while its name changes, early in a session, and the name, from this list, after a restart.
+export function runFrom(list) {
+  const socket = process.env.CLAUDE_CODE_MESSAGING_SOCKET;
+  const id = process.env.CLAUDE_CODE_SESSION_ID;
+  return {
+    address: socket ? `uds:${socket}` : null,
+    name: (id && list.find((s) => s.sessionId === id && s.name)?.name) || null,
+  };
+}
+
 // What `start` does next for a task whose sessions are these (any order), in words: resumes the
 // newest that began, or, when none did, opens a new one.
 export function startWould(list, taskName) {

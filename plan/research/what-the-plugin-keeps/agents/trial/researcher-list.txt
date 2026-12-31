@@ -1,1 +1,0 @@
-The design in plan/outline.md is chosen. Write the task list for the whole product, plan/TASKS.md, and its definitions, plan/README.md, from plan/stories.md and plan/outline.md, in the form in plan/templates/list-and-definitions.md. Every feature has at least two tasks under it. Checks are Cucumber features in plan/checks/; name each one, a verifier will write them.

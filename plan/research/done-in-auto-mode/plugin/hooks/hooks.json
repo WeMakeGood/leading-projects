@@ -1,7 +1,0 @@
-{ "hooks": {
-  "SubagentStart": [ { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.mjs"], "timeout": 5 } ] } ],
-  "SubagentStop": [ { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.mjs"], "timeout": 5 } ] } ],
-  "Stop": [ { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.mjs"], "timeout": 5 } ] } ],
-  "PreToolUse": [ { "matcher": "SubagentHandback|Agent|SendMessage", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.mjs"], "timeout": 5 } ] } ],
-  "PostToolUse": [ { "matcher": "SubagentHandback|Agent|SendMessage", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/log.mjs"], "timeout": 5 } ] } ]
-} }
