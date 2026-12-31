@@ -46,7 +46,7 @@ Show the tree as it would be, and the text of each settings file:
 }
 ```
 
-The last two say where the plugin comes from, and install nothing. With them, a teammate who opens the project without the plugin is told by the project's `CLAUDE.md` how to install it. Where the folder has a `CLAUDE.md` already, show the line of `templates/CLAUDE.md` that begins "This project is led with the `leading-projects` plugin", and add it once approved, leaving the rest as it is.
+The last two turn the plugin on for the project and say where it comes from. In an ordinary session they don't install it: each person does that. A `claude -p` run, as in automation, installs it by itself in a folder that is trusted. Tell the person both. With them, a teammate who opens the project without the plugin is told by the project's `CLAUDE.md` how to install it. Where the folder has a `CLAUDE.md` already, show the line of `templates/CLAUDE.md` that begins "This project is led with the `leading-projects` plugin", and add it once approved, leaving the rest as it is.
 
 `.vscode/settings.json`, added to what is there:
 

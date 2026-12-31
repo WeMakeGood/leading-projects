@@ -72,7 +72,7 @@ The lead runs these for you. They also work in any session's shell in the projec
 | `project merge 3 --does "…" --unchecked "…"` | Merges a task in every repository it changed |
 | `project save "why"` | Commits the design and task pages, and says which moved and which links broke |
 
-The plugin's hooks ask you before any `git push`, and refuse a branch folder made outside the project, where its work would be lost sight of. How you test, version and deploy is your project's own.
+The plugin's hooks ask you before a push from your own session, and refuse one from a task's or research session, where nobody would see the question. They also refuse a branch folder made outside the project, where its work would be lost sight of. How you test, version and deploy is your project's own.
 
 ## Update
 

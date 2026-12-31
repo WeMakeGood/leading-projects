@@ -1,5 +1,16 @@
 # What is new in leading-projects
 
+## 0.6.3
+
+A project set up with 0.6.0 or later goes on working without a change. Start a new session in its folder after updating.
+
+- **The check before a push reacts to what a command runs.** A search, a commit message or a file that only mentions a push goes through without a question. More ways of pushing are recognized, such as `bash -c "git push"` and `gh pr create`.
+- **A task's or research session is refused a push,** and told to tell the lead. Before, it stopped at a question that nobody saw. In your own session, you are still asked.
+- **A teammate without the plugin is told.** Setup now writes where the plugin comes from in the project's settings, and a line in its `CLAUDE.md` that has Claude say the plugin is missing and give the command to install it. For a project that is set up already, ask the lead to add both, as setup does.
+- **Setup ends by saying what it wrote,** what it left as it was, and how to undo each part.
+- A hook that fails is now seen. It still lets the action through.
+- A task page over 10,000 characters is no longer cut. The session is told to read it.
+
 ## 0.6.2
 
 A project set up with 0.6.0 or 0.6.1 needs no change. Start a new session in its folder after updating.
