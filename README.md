@@ -61,6 +61,8 @@ Tell the lead what you want built, or what you have already.
 4. A session that finds its work would change what another component expects stops, and tells the lead.
 5. The lead reads and tries what comes back, and merges it. In each repository the task changed, the merge is made but not committed. Your project's own tests run on all of them together, and then every merge is committed or every one is canceled.
 
+Files git ignores, such as keys or a saved database, are in no branch, so a merge never deletes them. A task's folder that holds any is kept, with its branch, and the merge says what is in it and how to remove it once what you need is moved out; `project status` shows it until then. Only `node_modules`, `__pycache__`, `.venv` and `.DS_Store` are taken to be rebuilt, and don't keep a folder. A merge that would write over an ignored file in your own folders is refused before anything is merged, and names the file to move away.
+
 The lead runs these for you. They also work in any session's shell in the project:
 
 | Command | What it does |

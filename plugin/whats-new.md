@@ -1,5 +1,12 @@
 # What is new in leading-projects
 
+## Not released yet
+
+- **A merge never deletes what git ignores,** such as a keys file or a saved database, which is in no branch. A task's folder that holds any is kept, with its branch, and the merge says what is in it and how to remove it once what is needed is moved out. Before, the folder was removed and those files with it. Only `node_modules`, `__pycache__`, `.venv` and `.DS_Store` are taken to be rebuilt, and don't keep a folder.
+- **A merge that would write over an ignored file** in a component's own folder or the project's is refused before anything is merged, and names each file. Before, the file was written over, and lost for good if a test then failed and the merge was canceled.
+- `project status` shows a folder kept after its task was merged, until it is removed.
+- `project merge` says what it didn't test: a component with no test in `system.json`, and that no tests were run, where none were. `project status` shows a component with no test among its gaps.
+
 ## 0.6.3
 
 A project set up with 0.6.0 or later goes on working without a change. Start a new session in its folder after updating.
