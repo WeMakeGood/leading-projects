@@ -1,6 +1,8 @@
 # What is new in leading-projects
 
-## Not released yet
+## 0.6.4
+
+A project set up with 0.6.0 or later goes on working without a change. Start a new session in its folder after updating.
 
 - **A merge doesn't delete what git ignores,** such as a keys file or a saved database, which is in no branch, except what is plainly rebuilt: `node_modules`, `__pycache__`, `.venv` and `.DS_Store`. A task's folder that holds anything else git ignores is kept, with its branch, and the merge says what is in it and how to remove it once what is needed is moved out. Before, the folder was removed and those files with it.
 - **A merge that would write over an ignored file** in a component's own folder or the project's is refused before anything is merged, and names each file. Before, the file was written over, and lost for good if a test then failed and the merge was canceled.
