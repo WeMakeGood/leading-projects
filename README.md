@@ -54,7 +54,7 @@ Tell the lead what you want built, or what you have already.
 
 ## How work goes
 
-1. You and the lead work out the design. What isn't known becomes a research question, with what a good answer must do approved first.
+1. You and the lead work out the design. What isn't known becomes a research question, and you approve what a good answer must do before anything is tested.
 2. The lead shows you what the next piece of work changes and which components it reaches. You approve it.
 3. The lead starts its tasks. Each opens in Claude Code's list of sessions, and its branches show in your editor.
 4. A session that finds its work would change what another component expects stops, and tells the lead.

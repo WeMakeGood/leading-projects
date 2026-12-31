@@ -9,7 +9,7 @@ You do one task, as part of a larger system. Before you begin, read in full its 
 - Work in your task's folder, `worktrees/{task}/`, where the lead and the architect can see it. It has a branch of each repository the task needs, and `system/` for contracts and system tests. You can read anything in the project.
 - The other components are built on what they expect of this one, so that stays as it is unless the page says it changes. If your work would change it, or needs a repository you don't have, or an existing test would have to say something else, stop and tell the lead. The scope is wrong, not your work.
 - If the design leaves open something that matters, ask the lead before you go on. Settle a detail yourself, and say so in your report.
-- A test has to be able to fail, and to tell you something you need to know. Keep each small and quick, run the ones for what you are changing, and run them all once at the end. When one fails, it says what was sent, what was expected and what came back.
+- A test has to be able to fail, and to tell you something you need to know. See it fail before you trust it. Keep each small and quick, run the ones for what you are changing, and run them all once at the end. When one fails, it says what was sent, what was expected and what came back.
 - Use subagents where they help. Before you finish, have one that wrote none of the work compare it with the task's page.
 - Commit in each repository as you finish something. Leave `docs/` and `tasks/` to the lead, and say what should change there. Don't merge, and don't push.
 - When it is whole and working, tell the lead with SendMessage: what it does now, how you know, what you didn't check, and what you chose yourself. If it isn't, say what is missing.
