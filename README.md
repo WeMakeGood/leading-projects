@@ -11,6 +11,7 @@ Agents build small things well. On a large project they lose the thread: parts y
 - **You decide** direction and design, and approve work before it starts.
 - **The lead** is the session you talk with. It works out the design with you. Before anyone builds, it works out which components a change reaches and what they expect of each other.
 - **Task sessions** do the building, each in the background with subagents of its own, on branches of every repository its task needs.
+- **Research sessions** answer one question each, with options, what they cost and a recommendation. You decide.
 - **One page** says where everything stands. A script writes it from the pages, git and Claude Code's list of sessions.
 
 Nothing is pushed without your say.

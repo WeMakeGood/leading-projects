@@ -1,5 +1,13 @@
 # What is new in leading-projects
 
+## 0.6.2
+
+A project set up with 0.6.0 or 0.6.1 needs no change. Start a new session in its folder after updating.
+
+- **The lead uses its judgment.** Its instructions, and a task session's, are now guidance with the reasons behind it. The lead settles small details itself and says what it chose, and brings you what changes direction or design.
+- **Research works.** Mark a task `type: research` and it opens a research session, which finds how others have solved the question, tests what reading can't settle, and brings back options and a recommendation. It runs on Sonnet. A project can have its own, in `.claude/agents/research.md`.
+- The lead looks a standard up before it recommends one, and says where it is from.
+
 ## 0.6.1
 
 A project set up with 0.6.0 needs no change. Start a new session in its folder after updating.
