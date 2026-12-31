@@ -83,3 +83,23 @@ test('a research task with no component is merged into the project\'s own reposi
   assert.doesNotMatch(r.out, /core's tests/, 'no component\'s tests are run');
   assert.ok(!fs.existsSync(path.join(s.root, 'worktrees', TASK)), 'its folder is cleared away');
 });
+
+test('a research task\'s merge, which changes only the project\'s own repository, says nothing of tests, whatever system.json names', () => {
+  const s = both();
+  const file = path.join(s.root, 'system.json');
+  const sys = JSON.parse(fs.readFileSync(file, 'utf8'));
+  sys.components.core.test = null;
+  sys.components.store.test = null;
+  sys.systemTest = null;
+  fs.writeFileSync(file, JSON.stringify(sys, null, 2));
+  git(s.root, 'commit', '-qm', 'Name no tests', '--', 'system.json');
+  assert.strictEqual(s.run('start', '4').code, 0);
+  const dir = path.join(s.root, 'worktrees', TASK, 'system');
+  fs.appendFileSync(path.join(dir, QUESTION), '\n## Recommendation\n\nKeep prices in a table.\n');
+  git(dir, 'commit', '-qam', 'Answer the question');
+  const r = s.run('merge', '4', '--does', 'Answers how a price is found.', '--unchecked', 'nothing else');
+  assert.strictEqual(r.code, 0, `${r.out}\n${r.err}`);
+  assert.doesNotMatch(r.out, /Worth a look|No tests were run|Nothing tested/, `merge said:\n${r.out}`);
+  assert.match(s.page(`tasks/${TASK}.md`), /^result: Answers how a price is found; not checked: nothing else$/m);
+  assert.doesNotMatch(git(s.root, 'log', '-1', '--format=%B'), /no test in system\.json/);
+});
