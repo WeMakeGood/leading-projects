@@ -394,3 +394,42 @@ export function screenOf(root, id) {
     .replace(/\x1b[()][0-9A-Za-z]/g, '');
   return text.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l && !/^[─━-]+$/.test(l) && !/^\d+$/.test(l)).slice(-12);
 }
+
+// ---- What git ignores, which is in no branch ----
+
+// What is plainly rebuilt from what is committed, by its name at any depth. A task's folder that holds only
+// these, of what git ignores, is removed after a merge. Anything else keeps it: a name such as build or cache
+// doesn't say that nothing in it is needed.
+export const REBUILT = ['node_modules', '__pycache__', '.venv', '.DS_Store'];
+export const rebuilt = (p) => p.replace(/\/$/, '').split('/').some((part) => REBUILT.includes(part));
+
+// The arguments for git status that list what git ignores, as each rule matches it: a folder a rule matches is
+// one entry, ending in "/". `paths`, when given, limits it to those paths, taken as written, and without regard
+// to case where the repository's files are (core.ignorecase), as on macOS, where git would write over them so.
+export const ignoredArgs = (paths, icase) => ['status', '--porcelain', '-z', '--ignored=matching', '--untracked-files=all',
+  ...(paths ? ['--', ...paths.map((p) => `:(literal${icase ? ',icase' : ''})${p}`)] : [])];
+// The paths in what those arguments give.
+export const ignoredFrom = (out) => out.split('\0').filter((e) => e.startsWith('!! ')).map((e) => e.slice(3));
+
+// What git ignores in a folder, as { paths }, or { error } where git can't say all of it: it fails, or
+// warns that it couldn't read something, such as a folder it can't open, and lists the rest.
+export function ignoredIn(dir, paths) {
+  const icase = Boolean(paths) && git(dir, 'config', '--bool', 'core.ignorecase').out === 'true';
+  const r = spawnSync('git', ignoredArgs(paths, icase), { cwd: dir, env: gitEnv, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const err = (r.stderr || r.error?.message || '').trim();
+  if (r.status !== 0 || err) return { error: err.split('\n')[0] || `git ended with ${r.status}` };
+  return { paths: ignoredFrom(r.stdout), icase };
+}
+
+// What a folder kept for what git ignores in it holds, and how to remove it with its branch once what is
+// needed is moved out, in commands run in the top folder. `repo` and `folder` are relative to it.
+export function keptWords(repo, folder, branch, { paths, error }) {
+  const q = (s) => (/^[\w./@:+-]+$/.test(s) ? s : `'${s.replace(/'/g, '\'\\\'\'')}'`);
+  const c = repo === '.' ? '' : `-C ${q(repo)} `;
+  const remove = `git ${c}worktree remove ${q(path.posix.relative(repo, folder))} && git ${c}branch -d ${q(branch)}`;
+  const shown = paths ? [...paths.slice(0, 10), ...(paths.length > 10 ? [`and ${paths.length - 10} more`] : [])].join(', ') : '';
+  const holds = error ? `git couldn't say what it ignores in it (${error}), so it may hold what is in no branch`
+    : paths.length ? `git ignores ${shown} in it, which ${paths.length === 1 ? 'is' : 'are'} in no branch`
+      : 'git ignores nothing in it now but what is rebuilt';
+  return `${holds}. Once what is needed is moved out, remove it with \`${remove}\`.`;
+}

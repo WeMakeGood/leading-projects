@@ -14,7 +14,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { readPages, findTask, mainBranch, normalRepo as normal, testOf } from '../pages.mjs';
 import { listSessions, sessionOf, startWould } from '../sessions.mjs';
-import { refusalText } from '../task-work.mjs';
+import { refusalText, ignoredArgs, ignoredFrom, rebuilt, keptWords } from '../task-work.mjs';
 
 const states = ['proposed', 'approved', 'running', 'merged', 'done', 'dropped'];
 const answerLines = 60;
@@ -28,6 +28,13 @@ const exec = (file, args, options = {}) => new Promise((resolve, reject) => {
 });
 const git = (cwd, ...args) => exec('git', args, { cwd, env: gitEnv });
 const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+// What git ignores in a folder, but what is plainly rebuilt: { paths }, or { error } where git can't say all of it.
+const ignoredOf = (dir) => new Promise((resolve) => {
+  execFile('git', ignoredArgs(), { cwd: dir, env: gitEnv, encoding: 'utf8', maxBuffer: 64 << 20 }, (error, stdout, stderr) => {
+    const err = (stderr || error?.message || '').trim();
+    resolve(error || err ? { error: err.split('\n')[0] || 'git failed' } : { paths: ignoredFrom(stdout).filter((p) => !rebuilt(p)) });
+  });
+});
 
 export default async function status(args, { root }) {
   const facts = await gather(root);
@@ -91,7 +98,6 @@ export async function gather(root) {
       [w.ahead, w.behind] = (await git(w.dir, 'rev-list', '--left-right', '--count', `HEAD...refs/heads/${w.main}`)).trim().split(/\s+/).map(Number);
     } catch { /* how far it is stays unknown */ }
   }));
-  for (const w of work) delete w.dir;
   // Task branches with no folder of their own, kept after their folder was removed, are work too.
   for (const r of repos) {
     for (const [branch, b] of Object.entries(r.branches)) {
@@ -100,6 +106,10 @@ export async function gather(root) {
     }
   }
   for (const w of work) w.taskPage = findTask(pages, w.task)?.name === w.task ? findTask(pages, w.task) : null;
+  // A folder kept after its task was merged, for what git ignores in it, which is in no branch: what that is now.
+  await Promise.all(work.filter((w) => w.dir && w.repo && ['merged', 'done'].includes(w.taskPage?.fields.status) && !unmerged(w))
+    .map(async (w) => { w.kept = await ignoredOf(w.dir); }));
+  for (const w of work) delete w.dir;
 
   return { root, now: new Date(), pages, sessions, repos, work, unsaved, unreadable, standIn: sessions.standIn };
 }
@@ -197,6 +207,8 @@ const workWords = (w) => {
   if (w.uncommitted.length) parts.push(`${w.uncommitted.length} file${w.uncommitted.length === 1 ? '' : 's'} uncommitted`);
   return `${w.repo ?? 'a repository not in system.json'}${w.folder ? ` (${w.folder})` : ', no folder'} on ${w.branch}: ${parts.join(', ') || 'all merged'}`;
 };
+const keptFolders = (f) => f.work.filter((w) => w.kept);
+const keptLine = (w) => `${w.folder} is kept after the task was merged: ${keptWords(w.repo, w.folder, w.branch, w.kept)}`;
 const waitsFor = (f, t) => (t.fields['rests-on'] || []).map((id) => findTask(f.pages, id))
   .filter((r) => r && stateOf(r) !== 'done').map((r) => `${r.number} (${stateOf(r)})`);
 const done = (f, component, capability) => tasksDelivering(f, component, capability).some((t) => stateOf(t) === 'done');
@@ -348,6 +360,9 @@ function overview(f) {
     ...(f.unsaved.length ? [`The top folder: ${f.unsaved.length} page${f.unsaved.length === 1 ? '' : 's'} not saved: ${f.unsaved.join(', ')}`] : []),
   ]));
 
+  L.push('', '## Kept after a merge', '');
+  L.push(...list(keptFolders(f).map((w) => `${w.task}: ${keptLine(w)}`)));
+
   L.push('', '## Open decisions and questions', '');
   L.push(...list(openDecisions(f).map((d) => `[${decisionLabel(d)}](${link(d.file)})${d.title ? `: ${decisionTitle(d)}` : ''} (affects ${(d.fields.affects || []).join(', ') || 'nothing named'})`)));
 
@@ -404,6 +419,8 @@ function answer(f) {
   const w = f.work.filter(unmerged);
   L.push('', 'Work not merged:', ...(w.length ? w.map((x) => `- ${x.task}: ${workWords(x)}`) : ['- none']));
   if (f.unsaved.length) L.push(`- the top folder: ${f.unsaved.length} page${f.unsaved.length === 1 ? '' : 's'} not saved`);
+  const k = keptFolders(f);
+  if (k.length) L.push('', 'Kept after a merge:', ...k.map((x) => `- ${x.task}: ${keptLine(x)}`));
   L.push('', 'Components:');
   for (const name of componentNames(f)) {
     const p = f.pages.components.find((x) => x.name === name);
@@ -455,7 +472,7 @@ function taskDetail(f, t) {
   L.push('', 'Sessions:', ...(f.sessions.error ? [`- can't be read: ${f.sessions.error}`] : s.length ? s.map((x) => `- ${x.name}${x.id ? ` [${x.id}]` : ''}: ${sessionWord(x)}${andEarlier(f, t.name)}`) : ['- none']));
   if (stoppedWorking(f, t)) L.push(`Its session has stopped working, and ${whatItLeft(f, t).words}.`);
   const w = workOf(f, t);
-  L.push('', 'Work:', ...(w.length ? w.flatMap((x) => [`- ${workWords(x)}`, ...x.uncommitted.map((u) => `    uncommitted: ${u}`)]) : ['- no folders or branches']));
+  L.push('', 'Work:', ...(w.length ? w.flatMap((x) => [`- ${workWords(x)}${x.kept ? `; kept after the task was merged: ${keptWords(x.repo, x.folder, x.branch, x.kept)}` : ''}`, ...x.uncommitted.map((u) => `    uncommitted: ${u}`)]) : ['- no folders or branches']));
   if (t.faults.length) L.push('', 'Can\'t be read:', ...t.faults.map((x) => `- ${t.file}:${x.line} ${x.message}`));
   return L;
 }
