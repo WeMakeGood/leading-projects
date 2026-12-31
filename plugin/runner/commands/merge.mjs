@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { mainBranch, normalRepo, testOf } from '../pages.mjs';
-import { git, refuse, refusing, stopping, changed, readTask, setField, branchOf } from '../task-work.mjs';
+import { git, refuse, refusing, stopping, changed, readTask, setField, branchOf, ignoredIn, rebuilt, keptWords } from '../task-work.mjs';
 
 const USAGE = 'merge {task} --does "what the work does now" --unchecked "what wasn\'t checked"';
 const lines = (text) => text.split('\n').filter(Boolean);
+const split0 = (text) => text.split('\0').filter(Boolean);
 
 export default (args, { root }) => refusing('merge', async () => {
   changed('Nothing has changed.');
@@ -27,6 +28,7 @@ export default (args, { root }) => refusing('merge', async () => {
   const repos = all.filter((r) => git(r.dir, 'rev-list', '--count', `${r.main}..${branchOf(task)}`).out !== '0');
   if (!repos.length) refuse(`no repository has work on ${branchOf(task)} that isn't merged.`, 'commit the work in the task\'s folder, and merge again.');
   ready(root, all, task);
+  writesOver(repos, task);
 
   // Merge each, without committing.
   const cancel = () => {
@@ -99,14 +101,27 @@ export default (args, { root }) => refusing('merge', async () => {
   const own = repos.find((r) => r.dir === root);
   commit('the project\'s own repository', root, ...(own ? [] : ['--only', '--', task.file, log]));
 
-  // Everything in the task's folders is on a main branch now. Git keeps any that holds something else.
+  // Everything committed in the task's folders is on a main branch now. What git ignores is in no branch, and
+  // git worktree remove deletes it without a word, so a folder that holds any of it, but what is plainly
+  // rebuilt, is kept with its branch, and said. So is one where git can't say what it ignores.
+  const kept = [];
   for (const r of all) {
     const folder = path.join(root, 'worktrees', n, r.folder);
-    if (fs.existsSync(folder)) { const w = git(r.dir, 'worktree', 'remove', folder); if (!w.ok) { console.log(`Kept ${path.relative(root, folder)}: ${w.err}`); continue; } }
+    if (fs.existsSync(folder)) {
+      const ignored = ignoredIn(folder);
+      const holds = ignored.error ? ignored : { paths: ignored.paths.filter((p) => !rebuilt(p)) };
+      if (holds.error || holds.paths.length) {
+        const rel = path.relative(root, folder);
+        kept.push(`Kept ${rel}, with its branch: ${keptWords(path.relative(root, r.dir) || '.', rel, branchOf(task), holds)}`);
+        continue;
+      }
+      const w = git(r.dir, 'worktree', 'remove', folder);
+      if (!w.ok) { console.log(`Kept ${path.relative(root, folder)}: ${w.err}`); continue; }
+    }
     git(r.dir, 'branch', '--quiet', '-d', branchOf(task));
   }
   try { fs.rmdirSync(path.join(root, 'worktrees', n)); } catch { /* something is kept in it */ }
-  const said = [...notTested, ...look];
+  const said = [...notTested, ...look, ...kept];
   console.log(`\nTask ${n} is merged, in ${done.join(', ')}.${said.length ? `\nWorth a look:\n${said.map((l) => `- ${l}`).join('\n')}` : ''}`);
   return 0;
 });
@@ -157,6 +172,46 @@ function ready(root, repos, task) {
   for (const r of repos) {
     const on = git(r.dir, 'symbolic-ref', '--quiet', '--short', 'HEAD').out;
     if (on !== r.main) refuse(`${r.where} has ${on || 'no branch'} checked out, not its main branch, ${r.main}.`, `check out ${r.main} there, and merge again.`);
+  }
+}
+
+// What merging would write over that git ignores, in the project's own folders: it is in no branch, so it
+// couldn't be brought back, and canceling the merge would remove what git wrote in its place. Git writes over
+// an ignored file where the branch brings one, an ignored file where it brings a folder, and an ignored folder
+// where it brings a file. Refused before anything is merged, naming each.
+function writesOver(repos, task) {
+  const found = [];
+  for (const r of repos) {
+    const tracked = new Set(split0(git(r.dir, 'ls-files', '-z').out));
+    // What the branch brings that isn't here already: something on disk where it goes, or where one of its folders goes.
+    const there = new Set();
+    for (const p of split0(git(r.dir, 'diff', '--name-only', '-z', '--no-renames', '--diff-filter=d', `${r.main}...${branchOf(task)}`).out)) {
+      if (tracked.has(p)) continue;
+      const parts = p.split('/');
+      for (let i = 1; i <= parts.length; i++) {
+        const q = parts.slice(0, i).join('/');
+        let st;
+        try { st = fs.lstatSync(path.join(r.dir, q)); } catch { break; }
+        if (i === parts.length || !st.isDirectory()) { there.add(q); break; }
+      }
+    }
+    if (!there.size) continue;
+    const ignored = ignoredIn(r.dir, [...there]);
+    if (ignored.error) {
+      refuse(`git couldn't say whether merging would write over what it ignores in ${r.where} (${ignored.error}), which is in no branch.`,
+        'put right what git says, and merge again.');
+    }
+    // A folder git names whole is named by what the branch brings inside it, where that is what is in the way.
+    const same = (s) => (ignored.icase ? s.toLowerCase() : s);
+    const names = ignored.paths.flatMap((e) => {
+      const inside = e.endsWith('/') ? [...there].filter((t) => same(t).startsWith(same(e))) : [];
+      return inside.length ? inside : [e];
+    });
+    if (names.length) found.push(`${r.where}: ${[...new Set(names)].join(', ')}`);
+  }
+  if (found.length) {
+    refuse(`merging would write over what git ignores, which is in no branch, so it couldn't be brought back:\n${found.map((f) => `  ${f}`).join('\n')}`,
+      'move each away, and merge again.');
   }
 }
 

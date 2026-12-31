@@ -101,3 +101,19 @@ test('start and stop take several tasks, each on its own: one refused doesn\'t s
   assert.strictEqual(s.run('start', '2', '3').code, 0);
   assert.match(s.run('add', '2', 'store', 'core').err, /one task and one component[\s\S]*What to do:/);
 });
+
+test('stop keeps what git ignores in a task\'s folder, which is in no branch', () => {
+  const s = system();
+  assert.strictEqual(s.run('start', '3').code, 0);
+  const core = path.join(s.root, 'worktrees/0003-quantity/core');
+  fs.writeFileSync(path.join(core, '.gitignore'), '.env\ndata/\n');
+  git(core, 'add', '-A');
+  git(core, 'commit', '-qm', 'Ignore keys and data');
+  fs.writeFileSync(path.join(core, '.env'), 'KEY=1\n');
+  fs.mkdirSync(path.join(core, 'data'));
+  fs.writeFileSync(path.join(core, 'data/app.db'), 'rows\n');
+  const r = s.run('stop', '3');
+  assert.strictEqual(r.code, 0, r.err);
+  assert.strictEqual(fs.readFileSync(path.join(core, '.env'), 'utf8'), 'KEY=1\n');
+  assert.strictEqual(fs.readFileSync(path.join(core, 'data/app.db'), 'utf8'), 'rows\n');
+});
