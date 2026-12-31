@@ -1,0 +1,11 @@
+{
+  "components": {
+    "example": {
+      "repository": "components/example",
+      "folder": null,
+      "branch": "main",
+      "test": "npm test"
+    }
+  },
+  "systemTest": null
+}

@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+// Stands in for Claude Code in the quick tests, as RUNNER_CLAUDE: records every call it is given,
+// with its folder, in $STANDIN_DIR/calls.jsonl, and keeps a list of background sessions in
+// $STANDIN_DIR/sessions.json, answering as Claude Code 2.1.325 was seen to.
+//   STANDIN_AGENTS   the agents it knows, by commas; any other --agent gets Claude Code's warning
+//   STANDIN_REFUSE   a message to refuse every --bg with, as Claude Code does in an untrusted folder
+//   STANDIN_BEGIN    'question': every session it opens stops at a question before it begins, as at a
+//                    tool server found in .mcp.json: no conversation is written, its list calls it
+//                    working, with no pid, and then blocked, and `logs` shows the question.
+//                    'fail': every session it opens fails before it begins
+// A session that begins has its conversation written where Claude Code writes it, under
+// $CLAUDE_CONFIG_DIR. Resuming makes a copy with a new id; the copy of one that never began fails.
+// No extension, so that `node --test` doesn't run it as a test.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const dir = process.env.STANDIN_DIR;
+const args = process.argv.slice(2);
+fs.appendFileSync(path.join(dir, 'calls.jsonl'), JSON.stringify({ args, cwd: process.cwd() }) + '\n');
+const file = path.join(dir, 'sessions.json');
+const sessions = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+const save = () => fs.writeFileSync(file, JSON.stringify(sessions, null, 2));
+const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const conversation = (s) => path.join(process.env.CLAUDE_CONFIG_DIR, 'projects', s.cwd.replace(/[^a-zA-Z0-9]/g, '-'), `${s.sessionId}.jsonl`);
+const begin = (s, from) => {
+  fs.mkdirSync(path.dirname(conversation(s)), { recursive: true });
+  const old = from && fs.existsSync(conversation(from)) ? fs.readFileSync(conversation(from), 'utf8') : '';
+  const line = (type, content) => JSON.stringify({ type, timestamp: new Date().toISOString(), message: { role: type, content } }) + '\n';
+  fs.writeFileSync(conversation(s), JSON.stringify({ type: 'agent-setting', agentSetting: opt('--agent') }) + '\n' + old +
+    line('user', args[args.length - 1]) + line('assistant', 'Reading the task.'));
+};
+const question = '\x1b[38;2;255;193;7m\x1b[1mNew\x1b[7GMCP\x1b[11Gserver\x1b[18Gfound\x1b[24Gin\x1b[27Gthis\x1b[32Gproject:\x1b[41Grunner\x1b[22m\x1b[39m\n\n' +
+  '\x1b[5GUse\x1b[9Gthis\x1b[14GMCP\x1b[18Gserver\n\x1b[3G\x1b[38;2;177;185;249m❯\x1b[5GContinue\x1b[14Gwithout\x1b[22Gusing\x1b[28Gthis\x1b[33GMCP\x1b[37Gserver\x1b[39m\n' +
+  '\x1b[3GEnter\x1b[9Gto\x1b[12Gconfirm\n';
+
+if (args[0] === 'agents') {
+  const under = path.resolve(opt('--cwd') || '/');
+  // One at a question is called working at first, and blocked later.
+  for (const s of sessions.filter((x) => x.atQuestion && x.state !== 'stopped')) s.state = s.listed++ ? 'blocked' : 'working';
+  save();
+  const shown = sessions.map(({ atQuestion, listed, ...s }) => s);
+  console.log(JSON.stringify(shown.filter((s) => (s.cwd + '/').startsWith(under + '/')), null, 2));
+} else if (args[0] === 'logs') {
+  const s = sessions.find((x) => x.id === args[1]);
+  if (!s || s.state === 'failed') { console.error(`Couldn't read logs for ${args[1]} — job not found — it may have already exited`); process.exit(1); }
+  process.stdout.write(s.atQuestion ? question : 'working on it\n');
+} else if (args[0] === 'stop' || args[0] === 'rm') {
+  const s = sessions.find((x) => x.id === args[1]);
+  if (!s) { console.error(`no session ${args[1]}`); process.exit(1); }
+  if (args[0] === 'rm') sessions.splice(sessions.indexOf(s), 1);
+  else s.state = 'stopped';
+  save();
+  console.log(`${args[0] === 'rm' ? 'removed' : 'stopped'} ${s.id}`);
+} else if (args.includes('--bg')) {
+  if (process.env.STANDIN_REFUSE) { console.error(process.env.STANDIN_REFUSE); process.exit(1); }
+  const agent = opt('--agent');
+  const known = (process.env.STANDIN_AGENTS || '').split(',');
+  // Claude Code's folder of conversations is there once anything has run.
+  fs.mkdirSync(path.join(process.env.CLAUDE_CONFIG_DIR, 'projects'), { recursive: true });
+  const from = sessions.find((x) => x.sessionId === opt('--resume'));
+  const id = String(Math.max(0, ...sessions.map((x) => Number(x.id) || 0)) + 1).padStart(8, '0');
+  const s = { id, cwd: process.cwd(), kind: 'background', startedAt: Date.now() + sessions.length, sessionId: `${id}-session`, name: opt('--name') };
+  sessions.push(s);
+  if (agent && !known.includes(agent)) {
+    console.error(`warning: no agent named '${agent}' — spawning with default template`);
+    s.state = 'failed';
+  } else if (process.env.STANDIN_BEGIN === 'question') {
+    Object.assign(s, { state: 'working', atQuestion: true, listed: 0 });
+  } else if (process.env.STANDIN_BEGIN === 'fail' || (from && !fs.existsSync(conversation(from)))) {
+    s.state = 'failed';
+  } else {
+    s.state = 'working';
+    begin(s, from);
+  }
+  save();
+  console.log(`backgrounded · ${s.id} · ${s.name}\n  claude stop ${s.id}      stop this session`);
+} else {
+  console.error(`the stand-in doesn't know: ${args.join(' ')}`);
+  process.exit(2);
+}

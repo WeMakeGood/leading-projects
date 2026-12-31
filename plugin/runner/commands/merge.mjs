@@ -1,0 +1,175 @@
+// merge {task} --does "…" --unchecked "…": in each repository the task changed, merges its branch into
+// the main branch without committing, runs the project's own tests on the result, and then commits
+// every merge or cancels every one. Git holds the unfinished merges meanwhile, in the project's own folders.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { mainBranch, normalRepo } from '../pages.mjs';
+import { git, refuse, refusing, stopping, changed, readTask, setField, branchOf } from '../task-work.mjs';
+
+const USAGE = 'merge {task} --does "what the work does now" --unchecked "what wasn\'t checked"';
+const lines = (text) => text.split('\n').filter(Boolean);
+
+export default (args, { root }) => refusing('merge', async () => {
+  changed('Nothing has changed.');
+  const given = parse(args);
+  const { pages, task } = readTask(root, given.ref, 'merge');
+  const n = task.name;
+  stopping(`task ${n} was not merged`);
+  const st = task.fields.status;
+  if (st === 'proposed' || st === 'dropped') refuse(`task ${n} is ${st}.`, 'have the person approve it first.');
+  if (st === 'merged' || st === 'done') refuse(`task ${n} is ${st} already.`, 'nothing; to change it further, write a new task.');
+  if (!given.does || !given.unchecked) refuse('two sentences are needed for the log: what the work does now, and what wasn\'t checked.', `run it as ${USAGE}`);
+
+  const system = pages.system || {};
+  // Every repository with the task's branch, and of those the ones with work to merge.
+  const all = repositories(root, system, task);
+  const repos = all.filter((r) => git(r.dir, 'rev-list', '--count', `${r.main}..${branchOf(task)}`).out !== '0');
+  if (!repos.length) refuse(`no repository has work on ${branchOf(task)} that isn't merged.`, 'commit the work in the task\'s folder, and merge again.');
+  ready(root, all, task);
+
+  // Merge each, without committing.
+  const cancel = () => {
+    const stuck = repos.filter((r) => r.merging && !git(r.dir, 'merge', '--abort').ok);
+    if (stuck.length) changed(`The merge couldn't be cancelled in ${stuck.map((r) => r.where).join(' and ')}: run git merge --abort there.`);
+    else changed('Nothing has changed.');
+  };
+  changed(`A merge may be unfinished in ${repos.map((r) => r.where).join(' and ')}: git merge --abort there cancels it.`);
+  const conflicts = [];
+  for (const r of repos) {
+    r.merging = true;
+    const m = git(r.dir, 'merge', '--no-ff', '--no-commit', branchOf(task));
+    if (m.ok) continue;
+    const files = lines(git(r.dir, 'diff', '--name-only', '--diff-filter=U').out);
+    if (!files.length) r.merging = fs.existsSync(path.join(git(r.dir, 'rev-parse', '--absolute-git-dir').out, 'MERGE_HEAD'));
+    conflicts.push(files.length ? `${r.where}: ${files.join(', ')}` : `${r.where}: ${m.err || m.out}`);
+  }
+  if (conflicts.length) {
+    cancel();
+    refuse(`${branchOf(task)} doesn't merge into what is on the main branches now:\n${conflicts.map((c) => `  ${c}`).join('\n')}`,
+      `in worktrees/${n}/, merge the main branch into the task's branch, settle it there, commit, and merge again.`);
+  }
+
+  // Test the result, where the project always runs.
+  const tests = repos.flatMap((r) => r.names.filter((c) => system.components[c].test)
+    .map((c) => ({ what: `${c}'s tests`, command: system.components[c].test, dir: path.join(r.dir, system.components[c].folder || '') })));
+  if (system.systemTest) tests.push({ what: 'the system test', command: system.systemTest, dir: root });
+  for (const t of tests) {
+    console.log(`\n--- ${t.what}, with ${branchOf(task)} merged: ${t.command}`);
+    if (run(t)) continue;
+    cancel();
+    console.log(`\n--- ${t.what}, on the main branches without the task: ${t.command}`);
+    const before = run(t);
+    refuse(`${t.what} failed; what the test says is above.\n` + (before
+      ? `The error comes with ${branchOf(task)}, in ${repos.map((r) => r.where).join(' and ')}: without it, the same tests pass on the main branches.`
+      : 'The error is on the main branches already: the same tests fail there without the task.'),
+    before ? `put it right in worktrees/${n}/, commit, and merge again. If the components no longer fit each other, look at the task's scope first.`
+      : 'put the main branches right first, and merge again.');
+  }
+
+  // Commit each, the system's own repository last, since its commit says the task is done.
+  const look = worthALook(repos);
+  const status = system.systemTest ? 'done' : 'merged';
+  const tidy = (t) => t.replace(/\s+/g, ' ').trim().replace(/\.+$/, '');
+  const result = `${tidy(given.does)}; not checked: ${tidy(given.unchecked)}`;
+  const message = [`${n}: ${task.title || tidy(given.does)}`, '', `${tidy(given.does)}.`, '',
+    `Tested: ${tests.map((t) => t.what).join(', ') || 'nothing; system.json names no tests'}.`, `Not checked: ${tidy(given.unchecked)}.`,
+    ...look, '', `Task: ${n}`].join('\n');
+  const done = [];
+  const commit = (where, dir, ...more) => {
+    changed(`${done.length ? `Merged already: ${done.join(', ')}. ` : ''}In ${where} the merge is made and tested, and waits: git commit there finishes it.`);
+    const c = git(dir, 'commit', '--quiet', '-m', message, ...more);
+    if (!c.ok) refuse(`git didn't commit in ${where}: ${c.err || c.out}`, 'put right what git says, and finish each merge that waits with git commit.');
+    done.push(where);
+  };
+  for (const r of repos.filter((x) => x.dir !== root)) commit(r.where, r.dir);
+  const log = 'tasks/LOG.md';
+  const file = path.join(root, task.file);
+  fs.writeFileSync(file, setField(setField(fs.readFileSync(file, 'utf8'), 'status', status), 'result', result));
+  const old = fs.existsSync(path.join(root, log)) ? fs.readFileSync(path.join(root, log), 'utf8') : '# Log\n\nA line for each task merged.\n\n';
+  fs.writeFileSync(path.join(root, log), `${old.replace(/\n*$/, '\n')}- ${new Date().toISOString().slice(0, 10)} ${n}, ${status}: ${result}\n`);
+  git(root, 'add', '--', task.file, log);
+  const own = repos.find((r) => r.dir === root);
+  commit('the project\'s own repository', root, ...(own ? [] : ['--only', '--', task.file, log]));
+
+  // Everything in the task's folders is on a main branch now. Git keeps any that holds something else.
+  for (const r of all) {
+    const folder = path.join(root, 'worktrees', n, r.folder);
+    if (fs.existsSync(folder)) { const w = git(r.dir, 'worktree', 'remove', folder); if (!w.ok) { console.log(`Kept ${path.relative(root, folder)}: ${w.err}`); continue; } }
+    git(r.dir, 'branch', '--quiet', '-d', branchOf(task));
+  }
+  try { fs.rmdirSync(path.join(root, 'worktrees', n)); } catch { /* something is kept in it */ }
+  console.log(`\nTask ${n} is merged, in ${done.join(', ')}.${look.length ? `\nWorth a look:\n${look.map((l) => `- ${l}`).join('\n')}` : ''}`);
+  return 0;
+});
+
+function parse(args) {
+  const given = {};
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--does') given.does = args[++i];
+    else if (args[i] === '--unchecked') given.unchecked = args[++i];
+    else if (args[i].startsWith('--') || given.ref) refuse(`${args[i]} isn't something merge takes.`, `run it as ${USAGE}`);
+    else given.ref = args[i];
+  }
+  return given;
+}
+
+// The repositories that have the task's branch, the system's own last.
+function repositories(root, system, task) {
+  const byDir = new Map();
+  for (const [name, c] of Object.entries(system.components || {})) {
+    if (typeof c?.repository !== 'string') continue;
+    const dir = path.resolve(root, c.repository);
+    if (!byDir.has(dir)) byDir.set(dir, { dir, key: c.repository, where: normalRepo(c.repository), folder: path.basename(dir), names: [] });
+    if ((task.fields.components || []).includes(name)) byDir.get(dir).names.push(name);
+  }
+  if (!byDir.has(root)) byDir.set(root, { dir: root, key: null, where: 'the project\'s own repository', folder: 'system', names: [] });
+  return [...byDir.values()].filter((r) => git(r.dir, 'rev-parse', '--verify', '--quiet', `refs/heads/${branchOf(task)}`).ok).map((r) => {
+    const main = mainBranch(system, r.key);
+    if (main.error) refuse(`${main.error}.`, 'give each repository one main branch in system.json, and merge again.');
+    return { ...r, main: main.branch };
+  });
+}
+
+// What would lose work, or keep git from merging and cancelling cleanly.
+function ready(root, repos, task) {
+  const unsaved = [];
+  for (const r of repos) {
+    const folder = path.join(root, 'worktrees', task.name, r.folder);
+    if (fs.existsSync(folder)) lines(git(folder, 'status', '--porcelain').out).forEach((l) => unsaved.push(`worktrees/${task.name}/${r.folder}: ${l.slice(2).trim()}`));
+    if (r.dir !== root) lines(git(r.dir, 'status', '--porcelain', '--untracked-files=no').out).forEach((l) => unsaved.push(`${r.where}: ${l.slice(2).trim()}`));
+  }
+  lines(git(root, 'diff', '--cached', '--name-only').out).forEach((f) => unsaved.push(`the project's own repository: ${f}`));
+  for (const r of [...repos, { dir: root, where: 'the project\'s own repository' }]) {
+    if (fs.existsSync(path.join(git(r.dir, 'rev-parse', '--absolute-git-dir').out, 'MERGE_HEAD'))) {
+      refuse(`${r.where} has a merge that was started and not finished.`, [`finish it there with git commit, if it was tested.`, 'cancel it there with git merge --abort.']);
+    }
+  }
+  if (unsaved.length) refuse(`there is work that isn't committed:\n${unsaved.map((u) => `  ${u}`).join('\n')}`, 'commit it where it belongs, and merge again.');
+  for (const r of repos) {
+    const on = git(r.dir, 'symbolic-ref', '--quiet', '--short', 'HEAD').out;
+    if (on !== r.main) refuse(`${r.where} has ${on || 'no branch'} checked out, not its main branch, ${r.main}.`, `check out ${r.main} there, and merge again.`);
+  }
+}
+
+// A changed test, or a changed contract, may mean that the task reached further than it was scoped.
+function worthALook(repos) {
+  const tests = [];
+  const contracts = [];
+  for (const r of repos) {
+    for (const l of lines(git(r.dir, 'diff', '--cached', '--numstat', '--no-renames', '--diff-filter=MD').out)) {
+      const [, minus, file] = l.split('\t');
+      if (minus !== '0' && /(^|[/._-])(tests?|specs?|__tests__)([/._-]|$)/i.test(file)) tests.push(`${r.where}/${file}`);
+      else if (r.folder === 'system' && file.startsWith('contracts/')) contracts.push(file);
+    }
+  }
+  return [...(tests.length ? [`Tests changed or removed that were there before: ${tests.join(', ')}.`] : []),
+    ...(contracts.length ? [`What components agree on was changed: ${contracts.join(', ')}.`] : [])];
+}
+
+// Runs one of the project's commands, its output shown as it comes. Without what a surrounding test
+// run or git sets, which would make the project's own tests report to it instead.
+function run({ command, dir }) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT' && !k.startsWith('GIT_')));
+  return spawnSync(command, { cwd: dir, env, shell: true, stdio: ['ignore', 'inherit', 'inherit'] }).status === 0;
+}

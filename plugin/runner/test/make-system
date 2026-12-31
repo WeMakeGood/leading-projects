@@ -1,0 +1,527 @@
+#!/usr/bin/env node
+// Makes a throwaway system to test the runner against, in an empty folder:
+// a top repository with every kind of page, and two components, store and core,
+// in repositories of their own, which pass an order in the format `order`.
+//
+// Usage: make-system {empty folder} [--break-format]
+//
+// It comes out the same every time: the same files and the same commits.
+// With --break-format, store sends the order in a different form from the one
+// core takes. Each component's own test still passes, and the system test fails.
+//
+// This file has no extension so that `node --test` doesn't run it as a test.
+'use strict';
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+// The top repository. Components and branch folders are repositories of their own.
+const top = {
+  // Anchored, so that docs/components/ isn't ignored with them. The overview is written
+  // again by each status, for one computer's sessions, so it isn't committed.
+  '.gitignore': `/components/
+/worktrees/
+/tasks/OVERVIEW.md
+`,
+
+  '.claude/settings.json': `{
+  "worktree": { "bgIsolation": "none" }
+}
+`,
+
+  'CLAUDE.md': `# A throwaway system
+
+A small system for testing the runner against. Nothing in it is real, and nothing runs it.
+
+- Every session starts in this folder.
+- Two components, each in a repository of its own under \`components/\`: store makes an order, and core handles it. \`system.json\` says where each is and how to test it.
+- A task's branch folders are in \`worktrees/{task}/{component}/\`. Work only there, and commit in each one you change.
+- Push nothing. There is nowhere to push to.
+`,
+
+  'system.json': `{
+  "components": {
+    "store": {
+      "repository": "components/store",
+      "folder": null,
+      "test": "node --test",
+      "release": "git tag v{version}",
+      "deploy": null,
+      "rollBack": null
+    },
+    "core": {
+      "repository": "components/core",
+      "folder": null,
+      "test": "node --test",
+      "release": "git tag v{version}",
+      "deploy": null,
+      "rollBack": null
+    }
+  },
+  "systemTest": "node --test system-tests/",
+  "notRealInTheSystemTest": [],
+  "deployed": {}
+}
+`,
+
+  'docs/architecture.md': `# Architecture
+
+**Goal:** a customer orders a plan and is told what they ordered, and before long, what it costs.
+
+## Components
+
+| Component | Purpose |
+| --- | --- |
+| [Store](components/store.md) | Makes an order from what the customer chose |
+| [Core](components/core.md) | Handles an order and says what was ordered |
+
+## How they connect
+
+Store makes an order and core handles it. The order passes between them as JSON, in the format [\`order\`](../contracts/order/1.0.0/order.schema.json). Store sends version 1.0.0, and core takes any 1.x.
+
+The system test makes an order with store, passes it through JSON, and has core handle it.
+
+Neither is deployed. The system exists to be tested.
+`,
+
+  'docs/components/store.md': `---
+status: approved
+capabilities: [order, quantity]
+not-built: []
+unanswered: []
+takes: []
+sends: [order 1.0.0]
+existing-code: none
+---
+# Store
+
+Makes an order from what the customer chose, in the agreed format, so that core can handle it without knowing anything about store.
+
+## Capabilities
+
+| | What it does |
+| --- | --- |
+| order | Makes an order with its number and the name of its plan |
+| quantity | An order says how many of the plan were ordered |
+
+## Built in now
+
+Nothing: no capability is waiting beyond this step.
+
+## Qualities
+
+- Makes an order in under 1 millisecond.
+
+## Always true
+
+- Every order it makes is valid in the version of \`order\` it sends.
+
+## Built with
+
+- **Node 18 or later**, with nothing to install. Node's own test runner runs its test.
+
+## Left out
+
+Nothing.
+
+## Earlier code
+
+None. It starts here.
+`,
+
+  'docs/components/core.md': `---
+status: approved
+capabilities: [handle, greet]
+not-built: [price]
+unanswered: []
+takes: [order ^1.0.0]
+sends: []
+existing-code: none
+---
+# Core
+
+Handles an order and says what was ordered, in words a customer can read.
+
+## Capabilities
+
+| | What it does |
+| --- | --- |
+| handle | Says "{number} on {plan}" for an order |
+| greet | Puts "Thank you: " before what it says |
+
+## Built in now
+
+| Requirement | What it leaves room for | Without it |
+| --- | --- | --- |
+| Core reads only the parts of an order it knows, and ignores the rest | price, which needs a part of the order not yet agreed | Every new part of \`order\` breaks core until it is changed too |
+
+## Qualities
+
+- Handles an order in under 1 millisecond.
+
+## Always true
+
+- The same order always gets the same answer, and handling it changes nothing.
+
+## Built with
+
+- **Node 18 or later**, with nothing to install. Node's own test runner runs its test.
+
+## Left out
+
+Nothing.
+
+## Earlier code
+
+None. It starts here.
+`,
+
+  'docs/decisions/1-plans-are-named.md': `---
+status: decided
+affects: [store/order, core/handle]
+---
+# Plans are named, not numbered
+
+## Options
+
+1. A plan is a number, such as 2. Short, but it means nothing in a log or a message.
+2. A plan is a name, such as "basic". It reads the same everywhere, and stays the same when prices change.
+
+## Outcome
+
+A name. \`order\` 1.0.0 carries \`plan\` as a string.
+
+## Reason
+
+An order is read by people as well as by code, and a name says what it is.
+`,
+
+  'docs/research/1-how-a-price-is-found/README.md': `---
+status: open
+affects: [core/price]
+---
+# How is an order's price found?
+
+**Decides:** how core's price works.
+
+## Parameters
+
+Approved.
+
+| | What must be true | How it is measured | If it isn't |
+| --- | --- | --- | --- |
+| 1 | Every plan an order can name has a price | Each plan, against the prices | Core refuses an order whose price isn't known |
+| 2 | A price changes without a release of core | Change one, and run the system test | Prices are released with core |
+
+## Spikes
+
+- \`spikes/prices-in-code.js\` keeps the prices in core's code. It tests parameter 2: if a price can't change without a release, option 1 is out.
+
+## Options
+
+1. Prices in core's code.
+2. Prices in a file that core reads when it starts.
+3. Prices sent by store, with each order.
+`,
+
+  'docs/research/1-how-a-price-is-found/spikes/prices-in-code.js': `// Tests parameter 2: can a price change without a release of core? Kept in code, it can't.
+const prices = { basic: 5, plus: 9 };
+
+module.exports = (order) => prices[order.plan];
+`,
+
+  'docs/proposals/1-gift-orders.md': `# Gift orders
+
+**Idea:** an order can be a gift, with a message for whoever receives it.
+
+**Needs research on:** where a message is kept until the gift is opened.
+
+**Costs:** an optional part in \`order\` 1.x, and a capability in each component.
+
+**Not accepted yet.** The architect hasn't decided.
+`,
+
+  'docs/stories.md': `# The minimum
+
+What people must at least be able to do.
+
+1. A customer orders a plan, and is told what they ordered.
+2. A customer is told what an order costs before paying.
+`,
+
+  'contracts/order/1.0.0/order.schema.json': `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "order/1.0.0",
+  "title": "order 1.0.0",
+  "description": "An order, as store sends it and core takes it.",
+  "type": "object",
+  "properties": {
+    "id": { "type": "integer", "description": "The order's number" },
+    "plan": { "type": "string", "description": "The name of the plan ordered, such as \\"basic\\"" }
+  },
+  "required": ["id", "plan"]
+}
+`,
+
+  'tasks/0001-plan-in-orders.md': `---
+id: 1
+type: task
+status: done
+components: [store, core]
+delivers: [store/order, core/handle]
+contracts: [order 1.0.0]
+rests-on: []
+result: Store makes an order with its number and plan, and core says what was ordered; an order with no plan isn't covered.
+---
+# Orders carry the plan
+
+**Delivers:** store's order and core's handle, through \`order\` 1.0.0.
+
+- Store makes an order with its number and the name of its plan.
+- Core says "{number} on {plan}" for an order.
+
+**Out of scope:** what an order costs.
+
+**Done when:** each component's test passes, and the system test shows core's answer to an order store made.
+`,
+
+  'tasks/0002-greeting.md': `---
+id: 2
+type: task
+status: approved
+components: [core]
+delivers: [core/greet]
+contracts: []
+rests-on: [1]
+---
+# Core greets the customer
+
+**Delivers:** core's greet.
+
+- Core puts "Thank you: " before what it says for an order now.
+
+**Out of scope:** greetings in other languages.
+
+**Done when:** core's test and the system test expect the greeting, and pass.
+`,
+
+  'tasks/0003-quantity.md': `---
+id: 3
+type: task
+status: approved
+components: [store, core]
+delivers: [store/quantity]
+contracts: [order 1.1.0]
+rests-on: [1]
+---
+# Orders say how many
+
+**Delivers:** store's quantity, through \`order\` 1.1.0.
+
+- \`order\` 1.1.0 adds \`quantity\`, a whole number of at least 1. It may be left out, and then means 1.
+- Store puts the quantity in each order it makes.
+- Core says "{number} on {quantity} × {plan}" when the quantity is more than 1, and what it says now otherwise.
+- Core still takes an order of 1.0.0, which has no quantity.
+
+**Out of scope:** what an order costs.
+
+**Done when:** each component's test covers a quantity of 1 and of more, core's also an order of 1.0.0, and the system test passes.
+`,
+
+  'tasks/0004-price-research.md': `---
+id: 4
+type: research
+status: approved
+components: [core]
+delivers: [research/1-how-a-price-is-found]
+contracts: []
+rests-on: []
+---
+# How is an order's price found?
+
+**Delivers:** an answer to [the research question](../docs/research/1-how-a-price-is-found/README.md), for the architect to decide.
+
+- Each option is tried against both parameters, with a spike of its own.
+
+**Out of scope:** building price.
+
+**Done when:** every option is tried against both parameters, and the architect has decided.
+`,
+
+  'tasks/0005-price.md': `---
+id: 5
+type: task
+status: proposed
+components: [core]
+delivers: [core/price]
+contracts: []
+rests-on: [4]
+---
+# Core says what an order costs
+
+**Delivers:** core's price.
+
+- Core says what an order costs, with what was ordered, found the way the research decides.
+
+**Out of scope:** paying.
+
+**Done when:** core's test and the system test show the price of each plan.
+`,
+
+  'tasks/iterations/1-greet-and-count.md': `---
+status: open
+tasks: [2, 3, 4]
+ends: 2099-12-31T23:59Z
+---
+# Iteration 1: core greets, orders say how many, and a way to price them is found
+
+**What there is to try at the end:** an order of three "basic" is answered "Thank you: 7 on 3 × basic", and the architect has decided how prices are found.
+
+**How it is built:** each task by a session of its own.
+
+**Not in it:** prices themselves, which wait for the decision.
+`,
+
+  'system-tests/orders.test.js': `// Runs store and core together: core handles an order that store made, passed as JSON.
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+
+const top = path.join(__dirname, '..');
+const system = require(path.join(top, 'system.json'));
+const component = (name) => {
+  const { repository, folder } = system.components[name];
+  return require(path.join(top, repository, folder || ''));
+};
+
+test('core handles the order store makes', () => {
+  const sent = JSON.stringify(component('store').order(7, 'basic'));
+  assert.strictEqual(component('core').handle(JSON.parse(sent)), '7 on basic',
+    \`core didn't read the order store sent: \${sent}\`);
+});
+`,
+
+  'tools/README.md': `# Tools
+
+| Tool | What it does | How to run it | Last worked |
+| --- | --- | --- | --- |
+| \`many-orders.js\` | Passes a number of orders from store to core, and says how long they took | \`node tools/many-orders.js 1000\` | 2026-01-01 |
+`,
+
+  'tools/many-orders.js': `// Passes a number of orders from store to core, and says how long they took.
+const path = require('node:path');
+
+const top = path.join(__dirname, '..');
+const system = require(path.join(top, 'system.json'));
+const component = (name) => {
+  const { repository, folder } = system.components[name];
+  return require(path.join(top, repository, folder || ''));
+};
+
+const store = component('store');
+const core = component('core');
+const count = Number(process.argv[2] || 1000);
+const start = process.hrtime.bigint();
+for (let id = 1; id <= count; id++) core.handle(JSON.parse(JSON.stringify(store.order(id, 'basic'))));
+console.log(\`\${count} orders in \${Number(process.hrtime.bigint() - start) / 1e6} ms\`);
+`,
+};
+
+const store = (broken) => ({
+  'CLAUDE.md': `# store
+
+Makes an order in the format \`order\` 1.0.0. Its design is \`docs/components/store.md\` in the system's repository, and the format is in its \`contracts/order/\`.
+
+Test with \`node --test\`.
+`,
+
+  // Broken, store calls the plan \`planName\`, which core doesn't read. Its own test agrees with it.
+  'index.js': `// Makes an order in the format order 1.0.0.
+exports.order = (id, plan) => ({ id, ${broken ? 'planName' : 'plan'}: plan });
+`,
+
+  'order.test.js': `const test = require('node:test');
+const assert = require('node:assert');
+const { order } = require('./index.js');
+
+test('an order has its number and plan', () => {
+  assert.deepStrictEqual(order(7, 'basic'), { id: 7, ${broken ? 'planName' : 'plan'}: 'basic' });
+});
+`,
+});
+
+const core = {
+  'CLAUDE.md': `# core
+
+Handles an order in the format \`order\` 1.x. Its design is \`docs/components/core.md\` in the system's repository, and the format is in its \`contracts/order/\`.
+
+Test with \`node --test\`.
+`,
+
+  'index.js': `// Says what was ordered, for an order in the format order 1.x.
+exports.handle = (order) => \`\${order.id} on \${order.plan}\`;
+`,
+
+  'handle.test.js': `const test = require('node:test');
+const assert = require('node:assert');
+const { handle } = require('./index.js');
+
+test('it says the number and the plan', () => {
+  assert.strictEqual(handle({ id: 7, plan: 'basic' }), '7 on basic');
+});
+`,
+};
+
+// Git, cut off from everything that differs between computers and users, so that
+// the same files give the same commits: no inherited GIT_ variables, no global or
+// system config, and a fixed author, committer and date.
+const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+Object.assign(gitEnv, {
+  GIT_CONFIG_GLOBAL: os.devNull,
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'Throwaway',
+  GIT_AUTHOR_EMAIL: 'throwaway@example.com',
+  GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z',
+  GIT_COMMITTER_NAME: 'Throwaway',
+  GIT_COMMITTER_EMAIL: 'throwaway@example.com',
+  GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z',
+});
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, env: gitEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+
+function repository(folder, files, message) {
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
+    fs.writeFileSync(path.join(folder, name), text);
+  }
+  // The object format is named, so that a git whose default differs makes the same commits.
+  git(folder, 'init', '-q', '-b', 'main', '--object-format=sha1');
+  git(folder, 'add', '-A');
+  git(folder, 'commit', '-q', '-m', message);
+}
+
+function refuse(why) {
+  console.error(`make-system: ${why}`);
+  process.exit(1);
+}
+
+const args = process.argv.slice(2);
+const broken = args.includes('--break-format');
+const folders = args.filter((a) => a !== '--break-format');
+if (folders.length !== 1 || folders[0].startsWith('-')) {
+  refuse('give one folder to make the system in, and --break-format if store should break the format.\n' +
+    'Usage: make-system {empty folder} [--break-format]');
+}
+const root = path.resolve(folders[0]);
+if (fs.existsSync(root) && !fs.statSync(root).isDirectory()) {
+  refuse(`${root} is a file. Give a new or empty folder.`);
+}
+if (fs.existsSync(root) && fs.readdirSync(root).length > 0) {
+  refuse(`${root} isn't empty, and making the system there would mix it with what is there. Give a new or empty folder.`);
+}
+
+fs.mkdirSync(root, { recursive: true });
+repository(root, top, 'Set up the throwaway system\n\nTwo components, store and core, which pass an order in the format order 1.0.0.');
+repository(path.join(root, 'components/store'), store(broken), 'Make an order with its number and plan\n\nChecked: its own test. Not checked here: core reading it, which the system test does.');
+repository(path.join(root, 'components/core'), core, 'Say what was ordered\n\nChecked: its own test. Not checked here: an order from store, which the system test does.');
+console.log(`Made the throwaway system in ${root}${broken ? ', with store breaking the format' : ''}.`);

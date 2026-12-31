@@ -1,143 +1,104 @@
 # leading-projects
 
-A Claude Code plugin that runs a software project with agents, for people who want to see what is really done, and to steer it.
+A Claude Code plugin that keeps a large software project, made of several components, on course until it is finished as it was designed.
 
-## Is it for you?
+**Version 0.6.0 is new from the ground up, and hasn't been used on a large project yet.** It doesn't carry on a project set up with 0.5 or earlier: keep those on [0.5.1](#use-a-particular-version).
 
-Hand a project to agents and it is easy to lose hold of it: they report that the tests pass, parts you agreed on have been dropped, and there is no practical way to review what happened. This plugin came out of a project where exactly that happened, and which went weeks past its launch.
+## What it is for
 
-The answer here is a task list. **First you make the list. Then you do the list.** Each item says one thing that must be true of what you're building. It has a box, and a check that passes only when it is true. A script ticks the box when the check passes, and no agent ticks one by hand. A box whose check later fails opens again, as does every larger item it is part of.
+Agents build small things well. On a large project they lose the thread: parts you agreed on are dropped, code that exists is built again, and one component is changed in a way that breaks another. This plugin gives the project one folder, one design and one lead, and gives each piece of work a session of its own that knows its place in the whole.
 
-**You** say what you want, choose how it is built, with what the agents found out in front of you, and try what only a person can judge.
+- **You decide** direction and design, and approve work before it starts.
+- **The lead** is the session you talk with. It works out the design with you. Before anyone builds, it works out which components a change reaches and what they expect of each other.
+- **Task sessions** do the building, each in the background with subagents of its own, on branches of every repository its task needs.
+- **One page** says where everything stands. A script writes it from the pages, git and Claude Code's list of sessions.
 
-**The agents** do the rest. You talk with one, the lead, which has others research, write each task's check first, then build and review.
-
-**You can read**, in your project's `plan/` folder and its git history, what people need, what is done, each choice with its reason, and the experiments behind it.
-
-**The design** is kept there too: pages in folders under `plan/design/` saying how each part of your product is meant to work, listed to every session at its start. Before one of the plugin's agents changes part of your product, it has to have read the design pages for that part, in full. If it uses a shell command to change it without having read them, it is told to go back and read them, and the lead is told too. It's a guard, not a guarantee: it covers only files your tasks name, and misses changes made by other tools you've connected to Claude Code.
-
-**A long conversation** gets compacted: Claude Code replaces it with a summary, which can lose what you decided. The plugin asks the summary to keep your decisions. Afterward an agent compares your own words with the plan and writes in what you decided that it lacks; the lead asks you about anything unclear. Your words are read from the record Claude Code already keeps on your computer; the plugin keeps no copy.
-
-What holds each agent to its role is its instructions, the tools it is given (the lead, for one, can't write files or run commands), hooks (small scripts that refuse some file edits), the repeated checks and the review. What the agents may do on your computer is decided by Claude Code's own permission settings, because a plugin's agents [can't set their own](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope).
+Nothing is pushed without your say.
 
 ## What it needs
 
-Needs Node 18 or later and git on `PATH` (on Windows, Git for Windows).
-
-- The install command needs Claude Code 2.1.292 or later.
-- The plugin has not been tested on Windows.
-- It adds a tenth to two tenths of a second to each file read and edit, message and shell command: in all your projects, set up or not, if you [installed it for yourself](#install); only in that project if you [installed it for a cloned one](#if-you-cloned-a-set-up-project). Its refusals act only on its own agents.
-- The lead runs on Claude Opus and the other agents on Claude Sonnet. Several agents use more of your plan's allowance than one session does. Where your organization doesn't allow Opus, Claude Code uses a model it does.
-- Checks run with your project's own test runner. A project with none gets Cucumber features (tests written in plain sentences), which need a newer Node than the plugin does: current Cucumber runs on Node 22, 24, or 26 and later.
+Node 18 or later, git, and a recent Claude Code. It was built and tried on Claude Code 2.1.325 and macOS, with Node 26. It hasn't been tried on Linux or Windows. Task sessions use Claude Code's background sessions, which are a preview feature.
 
 ## Install
-
-If you cloned a project that is already set up, skip this and see [If you cloned a set-up project](#if-you-cloned-a-set-up-project).
-
-This adds this repository as a marketplace (a place Claude Code installs plugins from) and installs the plugin:
 
 ```sh
 claude plugin install leading-projects --marketplace https://github.com/WeMakeGood/leading-projects
 ```
 
-The commands on this page are for a terminal with the `claude` command; with only the VS Code extension, type `/plugins` in its prompt box, add `https://github.com/WeMakeGood/leading-projects` on the **Marketplaces** tab, then click **Install** on `leading-projects` and choose **Install for you**.
+Add `--scope project` to install it only for the project you are in.
 
-## Start a project
+## Set up a project
 
-Setting up adds a `plan/` folder, entries in `.claude/settings.json` that turn the plugin on and start sessions as the lead at high effort, and a note in `.claude/rules/`. It overwrites nothing. The agents commit their work to the project's git repository; if the folder isn't one yet, you are asked whether to make it one.
+In the folder that is to hold the project, new or with code in it, ask Claude:
 
-1. Open Claude Code in the project's folder, new or existing, and trust the folder.
-2. Send this:
+```text
+Set this project up with leading-projects.
+```
 
-   ```text
-   Set this project up with leading-projects.
-   ```
+It looks at what is there and shows you every folder and setting it would write. It writes them when you agree, and moves no repository without asking. Then start a new session in the folder. That one is the lead.
 
-3. When that is done, quit Claude Code and start it again there, or in VS Code start a new session. In a terminal, `/clear` isn't enough.
+```
+{project}/                   a git repository of its own; every session starts here
+  CLAUDE.md
+  system.json                the components: repository, main branch, test command
+  docs/                      architecture, a page for each component, research, decisions, proposals
+  contracts/                 what components agree on between them
+  tasks/                     a page for each task, iterations, the overview and the log
+  system-tests/              run all the components together
+  tools/                     research code worth using again
+  components/{name}/         each component's own repository
+  worktrees/{task}/{repo}/   a running task's branches
+```
 
-The new session is the lead, unless the project already names an agent of its own. Tell it what you want built, or hand it what you have, such as notes of a conversation or a project already under way. `claude --agent claude` starts an ordinary session.
+Tell the lead what you want built, or what you have already.
 
-So that compaction, and what it can lose, comes later, setup also raises the compaction size, `autoCompactWindow`, from about 400,000 tokens (pieces of text a model counts) to 700000, unless the project has its own agent or size. Long conversations are then likely (not measured) to use more of your plan's allowance. This reaches everyone working in the project's folder, and subagents, up to what the model holds, even over `/autocompact`; the same key in `.claude/settings.local.json` gets you your own size back.
+## How work goes
 
-Once what setup wrote in `.claude/` is committed, teammates' sessions start as the lead too. Without the plugin theirs are ordinary ones that offer to install it, but still at high effort and the larger size.
+1. You and the lead work out the design. What isn't known becomes a research question, with what a good answer must do agreed first.
+2. The lead shows you what the next piece of work changes and which components it reaches. You approve it.
+3. The lead starts its tasks. Each opens in Claude Code's list of sessions, and its branches show in your editor.
+4. A session that finds its work would change what another component expects stops, and tells the lead.
+5. The lead reads and tries what comes back, and merges it. In each repository the task changed, the merge is made but not committed. Your project's own tests run on all of them together, and then every merge is committed or every one is cancelled.
+
+The lead runs these for you. They also work in any session's shell in the project:
+
+| Command | What it does |
+| --- | --- |
+| `project status` | Writes `tasks/OVERVIEW.md` and prints the short of it. `project status 3` shows one task, `project status store` one component |
+| `project start 3 4` | Makes the tasks' branch folders and opens their sessions, or resumes them |
+| `project add 3 store` | Gives a running task one more repository |
+| `project stop 3` | Stops a session and keeps its work |
+| `project merge 3 --does "…" --unchecked "…"` | Merges a task in every repository it changed |
+| `project save "why"` | Commits the design and task pages, and says which moved and which links broke |
+
+The plugin's hooks ask you before any `git push`, and refuse a branch folder made outside the project, where its work would be lost sight of. How you test, version and deploy is your project's own.
 
 ## Update
 
-Automatic updates are off until a team turns them on for its project. Everyone on a project should be on the same version, so this is done once for the project, not by each person:
-
-- **In a terminal:** open Claude Code in the project's folder, type `/plugin`, open the **Marketplaces** tab, choose `leading-projects`, then **Turn on auto-update** (**Enable auto-update** in some versions).
-- **With only the VS Code extension:** there is no switch for this, so ask Claude to add `"autoUpdate": true` to the `leading-projects` entry under `extraKnownMarketplaces` in the project's `.claude/settings.json`.
-
-Either way, commit `.claude/settings.json`: that is what brings it to the whole team. Then start a new session.
-
-From then on, a new version is fetched within about ten minutes of your first message in a session. It is used from your next session, or after `/reload-plugins`.
-
-To update by hand, which in a team that leaves automatic updates off everyone does when the team moves to a new version:
+Your version stays until you update it:
 
 ```sh
 claude plugin marketplace update leading-projects
 claude plugin update leading-projects@leading-projects
 ```
 
-Run both, since the second alone finds nothing new, then start a new session: one already open goes on with the hooks it started with. With only the VS Code extension, in `/plugins` click the refresh icon on the **Marketplaces** tab, then update on the plugin's row.
+Then start a new session. [What is new](plugin/whats-new.md) says what changed.
 
-[What is new](plugin/whats-new.md) says what has changed. When you start a session as the lead on a newer version, the lead tells you what is new, once.
+## Use a particular version
 
-An update can bring forms or settings that a project set up earlier lacks, so one person then asks for setup again in each set-up project ("Set this project up with leading-projects.") and sees that what it adds is committed; it overwrites nothing, and says which forms there differ from the new ones. Someone who has just cloned a project doesn't do this.
-
-## Go back to an earlier release
-
-Going back needs the `claude` command, also if you otherwise use only the VS Code extension ([how to get it](https://code.claude.com/docs/en/setup)). Start in your home folder, as written: removing the marketplace inside a set-up project takes the plugin out of the settings your team shares.
-
-List the releases:
-
-```sh
-cd ~
-git ls-remote --tags https://github.com/WeMakeGood/leading-projects
-```
-
-Then, with the number after `--v` in the release you want in place of `{version}`, install it, which gives you the plugin in all your projects:
+Each release has a tag, `leading-projects--v{version}`. To install one, start in your home folder, since removing the marketplace inside a project changes that project's settings:
 
 ```sh
 cd ~
 claude plugin marketplace remove leading-projects
-claude plugin install leading-projects --marketplace https://github.com/WeMakeGood/leading-projects#leading-projects--v{version}
+claude plugin install leading-projects --marketplace https://github.com/WeMakeGood/leading-projects#leading-projects--v0.5.1
 ```
 
-To return to the latest release, run `cd ~` and the `remove` line again, then the command under [Install](#install).
+Removing the marketplace also uninstalls the plugin wherever it came from that marketplace.
 
 ## Remove
 
-### From your computer
-
-```sh
-cd ~
-claude plugin marketplace remove leading-projects
-```
-
-This uninstalls the plugin too. Starting in your home folder leaves a team's shared settings alone. With only the VS Code extension, turn off the plugin's switch in `/plugins`, choosing **Disable for me** where asked.
-
-Removing it leaves the notes on how far each comparison got, in `leading-projects/` in Claude Code's own folder (`~/.claude`, unless you have moved it). They hold none of your words, and you can delete them.
-
-### From a project
-
-Delete only what setup added, which it listed when it ran. In `.claude/settings.json` that can be the `leading-projects@leading-projects` entry under `enabledPlugins`, the `leading-projects` entry under `extraKnownMarketplaces`, `agent` set to `leading-projects:lead`, `effortLevel` set to `high`, and `autoCompactWindow` set to `700000`. Leave any value that was there before, or that differs from these. Delete `.claude/rules/leading-projects.md` too. The `plan/` folder is yours to keep.
-
-In a team's project, you can instead turn the plugin off for yourself alone, from the project's folder:
-
-```sh
-claude plugin disable leading-projects@leading-projects --scope local
-```
-
-## If you cloned a set-up project
-
-A project is set up if it has the file `.claude/rules/leading-projects.md`. In its folder, run only this command, then start a new session there. It's fine to run if you already have the plugin, for yourself or for another project. Don't install the plugin another way, and don't set the project up again.
-
-```sh
-claude plugin install leading-projects --marketplace https://github.com/WeMakeGood/leading-projects --scope project
-```
-
-With only the VS Code extension, trust the folder, type `/plugins` in its prompt box, click **Install** on `leading-projects` and choose **Install for this project**; if it isn't listed, add `https://github.com/WeMakeGood/leading-projects` on the **Marketplaces** tab first. Then start a new session.
+`claude plugin marketplace remove leading-projects`, from your home folder, uninstalls the plugin too. In a project, delete `"agent": "leading-projects:lead"` and the `leading-projects` entries from `.claude/settings.json`. The project's pages are yours to keep.
 
 ## License
 
