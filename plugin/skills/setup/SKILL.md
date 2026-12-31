@@ -38,9 +38,15 @@ Show the tree as it would be, and the text of each settings file:
 {
   "agent": "leading-projects:lead",
   "worktree": { "bgIsolation": "none" },
-  "permissions": { "allow": ["Bash(project *)"] }
+  "permissions": { "allow": ["Bash(project *)"] },
+  "enabledPlugins": { "leading-projects@leading-projects": true },
+  "extraKnownMarketplaces": {
+    "leading-projects": { "source": { "source": "git", "url": "https://github.com/WeMakeGood/leading-projects.git" } }
+  }
 }
 ```
+
+The last two say where the plugin comes from, and install nothing. With them, a teammate who opens the project without the plugin is told by the project's `CLAUDE.md` how to install it. Where the folder has a `CLAUDE.md` already, show the line of `templates/CLAUDE.md` that begins "This project is led with the `leading-projects` plugin", and add it once approved, leaving the rest as it is.
 
 `.vscode/settings.json`, added to what is there:
 
@@ -68,3 +74,11 @@ A task's session runs in the background, where nobody sees a question. Ask the p
 ## 5. Where there is code already
 
 Give each component a page with `existing-code: not-run`. What comes first is to run what is there, and write down what worked and what didn't, before anything is designed again. Propose that as the first task.
+
+## 6. Say what was done
+
+End with a list the person can check and undo by, in one message:
+
+- **Each file and setting written,** with its path, and for a setting the file and key it is in.
+- **What was there already and left as it was:** files, settings, repositories, and work not committed or pushed.
+- **How to undo each:** a file setup made is deleted; a setting it added to a file that was there is removed by its key, and the rest of the file stays; the line added to a `CLAUDE.md` is deleted; a repository that was moved is moved back to where it was, with what pointed at it; the commit in the project's repository is reverted with `git revert`, or, where that repository is new, its `.git` folder is deleted.

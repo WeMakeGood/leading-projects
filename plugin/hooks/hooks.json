@@ -1,5 +1,5 @@
 {
-  "description": "leading-projects: gives a session its place in the project, asks before a git push, and keeps branch folders inside the project. Each lets the action through if it fails.",
+  "description": "leading-projects: gives a session its place in the project, asks the person before a push, or refuses it in a task's session, and keeps branch folders inside the project. Each lets the action through if it fails.",
   "hooks": {
     "SessionStart": [
       { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "place"] } ] }
