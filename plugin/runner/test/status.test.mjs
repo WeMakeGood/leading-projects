@@ -119,6 +119,7 @@ test('it shows a task in each state, sessions running and stopped, work not merg
   assert.match(work, /^- 0003-quantity: components\/core \(worktrees\/0003-quantity\/core\) on task\/0003-quantity: 1 file uncommitted$/m);
 
   assert.match(section(out, 'Gaps'), /^- billing has no tasks$/m);
+  assert.doesNotMatch(section(out, 'Gaps'), /has no test in system\.json/, 'each component here has a test');
 
   // The overview holds the same, with no path that is only true on this computer.
   const overview = fs.readFileSync(path.join(root, 'tasks/OVERVIEW.md'), 'utf8');
@@ -135,6 +136,24 @@ test('it shows a task in each state, sessions running and stopped, work not merg
   // Run again, it reads none of what it wrote.
   const again = run(root, ['status'], { RUNNER_CLAUDE: claude.file });
   assert.strictEqual(again.stdout.replace(/^Status at .*$/m, ''), out.replace(/^Status at .*$/m, ''));
+});
+
+test('a component with no test in system.json, null, empty or not given, is a gap in the answer and the overview', () => {
+  const root = makeSystem();
+  const system = JSON.parse(fs.readFileSync(path.join(root, 'system.json'), 'utf8'));
+  system.components.store.test = null;
+  system.components.core.test = '';
+  fs.writeFileSync(path.join(root, 'system.json'), JSON.stringify(system, null, 2));
+  addComponent(root, 'billing', ['invoice']);
+  const withBilling = JSON.parse(fs.readFileSync(path.join(root, 'system.json'), 'utf8'));
+  delete withBilling.components.billing.test;
+  fs.writeFileSync(path.join(root, 'system.json'), JSON.stringify(withBilling, null, 2));
+  const result = run(root, ['status'], { RUNNER_CLAUDE: standIn([]).file });
+  assert.strictEqual(result.status, 0, result.stderr);
+  const overview = fs.readFileSync(path.join(root, 'tasks/OVERVIEW.md'), 'utf8');
+  for (const [where, text] of [['the answer', section(result.stdout, 'Gaps')], ['the overview', overview.slice(overview.indexOf('\n## Gaps\n'))]]) {
+    for (const name of ['store', 'core', 'billing']) assert.match(text, new RegExp(`^- ${name} has no test in system\\.json$`, 'm'), `${where} says:\n${text}`);
+  }
 });
 
 test('the detail of a task or a component, and a refusal that names what there is', () => {

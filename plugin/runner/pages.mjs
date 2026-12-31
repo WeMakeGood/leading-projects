@@ -299,3 +299,9 @@ function branchFaults(system) {
   }
   return out;
 }
+
+// A component's test command in system.json, or null where it names none: one not given, null, or empty.
+export function testOf(system, name) {
+  const t = system?.components?.[name]?.test;
+  return typeof t === 'string' && t.trim() ? t : null;
+}

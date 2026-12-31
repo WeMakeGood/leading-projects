@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { readPages, findTask, mainBranch, normalRepo as normal } from '../pages.mjs';
+import { readPages, findTask, mainBranch, normalRepo as normal, testOf } from '../pages.mjs';
 import { listSessions, sessionOf, startWould } from '../sessions.mjs';
 import { refusalText } from '../task-work.mjs';
 
@@ -279,6 +279,8 @@ function gaps(f) {
   for (const name of componentNames(f)) {
     if (!designed.has(name)) out.push(`${name} isn't designed yet: it is in system.json, with no page`);
     if (!tasksOf(f, name).length) out.push(`${name} has no tasks`);
+    // What merge would run for it. A component only on a page has no entry to hold a test, which is a gap of its own.
+    if (f.pages.system?.components && Object.hasOwn(f.pages.system.components, name) && !testOf(f.pages.system, name)) out.push(`${name} has no test in system.json`);
   }
   for (const c of f.pages.components) {
     for (const cap of c.fields.capabilities || []) {

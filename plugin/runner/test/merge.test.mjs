@@ -44,6 +44,7 @@ test('a task across two components is merged in both, tested, closed and cleared
   for (const k of Object.keys(REPOS)) assert.notStrictEqual(after[k], s.before[k], k);
   assert.ok(s.clean());
   assert.match(r.out, /store's tests[\s\S]*core's tests[\s\S]*the system test/);
+  assert.doesNotMatch(r.out, /Worth a look|No tests were run|Nothing tested/);
   assert.match(git(path.join(s.root, 'components/core'), 'log', '-1', '--format=%B'), /^0003-quantity: Orders say how many\n\nIt works now\.\n\nTested: store's tests, core's tests, the system test\.\nNot checked: nothing else\./);
   assert.match(s.page('tasks/0003-quantity.md'), /^status: done$/m);
   assert.match(s.page('tasks/0003-quantity.md'), /^result: It works now; not checked: nothing else$/m);
@@ -126,6 +127,53 @@ test('a merge left unfinished is found, with the two ways out', () => {
   const r = s.run('merge', '3', ...SAID);
   assert.strictEqual(r.code, 1);
   assert.match(r.err, /components\/store has a merge that was started and not finished[\s\S]*git commit[\s\S]*git merge --abort/);
+});
+
+// system.json changed and committed: { store: null, … } for components' tests, systemTest for the system test's.
+function tests(s, given) {
+  const file = path.join(s.root, 'system.json');
+  const system = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const [k, v] of Object.entries(given)) { if (k === 'systemTest') system.systemTest = v; else system.components[k].test = v; }
+  fs.writeFileSync(file, JSON.stringify(system, null, 2));
+  git(s.root, 'commit', '-qm', 'Change the tests', '--', 'system.json');
+}
+const lastCommit = (s, repo) => git(path.join(s.root, repo), 'log', '-1', '--format=%B');
+const worthALook = (out) => (out.match(/\nWorth a look:\n((?:- .*\n?)*)/) || [, ''])[1].trimEnd();
+
+test('a component with no test is said first under Worth a look and in the record; the other\'s tests still run', () => {
+  const s = started({ store: { 'order.test.js': 'require("node:test")("store", () => {});\n' }, core: { 'b.txt': 'b' } });
+  tests(s, { store: null });
+  const r = s.run('merge', '3', ...SAID);
+  assert.strictEqual(r.code, 0, r.err);
+  assert.strictEqual(worthALook(r.out), ['- Nothing tested store: system.json names no test for it.',
+    '- Tests changed or removed that were there before: components/store/order.test.js.'].join('\n'), `merge said:\n${r.out}`);
+  assert.match(lastCommit(s, 'components/store'), /^Tested: core's tests, the system test; no test in system\.json for store\.$/m);
+  assert.match(s.page('tasks/0003-quantity.md'), /^result: It works now; not checked: nothing else$/m, 'something was tested');
+});
+
+test('where no test ran at all, that is said before each component with none, and the log and result end with it', () => {
+  const s = started({ store: { 'a.txt': 'a' }, core: { 'b.txt': 'b' } });
+  tests(s, { store: null, core: '', systemTest: null });
+  const r = s.run('merge', '3', ...SAID);
+  assert.strictEqual(r.code, 0, r.err);
+  assert.strictEqual(worthALook(r.out), ['- No tests were run.', '- Nothing tested store: system.json names no test for it.',
+    '- Nothing tested core: system.json names no test for it.'].join('\n'), `merge said:\n${r.out}`);
+  for (const repo of ['components/store', 'components/core', '.']) {
+    assert.match(lastCommit(s, repo), /^Tested: nothing; no test in system\.json for store, core\.$/m, repo);
+  }
+  assert.match(s.page('tasks/0003-quantity.md'), /^result: It works now; not checked: nothing else; no tests were run$/m);
+  assert.match(s.page('tasks/0003-quantity.md'), /^status: merged$/m);
+  assert.match(s.page('tasks/LOG.md'), /0003-quantity, merged: It works now; not checked: nothing else; no tests were run\n$/);
+});
+
+test('where every component the task changed has a test, nothing new is said', () => {
+  const s = started({ store: { 'a.txt': 'a' } });
+  tests(s, { core: null });
+  const r = s.run('merge', '3', ...SAID);
+  assert.strictEqual(r.code, 0, r.err);
+  assert.doesNotMatch(r.out, /Worth a look|No tests were run|Nothing tested/, 'core was named by the task, but not changed');
+  assert.match(lastCommit(s, 'components/store'), /^Tested: store's tests, the system test\.$/m);
+  assert.doesNotMatch(s.page('tasks/LOG.md'), /no tests were run/);
 });
 
 test('a task that was dropped isn\'t merged', () => {

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { mainBranch, normalRepo } from '../pages.mjs';
+import { mainBranch, normalRepo, testOf } from '../pages.mjs';
 import { git, refuse, refusing, stopping, changed, readTask, setField, branchOf } from '../task-work.mjs';
 
 const USAGE = 'merge {task} --does "what the work does now" --unchecked "what wasn\'t checked"';
@@ -50,9 +50,10 @@ export default (args, { root }) => refusing('merge', async () => {
       `in worktrees/${n}/, merge the main branch into the task's branch, settle it there, commit, and merge again.`);
   }
 
-  // Test the result, where the project always runs.
-  const tests = repos.flatMap((r) => r.names.filter((c) => system.components[c].test)
-    .map((c) => ({ what: `${c}'s tests`, command: system.components[c].test, dir: path.join(r.dir, system.components[c].folder || '') })));
+  // Test the result, where the project always runs. A component the task names, whose work is merged, with no test is said.
+  const tests = repos.flatMap((r) => r.names.filter((c) => testOf(system, c))
+    .map((c) => ({ what: `${c}'s tests`, command: testOf(system, c), dir: path.join(r.dir, system.components[c].folder || '') })));
+  const untested = repos.flatMap((r) => r.names.filter((c) => !testOf(system, c)));
   if (system.systemTest) tests.push({ what: 'the system test', command: system.systemTest, dir: root });
   for (const t of tests) {
     console.log(`\n--- ${t.what}, with ${branchOf(task)} merged: ${t.command}`);
@@ -69,11 +70,16 @@ export default (args, { root }) => refusing('merge', async () => {
 
   // Commit each, the system's own repository last, since its commit says the task is done.
   const look = worthALook(repos);
+  // Nothing ran only where a component's work came in with no test: a merge of the project's own repository alone says nothing new.
+  const noneRan = !tests.length && untested.length > 0;
+  const notTested = [...(noneRan ? ['No tests were run.'] : []), ...untested.map((c) => `Nothing tested ${c}: system.json names no test for it.`)];
   const status = system.systemTest ? 'done' : 'merged';
   const tidy = (t) => t.replace(/\s+/g, ' ').trim().replace(/\.+$/, '');
-  const result = `${tidy(given.does)}; not checked: ${tidy(given.unchecked)}`;
+  const result = `${tidy(given.does)}; not checked: ${tidy(given.unchecked)}${noneRan ? '; no tests were run' : ''}`;
+  const tested = `${tests.map((t) => t.what).join(', ') || (untested.length ? 'nothing' : 'nothing; system.json names no system test')}` +
+    `${untested.length ? `; no test in system.json for ${untested.join(', ')}` : ''}`;
   const message = [`${n}: ${task.title || tidy(given.does)}`, '', `${tidy(given.does)}.`, '',
-    `Tested: ${tests.map((t) => t.what).join(', ') || 'nothing; system.json names no tests'}.`, `Not checked: ${tidy(given.unchecked)}.`,
+    `Tested: ${tested}.`, `Not checked: ${tidy(given.unchecked)}.`,
     ...look, '', `Task: ${n}`].join('\n');
   const done = [];
   const commit = (where, dir, ...more) => {
@@ -99,7 +105,8 @@ export default (args, { root }) => refusing('merge', async () => {
     git(r.dir, 'branch', '--quiet', '-d', branchOf(task));
   }
   try { fs.rmdirSync(path.join(root, 'worktrees', n)); } catch { /* something is kept in it */ }
-  console.log(`\nTask ${n} is merged, in ${done.join(', ')}.${look.length ? `\nWorth a look:\n${look.map((l) => `- ${l}`).join('\n')}` : ''}`);
+  const said = [...notTested, ...look];
+  console.log(`\nTask ${n} is merged, in ${done.join(', ')}.${said.length ? `\nWorth a look:\n${said.map((l) => `- ${l}`).join('\n')}` : ''}`);
   return 0;
 });
 
