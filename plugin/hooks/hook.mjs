@@ -187,17 +187,18 @@ export async function watch(root, input) {
   fs.writeFileSync(mine, token);
   const stateFile = path.join(dir, 'told', `${String(me).replace(/[^\w-]/g, '_')}.json`);
   const lead = isLead(root, input);
+  const ours = () => { try { return fs.readFileSync(mine, 'utf8') === token; } catch { return false; } };
+  // Its file goes with it, unless a newer watch has taken it over.
+  const end = (told) => { if (ours()) fs.rmSync(mine, { force: true }); return told; };
   for (;;) {
-    let current;
-    try { current = fs.readFileSync(mine, 'utf8'); } catch { current = null; }
-    if (current !== token) return null;
+    if (!ours()) return null;
     // Gone when the hook's parent has ended, or the session's process has, or has lost the program that opened it.
     // Node gives process.ppid as it was at the start, so ps is asked each time.
     const self = processOf(process.pid);
     const now = processOf(session.pid);
-    if (!self || self.ppid !== parent || !now || now.ppid !== opener) return null;
+    if (!self || self.ppid !== parent || !now || now.ppid !== opener) return end(null);
     const told = await look(root, dir, me, lead, stateFile);
-    if (told) return told;
+    if (told) return end(told);
     await sleep(every);
   }
 }

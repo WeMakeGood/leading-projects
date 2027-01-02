@@ -244,6 +244,7 @@ test('a watch ends when its session is gone, and when the program that opened th
   assert.ok(alive(watchA), 'and goes on while its session runs');
   a.child.kill('SIGKILL');
   assert.ok(await waitFor(() => !alive(watchA), 3000), 'it ended with its session');
+  assert.deepStrictEqual(fs.readdirSync(p.runner).filter((f) => f.startsWith('watch-')), [], 'and took its file with it');
 
   const b = session(p, { opener: true });
   const [sessionB, watchB] = await b.pids();
