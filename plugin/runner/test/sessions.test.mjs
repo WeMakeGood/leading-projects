@@ -59,3 +59,22 @@ test('a session began once its conversation holds a message, not when the file h
   assert.strictEqual(tookUpSince(s, Date.parse('2026-01-01T00:00:06Z')), false, 'old messages, as a resumed copy carries');
   delete process.env.CLAUDE_CONFIG_DIR;
 });
+
+test('a message is found since the time given however much Claude Code writes after it, as the request blobs it writes while a prompt stands', async () => {
+  const { tookUpSince } = await import('../sessions.mjs');
+  const config = fs.mkdtempSync(path.join(os.tmpdir(), 'config-'));
+  process.env.CLAUDE_CONFIG_DIR = config;
+  const s = { sessionId: 'abc-3', cwd: '/some/where' };
+  const dir = path.join(config, 'projects', '-some-where');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'abc-3.jsonl');
+  // A blob holds the messages it sent, so the words of a message are in it too; its own type isn't a message's.
+  const blob = (n) => JSON.stringify({ type: 'api-request-blob', timestamp: '2026-01-01T00:00:09.000Z', body: { messages: [{ type: 'user', timestamp: '2026-01-01T00:00:09.000Z' }] }, pad: 'x'.repeat(n) });
+  fs.writeFileSync(file, `{"type":"user","message":{"role":"user","content":"Do the task"},"timestamp":"2026-01-01T00:00:05.000Z"}\n` +
+    `${blob(100000)}\n${blob(150000)}\n${blob(70000)}\n${blob(1 << 19)}\n`);
+  try {
+    assert.ok(fs.statSync(file).size > 800000, `${fs.statSync(file).size} bytes`);
+    assert.strictEqual(tookUpSince(s, Date.parse('2026-01-01T00:00:01Z')), true, 'the message before the blobs, written since');
+    assert.strictEqual(tookUpSince(s, Date.parse('2026-01-01T00:00:06Z')), false, 'nothing since but blobs');
+  } finally { delete process.env.CLAUDE_CONFIG_DIR; }
+});

@@ -8,6 +8,9 @@
 //                    tool server found in .mcp.json: no conversation is written, its list calls it
 //                    working, with no pid, and then blocked, and `logs` shows the question.
 //                    'fail': every session it opens fails before it begins
+//                    'prompt': every session it opens begins, and then stops at a permission prompt: its list
+//                    calls it blocked, waiting, at a "permission prompt", and its conversation ends in 300 KB of
+//                    the request blobs Claude Code 2.1.325 writes after the first message
 // A session that begins has its conversation written where Claude Code writes it, under
 // $CLAUDE_CONFIG_DIR. Resuming makes a copy with a new id; the copy of one that never began fails.
 // No extension, so that `node --test` doesn't run it as a test.
@@ -71,6 +74,11 @@ if (args[0] === 'agents') {
   } else {
     s.state = 'working';
     begin(s, from);
+    if (process.env.STANDIN_BEGIN === 'prompt') {
+      const blob = JSON.stringify({ type: 'api-request-blob', timestamp: new Date().toISOString(), body: { messages: [{ type: 'user' }] }, pad: 'x'.repeat(100000) });
+      fs.appendFileSync(conversation(s), `${blob}\n${blob}\n${blob}\n`);
+      Object.assign(s, { pid: 90000 + Number(id), state: 'blocked', status: 'waiting', waitingFor: 'permission prompt' });
+    }
   }
   save();
   console.log(`backgrounded · ${s.id} · ${s.name}\n  claude stop ${s.id}      stop this session`);

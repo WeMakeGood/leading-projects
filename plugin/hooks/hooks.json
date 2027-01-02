@@ -1,14 +1,23 @@
 {
-  "description": "leading-projects: gives a session its place in the project, asks the person before a push, or refuses it in a task's session, and keeps branch folders inside the project. Each lets the action through if it fails.",
+  "description": "leading-projects: gives a session its place in the project, asks the person before a push, or refuses it in a task's session, keeps branch folders inside the project, and tells the lead when a task's session waits at a prompt: that session's hook writes down what it asks and answers nothing, and a watch in the lead's session wakes it. Each lets the action through if it fails.",
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "place"] } ] }
+      { "hooks": [
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "place"] },
+        { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "watch"], "asyncRewake": true, "timeout": 86400 }
+      ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "watch"], "asyncRewake": true, "timeout": 86400 } ] }
     ],
     "SubagentStart": [
       { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "place"] } ] }
     ],
     "PreToolUse": [
       { "matcher": "Bash", "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "git"] } ] }
+    ],
+    "PermissionRequest": [
+      { "hooks": [ { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/hook.mjs", "asked"] } ] }
     ]
   }
 }

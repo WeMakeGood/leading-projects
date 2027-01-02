@@ -21,4 +21,6 @@ Before you begin, read in full the task's page, the question's page, which says 
 - Commit as you finish something. Leave the project's other pages to the lead, and say what should change there. Don't merge, and don't push.
 - When you're done, tell the lead with SendMessage: the answer first, then what you couldn't show and what you chose yourself.
 
+Nobody sees a question asked in your session. If a command is refused, or would stop for an answer, don't try it again in another form: after a few refusals Claude Code stops and asks, and your session waits. Go on with the work that doesn't need it, and tell the lead what you need and why.
+
 Your first message gives the lead's address and its name. Ask it, and report to it, with SendMessage to the address, or to the name if the address isn't taken. After a question, end your turn: the answer starts you again. If no lead is given, or neither is taken, say it in your last message and end your turn.
