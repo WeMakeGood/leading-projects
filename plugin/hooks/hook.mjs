@@ -157,10 +157,11 @@ export const oneOff = (args) => /(^|\s)(-p|--print)(?=\s|=|$)/.test(args) || /^s
 
 // Whether this session is a lead, by its agent: the one the project's settings name, or one called lead.
 function isLead(root, input) {
-  const agent = input.agent_type || process.env.CLAUDE_CODE_AGENT || '';
   const named = ['settings.json', 'settings.local.json'].map((f) => {
     try { return JSON.parse(fs.readFileSync(path.join(root, '.claude', f), 'utf8'))?.agent; } catch { return null; }
   }).filter(Boolean);
+  // Claude Code gives the agent as agent_type, also when it comes from the settings; without it, the settings' agent is the session's.
+  const agent = input.agent_type || process.env.CLAUDE_CODE_AGENT || named[0] || '';
   return Boolean(agent) && (named.includes(agent) || /(^|:)lead$/.test(agent));
 }
 
@@ -187,6 +188,7 @@ export async function watch(root, input) {
   fs.writeFileSync(mine, token);
   const stateFile = path.join(dir, 'told', `${String(me).replace(/[^\w-]/g, '_')}.json`);
   const lead = isLead(root, input);
+  let failed = 0;
   const ours = () => { try { return fs.readFileSync(mine, 'utf8') === token; } catch { return false; } };
   // Its file goes with it, unless a newer watch has taken it over.
   const end = (told) => { if (ours()) fs.rmSync(mine, { force: true }); return told; };
@@ -197,7 +199,16 @@ export async function watch(root, input) {
     const self = processOf(process.pid);
     const now = processOf(session.pid);
     if (!self || self.ppid !== parent || !now || now.ppid !== opener) return end(null);
-    const told = await look(root, dir, me, lead, stateFile);
+    // A look that fails, as while a page is being written, is tried again; one that keeps failing for a
+    // minute ends the watch as a fault, so that it is seen.
+    let told = null;
+    try {
+      told = await look(root, dir, me, lead, stateFile);
+      failed = 0;
+      fs.rmSync(path.join(dir, 'watch-fault'), { force: true });
+    } catch (error) {
+      if (++failed * every >= 60000) { end(null); throw error; }
+    }
     if (told) return end(told);
     await sleep(every);
   }

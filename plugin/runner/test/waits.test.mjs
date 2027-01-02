@@ -95,16 +95,31 @@ test('the hooks, as hooks.json has them: a task\'s session stopped at a prompt w
     assert.strictEqual(w.asyncRewake, true, `${event}'s watch is set with asyncRewake, which wakes the session when it ends with 2`);
     assert.ok(w.timeout >= 86400, `${event}'s watch has a timeout of a day at least, since Claude Code stops it then: ${w.timeout}`);
   }
-  const p = project();
-  p.said(taskSid, 2 * minute);
-  p.ask('npm publish --tag next', 'Publish the package');
-  p.backdate(40000);
-  p.lead('lead-a');
-  p.list([taskSession(), leadSession('lead-a', 'Lead A')]);
-  const r = await runWatch(p, 'lead-a', { event: 'SessionStart' });
+  // Started from the lead's session, with a stand-in for Claude Code whose sessions stop at a permission prompt.
+  const s = system();
+  Object.assign(s.env, { STANDIN_BEGIN: 'prompt', CLAUDE_CODE_SESSION_ID: 'lead-a', CLAUDE_PROJECT_DIR: s.root, LEADING_WATCH_EVERY: '100' });
+  const started = s.run('start', '3');
+  assert.strictEqual(started.code, 0, started.err);
+  const [opened] = s.sessions();
+  assert.strictEqual(opened.state, 'blocked', JSON.stringify(opened));
+  const runner = path.join(git(s.root, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'runner');
+  // The task's session asks, through its own PermissionRequest hook.
+  const h = entry('PermissionRequest', 'asked');
+  const asked = spawnSync(h.argv[0], h.argv.slice(1), { cwd: s.root, encoding: 'utf8', env: { ...s.env, LEADING_TASK: task },
+    input: JSON.stringify({ hook_event_name: 'PermissionRequest', session_id: opened.sessionId, cwd: s.root, tool_name: 'Bash',
+      tool_input: { command: 'npm publish --tag `cat next-tag`', description: 'Publish the package' } }) });
+  assert.strictEqual(asked.status, 0, `the PermissionRequest hook ended with ${asked.status}: ${asked.stderr}`);
+  assert.strictEqual(asked.stdout, '', 'it answers nothing, so that the prompt stays');
+  // It has stood 40 seconds, and the session's conversation came before it.
+  const conversation = path.join(s.env.CLAUDE_CONFIG_DIR, 'projects', s.root.replace(/[^a-zA-Z0-9]/g, '-'), `${opened.sessionId}.jsonl`);
+  fs.writeFileSync(conversation, fs.readFileSync(conversation, 'utf8').trim().split('\n')
+    .map((l) => JSON.stringify({ ...JSON.parse(l), timestamp: new Date(Date.now() - minute).toISOString() })).join('\n') + '\n');
+  const file = path.join(runner, 'asks', `${opened.sessionId}.json`);
+  fs.writeFileSync(file, JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8')).map((a) => ({ ...a, at: Date.now() - 40000 }))));
+  const r = await runWatch({ root: s.root, env: s.env }, 'lead-a', { event: 'SessionStart' });
   assert.strictEqual(r.code, 2, said(r));
   assert.match(r.err, /0003-quantity/, said(r));
-  assert.match(r.err, /`npm publish --tag next`/, said(r));
+  assert.ok(r.err.includes('`` npm publish --tag `cat next-tag` ``'), `the command, whole: ${said(r)}`);
   assert.match(r.err, /Publish the package/, said(r));
   assert.match(r.err, /claude attach 0003-quantity/, said(r));
   assert.match(r.err, /Nothing you send that session gets past the prompt, so tell the person first/, said(r));

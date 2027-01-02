@@ -78,9 +78,16 @@ export function currentAsks(root, session, dir = null) {
   return open.filter((a) => !tookUpSince(session, a.at + 1));
 }
 
-// In words, what one ask is for: "to run `npm publish` (it says: Publish the package)".
+// Text as inline code, with a fence longer than any run of backticks in it, so that one in a command doesn't end it.
+const code = (t) => {
+  const fence = '`'.repeat(Math.max(0, ...(t.match(/`+/g) || []).map((r) => r.length)) + 1);
+  const pad = fence.length > 1 ? ' ' : '';
+  return `${fence}${pad}${t}${pad}${fence}`;
+};
+
+// In words, what one ask is for: "to run `npm publish` (it says this is to publish the package)".
 export function askWords(a) {
-  const what = a.command ? `to run \`${oneLine(cut(a.command, show))}\``
+  const what = a.command ? `to run ${code(oneLine(cut(a.command, show)))}`
     : `to use ${a.tool}${a.target ? ` on ${oneLine(cut(a.target, show))}` : ''}`;
   return `${what}${a.purpose ? ` (it says this is to ${oneLine(cut(a.purpose, show)).replace(/^to /i, '')})` : ''}`;
 }
