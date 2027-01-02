@@ -15,11 +15,12 @@ export const claude = () => process.env.RUNNER_CLAUDE || 'claude';
 export const standIn = () => Boolean(process.env.RUNNER_CLAUDE);
 
 // The sessions Claude Code knows of that were started at or under `root`, running or not.
-// Gives { list, error, standIn }. Each session is { name, id, sessionId, cwd, pid, running, began, state, status, kind, startedAt }.
+// Gives { list, error, standIn }. Each session is { name, id, sessionId, cwd, pid, running, began, state, status, waitingFor, kind, startedAt }.
 // `running` means it is alive: it has a process, or Claude Code says it is working or blocked (one
 // run by Claude Code's daemon can have no pid). `state` (working, blocked, done, stopped, failed) and
-// `status` (busy, idle) are Claude Code's own words, or null; a running session can be idle or
-// waiting for an answer. `began` says whether it took up its task, by `began` below: true, false,
+// `status` (busy, idle, waiting) are Claude Code's own words, or null; a running session can be idle or
+// waiting for an answer. `waitingFor` is Claude Code's word for what a waiting one waits at, as
+// "permission prompt", "sandbox request" or "input needed", or null. `began` says whether it took up its task, by `began` below: true, false,
 // or null when it can't be told. On failure the list is empty and `error` says why.
 // It waits at most 1.5 seconds, so that status keeps within its 2; Claude Code answers in a fraction of that.
 const wait = 1500;
@@ -53,6 +54,7 @@ export function listSessions(root) {
           began: s.kind === 'background' ? began(s) : null,
           state: s.state ?? null,
           status: s.status ?? null,
+          waitingFor: typeof s.waitingFor === 'string' ? oneLine(s.waitingFor, 80) : null,
           kind: s.kind ?? null,
           startedAt: typeof s.startedAt === 'number' ? s.startedAt : null,
         }));

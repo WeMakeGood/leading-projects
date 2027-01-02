@@ -1,12 +1,17 @@
 // The plugin's hooks. Outside a project, one with no system.json, they do nothing.
 //   place   gives a session, and each subagent it starts, its place in the project
 //   git     asks the person before a push, refuses one in a task's session, and refuses a branch folder outside the project
+//   asked   in a task's session, writes down what a prompt asks, and answers nothing, so that the prompt stays
+//   watch   in a lead's session, waits in the background, and wakes it when a task's session waits at a prompt
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { findRoot } from '../runner/runner.mjs';
 import { readPages, findTask } from '../runner/pages.mjs';
+import { listSessions, sessionOf } from '../runner/sessions.mjs';
+import { runnerDir, recordAsk, currentAsks, leadOf, tellLead } from '../runner/waits.mjs';
 import { readCommand, base } from './shell-words.mjs';
 
 const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -124,24 +129,156 @@ export function git(command, cwd, root, task) {
   return null;
 }
 
+// ---- The watch ----
+
+// How often the watch looks, and how long a prompt has to stand before it counts, so that one the person
+// is answering just then isn't told. LEADING_WATCH_EVERY, in milliseconds, is for the tests.
+const every = Number(process.env.LEADING_WATCH_EVERY) || 15000;
+export const stands = 30000;
+
+// A process's parent and command line, from ps, or null when it isn't there or ps can't say.
+function processOf(pid) {
+  const r = spawnSync('ps', ['-o', 'ppid=,args=', '-p', String(pid)], { encoding: 'utf8' });
+  const m = r.status === 0 && (r.stdout || '').trim().match(/^(\d+)\s+([\s\S]*)$/);
+  return m ? { pid, ppid: Number(m[1]), args: m[2] } : null;
+}
+const shells = new Set(['sh', 'bash', 'zsh', 'dash', 'fish']);
+// The session's own process: the hook's parent, or above a shell that ran the hook; and the program that
+// opened it, its parent. Null when ps can't say.
+function sessionProcess() {
+  let p = processOf(process.ppid);
+  for (let i = 0; p && i < 3 && shells.has(base(p.args.split(/\s+/)[0]).replace(/^-/, '')); i++) p = processOf(p.ppid);
+  return p;
+}
+// A one-off run, claude -p, doesn't end while the watch runs, so it has none. Its command line tells it;
+// Claude Code's entry point and its list of sessions don't. A program driving Claude Code through its SDK is
+// left out too.
+export const oneOff = (args) => /(^|\s)(-p|--print)(?=\s|=|$)/.test(args) || /^sdk-/.test(process.env.CLAUDE_CODE_ENTRYPOINT || '');
+
+// Whether this session is a lead, by its agent: the one the project's settings name, or one called lead.
+function isLead(root, input) {
+  const agent = input.agent_type || process.env.CLAUDE_CODE_AGENT || '';
+  const named = ['settings.json', 'settings.local.json'].map((f) => {
+    try { return JSON.parse(fs.readFileSync(path.join(root, '.claude', f), 'utf8'))?.agent; } catch { return null; }
+  }).filter(Boolean);
+  return Boolean(agent) && (named.includes(agent) || /(^|:)lead$/.test(agent));
+}
+
+const readJson = (file, otherwise) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return otherwise; } };
+const writeJson = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value)); };
+const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+// Waits in the lead's session, and gives what to tell it when a task's session waits at a prompt, or null when
+// it ends without: in a session where it has nothing to do, when a newer watch of the same session takes over,
+// or when the session or the program that opened it is gone. Each prompt is told once to each lead; what was
+// told is kept, so that the next watch, set when the woken turn ends, doesn't tell it again.
+export async function watch(root, input) {
+  if (process.env.LEADING_TASK || !input?.session_id) return null;
+  const session = sessionProcess();
+  if (!session || oneOff(session.args)) return null;
+  const opener = session.ppid;
+  const parent = process.ppid;
+  const dir = runnerDir(root);
+  const me = input.session_id;
+  // One watch for each session: a newer one takes over, and an older one that sees that ends.
+  const mine = path.join(dir, `watch-${session.pid}`);
+  const token = `${process.pid}-${crypto.randomUUID()}`;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(mine, token);
+  const stateFile = path.join(dir, 'told', `${String(me).replace(/[^\w-]/g, '_')}.json`);
+  const lead = isLead(root, input);
+  for (;;) {
+    let current;
+    try { current = fs.readFileSync(mine, 'utf8'); } catch { current = null; }
+    if (current !== token) return null;
+    // Gone when the hook's parent has ended, or the session's process has, or has lost the program that opened it.
+    // Node gives process.ppid as it was at the start, so ps is asked each time.
+    const self = processOf(process.pid);
+    const now = processOf(session.pid);
+    if (!self || self.ppid !== parent || !now || now.ppid !== opener) return null;
+    const told = await look(root, dir, me, lead, stateFile);
+    if (told) return told;
+    await sleep(every);
+  }
+}
+
+// One look at the running tasks' sessions. Gives what to tell, or null.
+async function look(root, dir, me, lead, stateFile) {
+  const running = readPages(root).tasks.filter((t) => t.fields.status === 'running').map((t) => t.name);
+  if (!running.length) return null;
+  const { list, error } = await listSessions(root);
+  if (error) return null;
+  const state = readJson(stateFile, {});
+  const told = new Set(Array.isArray(state.told) ? state.told : []);
+  const blockedSince = state.blockedSince && typeof state.blockedSince === 'object' ? state.blockedSince : {};
+  const meListed = list.find((x) => x.sessionId === me);
+  const tell = [];
+  const now = Date.now();
+  for (const name of running) {
+    const s = sessionOf(list.filter((x) => x.kind === 'background'), name);
+    if (!s?.sessionId) continue;
+    const sid = s.sessionId;
+    if (!(s.running && s.state === 'blocked')) {
+      // It went on: what was told of it is done with, and a later wait is a new one.
+      delete blockedSince[sid];
+      for (const k of told) if (k.startsWith(`${sid}@`) || k.startsWith(`${sid}#`)) told.delete(k);
+      continue;
+    }
+    blockedSince[sid] ??= now;
+    const asks = currentAsks(root, s, dir);
+    const since = asks.length ? asks[0].at : blockedSince[sid];
+    const key = asks.length ? `${sid}@${asks.at(-1).at}` : `${sid}#${blockedSince[sid]}`;
+    if (now - since < stands || told.has(key)) continue;
+    // The lead that started the task is told; where it isn't known or no longer runs, each lead open in the project.
+    const starter = leadOf(root, name, dir);
+    const starterRuns = starter?.sessionId && list.some((x) => x.sessionId === starter.sessionId && x.running);
+    const target = starter?.sessionId === me || (!starterRuns && lead && meListed?.kind !== 'background');
+    if (!target) continue;
+    tell.push({ key, session: { ...s, task: name }, asks, since, list });
+  }
+  for (const t of tell) told.add(t.key);
+  writeJson(stateFile, { told: [...told], blockedSince });
+  return tell.length ? tellLead(tell) : null;
+}
+
+// ---- Run by Claude Code ----
+
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+  const mode = process.argv[2];
+  let root = null;
   try {
     let input = null, unread = null;
     try { input = JSON.parse(fs.readFileSync(0, 'utf8')); } catch (error) { unread = error; }
     // Input that can't be read is a failure only in a project. Outside one, the hooks do nothing.
-    const root = findRoot(process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd());
+    root = findRoot(process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd());
     if (root) {
       if (unread) throw unread;
       const event = input.hook_event_name;
       let out = null;
-      if (process.argv[2] === 'place') { const text = place(root, event, process.env.LEADING_TASK); out = text && { additionalContext: text }; }
-      if (process.argv[2] === 'git') out = git(input.tool_input?.command || '', input.cwd || root, root, process.env.LEADING_TASK);
+      if (mode === 'place') { const text = place(root, event, process.env.LEADING_TASK); out = text && { additionalContext: text }; }
+      if (mode === 'git') out = git(input.tool_input?.command || '', input.cwd || root, root, process.env.LEADING_TASK);
+      if (mode === 'asked' && process.env.LEADING_TASK) recordAsk(root, input, process.env.LEADING_TASK);
       if (out) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: event, ...out } }));
+      if (mode === 'watch') {
+        const told = await watch(root, input);
+        // Claude Code wakes the session with what a hook set with asyncRewake writes, when it ends with 2.
+        if (told) { process.stderr.write(`${told}\n`); process.exitCode = 2; }
+      }
     }
   } catch (error) {
     // Claude Code shows the message of a hook that ends with 1 as a notice, and still lets the action through.
     // One that ends with 0 it shows only in its debug log, and 2 would block.
-    console.error(`leading-projects: the ${process.argv[2]} hook failed, and let this through: ${error.message}`);
+    console.error(mode === 'watch'
+      ? `leading-projects: the watch hook failed, so a task's session that waits at a prompt isn't told here until it works again: ${error.message}`
+      : `leading-projects: the ${mode} hook failed, and let this through: ${error.message}`);
     process.exitCode = 1;
+    // A watch runs in the background, where a failure isn't shown; it wakes the lead instead, once for each fault,
+    // so that a lasting one doesn't wake it at the end of every turn.
+    if (mode === 'watch' && root) {
+      try {
+        const file = path.join(runnerDir(root), 'watch-fault');
+        if (readJson(file, null) !== error.message) { writeJson(file, error.message); process.exitCode = 2; }
+      } catch { /* it stays a failure that ends with 1 */ }
+    }
   }
 }

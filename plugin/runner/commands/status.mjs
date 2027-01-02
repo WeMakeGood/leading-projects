@@ -15,6 +15,7 @@ import { execFile } from 'node:child_process';
 import { readPages, findTask, mainBranch, normalRepo as normal, testOf } from '../pages.mjs';
 import { listSessions, sessionOf, startWould } from '../sessions.mjs';
 import { refusalText, ignoredArgs, ignoredFrom, rebuilt, keptWords } from '../task-work.mjs';
+import { runnerDir, currentAsks, waitWords, attachBy } from '../waits.mjs';
 
 const states = ['proposed', 'approved', 'running', 'merged', 'done', 'dropped'];
 const answerLines = 60;
@@ -80,6 +81,12 @@ export async function gather(root) {
   const taskNames = new Set(pages.tasks.map((t) => t.name));
   sessions.list = sessions.list.map((x) => ({ ...x, task: taskNames.has(x.name) ? x.name : null }))
     .sort((a, b) => (b.running - a.running) || a.name.localeCompare(b.name) || (b.startedAt ?? 0) - (a.startedAt ?? 0));
+  // What each session that waits asks, as its own hook wrote it down.
+  if (sessions.list.some(waits)) {
+    let dir = null;
+    try { dir = runnerDir(root); } catch { /* what it asks isn't known, and Claude Code's word for the wait is given */ }
+    for (const x of sessions.list.filter(waits)) x.asks = dir ? currentAsks(root, x, dir) : [];
+  }
   for (const r of repos) if (r.error) unreadable.push({ where: r.path, message: r.error });
 
   // Each folder under worktrees/{task}/, with the repository it belongs to and its branch.
@@ -196,7 +203,10 @@ const decisionLabel = (d) => `${d.file.startsWith('docs/research/') ? 'question'
 const decisionTitle = (d) => (d.title ? quoted(d.title) : '');
 const tasksDelivering = (f, component, capability) => f.pages.tasks.filter((t) => (t.fields.delivers || []).includes(`${component}/${capability}`));
 const tasksOf = (f, component) => f.pages.tasks.filter((t) => (t.fields.components || []).includes(component));
-const sessionWord = (s) => [s.running ? 'running' : 'stopped', s.state, s.status, s.began === false && 'never began'].filter(Boolean).join(', ');
+// A session in the background that waits for an answer, which nobody sees there.
+const waits = (s) => s.running && s.state === 'blocked' && s.kind === 'background';
+const sessionWord = (s) => (waits(s) ? ['waits for an answer', s.began === false && 'never began']
+  : [s.running ? 'running' : 'stopped', s.state, s.status, s.began === false && 'never began']).filter(Boolean).join(', ');
 const sessionLine = (f, s) => `${s.name || s.id || 'unnamed'}${s.task ? '' : ' (no task has this name)'}: ${sessionWord(s)}${s.task ? andEarlier(f, s.task) : ''}`;
 // Work whose distance from its main branch isn't known is counted as not merged, so that it is shown.
 const unmerged = (w) => w.ahead === null || w.ahead > 0 || w.uncommitted.length > 0;
@@ -235,6 +245,25 @@ function whatItLeft(f, t) {
 // What needs the person, most pressing first.
 function needs(f) {
   const out = [];
+  // First, each session that waits for an answer: nothing gets past the question but the person's answer.
+  // One that never began waits at a question Claude Code asked before it began.
+  const neverBegan = (t) => ['approved', 'running'].includes(stateOf(t)) && sessionsOf(f, t)[0]?.began === false;
+  if (!f.sessions.error) {
+    for (const s of shownSessions(f).filter((x) => waits(x) && x.began !== false)) {
+      const t = s.task && findTask(f.pages, s.task);
+      out.push(`${t ? `Task ${label(t)}: its session` : 'The session'} ${s.name || s.id}${t ? '' : ', with no task page,'} waits for an answer: ` +
+        `${waitWords(s, s.asks || [])}. Nothing sent to it gets past the question. Answer it with \`claude attach ${attachBy(s, f.sessions.list)}\``);
+    }
+    for (const t of f.pages.tasks.filter(neverBegan)) {
+      const x = sessionsOf(f, t)[0];
+      if (!x.running) continue;
+      const is = stateOf(t) === 'running' ? 'is running, but' : 'was started, but';
+      const mark = stateOf(t) === 'running' ? '' : `, and then run start ${t.name}, which marks the task running`;
+      out.push(`Task ${label(t)} ${is} its session ${t.name} (${x.id}) never began: it ${x.state === 'blocked' ? 'waits' : 'may wait'} ` +
+        `at a question Claude Code asked before it began. Answer it with \`claude attach ${x.id}\`${mark}; or settle it for every session ` +
+        `(a tool server in .mcp.json, in .claude/settings.json) and run start ${t.name}, which ${startWould(f.sessions.list, t.name)}`);
+    }
+  }
   for (const d of openDecisions(f)) out.push(`Decide ${decisionLabel(d)}${d.title ? `, ${decisionTitle(d)}` : ''} (affects ${(d.fields.affects || []).join(', ') || 'nothing named'})`);
   for (const t of f.pages.tasks.filter((t) => stateOf(t) === 'proposed')) out.push(`Approve or drop task ${label(t)}: proposed`);
   for (const it of f.pages.iterations) {
@@ -248,8 +277,7 @@ function needs(f) {
     for (const u of c.fields.unanswered || []) out.push(`Say what ${c.name}'s ${u}, not built yet, requires now`);
   }
   if (!f.sessions.error) {
-    // A start that met a question leaves the page approved, with the session waiting: it is shown too.
-    const neverBegan = (t) => stateOf(t) === 'approved' && sessionsOf(f, t)[0]?.began === false;
+    // A start that met a question leaves the page approved, with the session waiting: it is shown above.
     for (const t of f.pages.tasks.filter((t) => stateOf(t) === 'running' || neverBegan(t))) {
       const s = sessionsOf(f, t);
       const x = s[0];
@@ -258,16 +286,14 @@ function needs(f) {
       const next = startWould(f.sessions.list, t.name);
       const mark = stateOf(t) === 'running' ? '' : `, and then run start ${t.name}, which marks the task running`;
       if (x?.began === false && x.running) {
-        out.push(`Task ${label(t)} ${is} its session ${t.name} (${x.id}) never began: it ${x.state === 'blocked' ? 'waits' : 'may wait'} ` +
-          `at a question Claude Code asked before it began. Answer it with \`claude attach ${x.id}\`${mark}; or settle it for every session ` +
-          `(a tool server in .mcp.json, in .claude/settings.json) and run start ${t.name}, which ${next}`);
+        // Shown first, above.
       } else if (x?.began === false) {
         out.push(`Task ${label(t)} ${is} its session ${t.name} (${x.id}) never began, and is ${x.state || 'not running'}: ` +
           `\`claude logs ${x.id}\` may say why; put that right and run start ${t.name}, which ${next}`);
       } else if (stoppedWorking(f, t)) {
         out.push(`Task ${label(t)}: its session ${t.name} (${x.id}) has stopped working, and ${whatItLeft(f, t).words}`);
-      } else if (x?.state === 'blocked') {
-        out.push(`Task ${label(t)}: its session ${t.name} (${x.id}) waits for an answer: \`claude attach ${x.id}\` shows what it asks`);
+      } else if (x && waits(x)) {
+        // Shown first, above.
       } else if (!s.some((x) => x.running)) {
         out.push(s.length
           ? `Task ${label(t)} is running, but its session ${t.name} has stopped (${s[0].state || 'no state given'}): read what it left, or start it again to resume`

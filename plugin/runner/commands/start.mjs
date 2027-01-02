@@ -10,6 +10,7 @@ import {
   claude, sessionsOfTask, screenOf,
 } from '../task-work.mjs';
 import { tookUpSince, startWould, listSessions, runFrom } from '../sessions.mjs';
+import { recordLead } from '../waits.mjs';
 
 // What stops a task being started: that the person hasn't approved it, or its approved time is past.
 // Whatever else is worth knowing first is said, and start goes on: the lead weighs it.
@@ -103,6 +104,9 @@ async function openSession(root, task, all) {
   // Its lead is the session start is run from, which the task's session asks and reports to, by its
   // address or its name. A list that can't be read gives no name, and the address still holds.
   const { address, name } = runFrom((await listSessions(root)).list);
+  // Which session that is, for the lead's watch, which tells it when the task's session waits at a prompt.
+  // Run from a plain terminal, none is known, and each lead open in the project is told instead.
+  recordLead(root, task.name, { sessionId: process.env.CLAUDE_CODE_SESSION_ID || null, address, name });
   const at = [address && `at \`${address}\``, name && `named "${name}"`].filter(Boolean).join(', ');
   const leadIs = at ? `Your lead is the session ${at}.` : 'No lead is known: start wasn\'t run from a session whose address or name it could read.';
   const leadShort = at ? `Its lead: ${[address, name && `"${name}"`].filter(Boolean).join(', ')}.` : 'No lead is known to it.';
