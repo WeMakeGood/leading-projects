@@ -85,19 +85,52 @@ export function began(s) {
 // itself or an answer, written after it. Claude Code writes the prompt once the session takes it,
 // which one stuck at a question before it begins doesn't. A resumed copy carries the conversation
 // it was copied from, so a message alone doesn't show that it took up the prompt it was given now;
-// that the copied messages keep their old times is taken, not seen. Only the file's end is read.
+// that the copied messages keep their old times is taken, not seen. Messages are written in the order
+// of their times, so the file is read back from its end, a line at a time, until a message says: one
+// since the time is there, or the newest is older. Whatever follows the message, as the request blobs
+// Claude Code 2.1.325 writes after it (over 300 KB, with nothing more while a prompt stands), is passed over.
 export function tookUpSince(s, since) {
   const file = conversationOf(s);
   if (!file) return false;
-  const size = fs.statSync(file).size;
-  const length = Math.min(size, 1 << 18);
-  const buffer = Buffer.alloc(length);
-  const fd = fs.openSync(file, 'r');
-  try { fs.readSync(fd, buffer, 0, length, size - length); } finally { fs.closeSync(fd); }
-  return buffer.toString('utf8').split('\n').some((line) => {
+  let found = null;
+  backLines(file, (line) => {
     if (!/"type":"(user|assistant)"/.test(line)) return false;
-    try { const m = JSON.parse(line); return ['user', 'assistant'].includes(m.type) && Date.parse(m.timestamp) >= since; } catch { return false; }
+    let m;
+    try { m = JSON.parse(line); } catch { return false; }
+    if (!['user', 'assistant'].includes(m?.type)) return false;
+    const at = Date.parse(m.timestamp);
+    if (Number.isNaN(at)) return false;
+    found = at >= since;
+    return true;
   });
+  return found === true;
+}
+
+// Gives each line of the file to `stop`, the last first, until it says yes or the file's start is reached.
+// A line as long as it may be is read in chunks, and joined only once it is whole.
+function backLines(file, stop) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    let pos = fs.fstatSync(fd).size;
+    let parts = [];
+    while (pos > 0) {
+      const n = Math.min(1 << 16, pos);
+      pos -= n;
+      const chunk = Buffer.alloc(n);
+      fs.readSync(fd, chunk, 0, n, pos);
+      let end = n;
+      for (let i = n - 1; i >= 0; i--) {
+        if (chunk[i] !== 0x0a) continue;
+        const line = Buffer.concat([chunk.subarray(i + 1, end), ...parts]).toString('utf8');
+        parts = [];
+        end = i;
+        if (line && stop(line)) return;
+      }
+      parts.unshift(chunk.subarray(0, end));
+    }
+    const first = Buffer.concat(parts).toString('utf8');
+    if (first) stop(first);
+  } finally { fs.closeSync(fd); }
 }
 
 // The session's conversation file; null when there is none, undefined when it can't be looked for

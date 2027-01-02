@@ -106,11 +106,9 @@ export function leadOf(root, taskName, dir = null) {
 
 const minutes = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? 'less than a minute' : `${m} minute${m === 1 ? '' : 's'}`; };
 
-// How the person answers: by the session's name, where no other running session has it, or else by its id.
-export function attachBy(s, list = []) {
-  const same = list.filter((x) => x.running && x.name === s.name);
-  return s.name && same.length <= 1 ? s.name : (s.id || s.name);
-}
+// How the person answers: by the session's id. Claude Code's attach looks for a name among every session on the
+// computer, stopped ones and their tasks' text included, so a name can match several, and a resumed task's does.
+export const attachBy = (s) => s.id || JSON.stringify(s.name || '');
 
 // What a session waits on, in words: what it asks, or where that isn't known, Claude Code's own word for the wait.
 export function waitWords(s, asks) {
@@ -126,8 +124,8 @@ export function tellLead(waiting) {
   const one = waiting.length === 1;
   return [
     `leading-projects: ${one ? 'a session waits' : `${waiting.length} sessions wait`} for the person's answer, where nobody sees ${one ? 'it' : 'them'}.`,
-    ...waiting.map(({ session: s, asks, since, list }) => {
-      const by = attachBy(s, list);
+    ...waiting.map(({ session: s, asks, since }) => {
+      const by = attachBy(s);
       return `- ${s.name || s.id}${s.task ? ` (task ${s.task})` : ''} has waited ${minutes(Date.now() - since)}: ${waitWords(s, asks)}. ` +
         `The person answers it with \`claude attach ${by}\`.`;
     }),

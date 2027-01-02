@@ -176,7 +176,8 @@ const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 export async function watch(root, input) {
   if (process.env.LEADING_TASK || !input?.session_id) return null;
   const session = sessionProcess();
-  if (!session || oneOff(session.args)) return null;
+  // A session that has already ended leaves the hook under process 1, which never goes, so there is nothing to watch.
+  if (!session || session.pid <= 1 || oneOff(session.args)) return null;
   const opener = session.ppid;
   const parent = process.ppid;
   const dir = runnerDir(root);
@@ -246,7 +247,7 @@ async function look(root, dir, me, lead, stateFile) {
     const starterRuns = starter?.sessionId && list.some((x) => x.sessionId === starter.sessionId && x.running);
     const target = starter?.sessionId === me || (!starterRuns && lead && meListed?.kind !== 'background');
     if (!target) continue;
-    tell.push({ key, session: { ...s, task: name }, asks, since, list });
+    tell.push({ key, session: { ...s, task: name }, asks, since });
   }
   for (const t of tell) told.add(t.key);
   writeJson(stateFile, { told: [...told], blockedSince });

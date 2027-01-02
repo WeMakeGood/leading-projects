@@ -76,7 +76,7 @@ The lead runs these for you. They also work in any session's shell in the projec
 
 The plugin's hooks ask you before a push from your own session, and refuse one from a task's or research session, where nobody would see the question. They also refuse a branch folder made outside the project, where its work would be lost sight of. How you test, version and deploy is your project's own.
 
-A task's or research session can still stop at a permission prompt, where nobody sees it and no message gets past it. Within a minute or two the lead that started it is told, even while it is idle: which session waits, what it asks, and that you answer it with `claude attach {name}`. The prompt is yours to decide. Each prompt is told once, and where that lead has been closed, each lead open in the project is told. `project status` shows a session that waits first of all. A lead doesn't watch while it is woken for one: a second session that starts to wait meanwhile is told when that turn ends.
+A task's or research session can still stop at a permission prompt, where nobody sees it and no message gets past it. Within a minute or two the lead that started it is told, even while it is idle: which session waits, what it asks, and that you answer it with `claude attach {id}`, with the session's id, which the message gives. The prompt is yours to decide. Each prompt is told once, and where that lead has been closed, each lead open in the project is told. `project status` shows a session that waits first of all. A lead doesn't watch while it is woken for one: a second session that starts to wait meanwhile is told when that turn ends.
 
 ## Update
 

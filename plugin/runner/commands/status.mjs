@@ -252,7 +252,7 @@ function needs(f) {
     for (const s of shownSessions(f).filter((x) => waits(x) && x.began !== false)) {
       const t = s.task && findTask(f.pages, s.task);
       out.push(`${t ? `Task ${label(t)}: its session` : 'The session'} ${s.name || s.id}${t ? '' : ', with no task page,'} waits for an answer: ` +
-        `${waitWords(s, s.asks || [])}. Nothing sent to it gets past the question. Answer it with \`claude attach ${attachBy(s, f.sessions.list)}\``);
+        `${waitWords(s, s.asks || [])}. Nothing sent to it gets past the question. Answer it with \`claude attach ${attachBy(s)}\``);
     }
     for (const t of f.pages.tasks.filter(neverBegan)) {
       const x = sessionsOf(f, t)[0];

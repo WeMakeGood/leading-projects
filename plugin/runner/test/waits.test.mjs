@@ -99,7 +99,9 @@ test('the hooks, as hooks.json has them: a task\'s session stopped at a prompt w
   const s = system();
   Object.assign(s.env, { STANDIN_BEGIN: 'prompt', CLAUDE_CODE_SESSION_ID: 'lead-a', CLAUDE_PROJECT_DIR: s.root, LEADING_WATCH_EVERY: '100' });
   const started = s.run('start', '3');
-  assert.strictEqual(started.code, 0, started.err);
+  assert.strictEqual(started.code, 0, `start, with its session at a prompt within its 15 seconds: ${started.err}`);
+  assert.match(started.out, /Opened task 0003-quantity's session, \S+, and saw it take up its task/, started.out);
+  assert.match(s.page(`tasks/${task}.md`), /^status: running$/m, 'the task is marked running');
   const [opened] = s.sessions();
   assert.strictEqual(opened.state, 'blocked', JSON.stringify(opened));
   const runner = path.join(git(s.root, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'runner');
@@ -121,7 +123,7 @@ test('the hooks, as hooks.json has them: a task\'s session stopped at a prompt w
   assert.match(r.err, /0003-quantity/, said(r));
   assert.ok(r.err.includes('`` npm publish --tag `cat next-tag` ``'), `the command, whole: ${said(r)}`);
   assert.match(r.err, /Publish the package/, said(r));
-  assert.match(r.err, /claude attach 0003-quantity/, said(r));
+  assert.ok(r.err.includes(`\`claude attach ${opened.id}\``), `by its id: ${said(r)}`);
   assert.match(r.err, /Nothing you send that session gets past the prompt, so tell the person first/, said(r));
 });
 
@@ -172,7 +174,7 @@ test('a wait whose question wasn\'t written down is told in Claude Code\'s own w
   const r = await runWatch(p, 'lead-a');
   assert.strictEqual(r.code, 2, said(r));
   assert.match(r.err, /sandbox request/, said(r));
-  assert.match(r.err, /claude attach 0003-quantity/, said(r));
+  assert.match(r.err, /`claude attach t0000003`/, said(r));
 });
 
 test('only the lead that started the task is told while it runs; once it is gone, each lead open in the project is, and no other session', async () => {
@@ -234,6 +236,9 @@ const w = spawn(cmd, args, { stdio: ['pipe', 'ignore', 'ignore'] });
 w.stdin.end(process.argv[2]);
 console.log(w.pid);
 setInterval(() => {}, 1000);`;
+// Every watch a test starts is stopped at the end, also when the test fails before it ends.
+const started = new Set();
+test.after(() => { for (const pid of started) { try { process.kill(pid, 'SIGKILL'); } catch { /* ended */ } } });
 const alive = (pid) => { assert.ok(pid > 0, `no pid: ${pid}`); try { process.kill(pid, 0); return true; } catch { return false; } };
 const waitFor = async (check, ms) => { const until = Date.now() + ms; while (Date.now() < until) { if (check()) return true; await new Promise((r) => setTimeout(r, 50)); } return check(); };
 // Starts a stand-in session, directly or under a program that opened it; gives the pids of each.
@@ -246,6 +251,7 @@ function session(p, { opener = false } = {}) {
   let out = '';
   child.stdout.on('data', (d) => { out += d; });
   const lines = () => out.split('\n').filter((l) => /^\d+$/.test(l.trim())).map(Number);
+  child.stdout.on('data', () => { for (const pid of lines()) started.add(pid); });
   return { child, pids: async () => { assert.ok(await waitFor(() => lines().length >= (opener ? 2 : 1), 3000), `the stand-in session printed ${JSON.stringify(out)}`); return lines(); } };
 }
 
@@ -272,6 +278,22 @@ test('a watch ends when its session is gone, and when the program that opened th
   } finally { try { process.kill(sessionB, 'SIGKILL'); } catch { /* gone */ } }
 });
 
+test('a watch whose session has already ended when it starts ends at once', async () => {
+  const p = project();
+  p.list([taskSession('working'), leadSession('lead-a', 'Lead A')]);
+  const h = entry('Stop', 'watch');
+  const input = JSON.stringify({ hook_event_name: 'Stop', session_id: 'lead-a', cwd: p.root, agent_type: 'leading-projects:lead' });
+  // A session that starts the watch and ends at once, before the watch has looked.
+  const gone = spawnSync(process.execPath, ['-e', `const [c, ...a] = JSON.parse(process.argv[1]);
+const w = require('child_process').spawn(c, a, { stdio: ['pipe', 'ignore', 'ignore'], detached: true });
+w.stdin.end(process.argv[2]); w.unref(); console.log(w.pid); process.exit(0);`, '--', JSON.stringify(h.argv), input], { cwd: p.root, env: p.env, encoding: 'utf8' });
+  const pid = Number(gone.stdout.trim());
+  started.add(pid);
+  assert.ok(await waitFor(() => !alive(pid), 1500), 'the watch is still running, with no session above it');
+  const left = fs.existsSync(p.runner) ? fs.readdirSync(p.runner).filter((f) => f.startsWith('watch-')) : [];
+  assert.deepStrictEqual(left, [], 'and left no file');
+});
+
 test('there is one watch for each session: a newer one takes over, and the older ends', async () => {
   const p = project();
   p.list([taskSession('working'), leadSession('lead-a', 'Lead A')]);
@@ -290,6 +312,7 @@ start(); setTimeout(start, 600); setInterval(() => {}, 1000);`;
     const lines = () => out.split('\n').filter((l) => /^\d+$/.test(l.trim())).map(Number);
     assert.ok(await waitFor(() => lines().length >= 2, 3000), `both watches started: ${JSON.stringify(out)}`);
     const [older, newer] = lines();
+    started.add(older); started.add(newer);
     assert.ok(older > 0 && newer > 0);
     assert.ok(await waitFor(() => !alive(older), 2000), 'the older one ended');
     await new Promise((r) => setTimeout(r, 400));
@@ -313,8 +336,8 @@ test('status puts a session that waits first under "Needs you", with what it ask
   assert.strictEqual(r.status, 0, r.stderr);
   const needs = r.stdout.split('\n\n').find((b) => b.startsWith('Needs you')).split('\n').slice(1);
   const shown = `Needs you, as status gave it:\n${needs.join('\n')}`;
-  assert.match(needs[0], /^- Task 3\. .*its session 0003-quantity waits for an answer: it asks to run `npm publish` \(it says this is to Publish the package\)\. Nothing sent to it gets past the question\. Answer it with `claude attach 0003-quantity`$/, shown);
-  assert.match(needs[1], /^- The session Check the docs, with no task page, waits for an answer: .*input needed.*`claude attach Check the docs`$/, shown);
+  assert.match(needs[0], /^- Task 3\. .*its session 0003-quantity waits for an answer: it asks to run `npm publish` \(it says this is to Publish the package\)\. Nothing sent to it gets past the question\. Answer it with `claude attach t0000003`$/, shown);
+  assert.match(needs[1], /^- The session Check the docs, with no task page, waits for an answer: .*input needed.*`claude attach h0000009`$/, shown);
   assert.match(needs[2], /^- Task 2\. .*never began: it waits at a question Claude Code asked before it began\. Answer it with `claude attach g0000002`/, shown);
   assert.match(needs[3], /^- (Decide|Approve)/, shown);
   const sessions = r.stdout.split('\n\n').find((b) => b.startsWith('Sessions:'));
