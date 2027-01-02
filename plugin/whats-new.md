@@ -1,5 +1,12 @@
 # What is new in leading-projects
 
+## Not released yet
+
+- **A task's or research session that waits at a prompt is seen.** Within a minute or two, the lead that started the task is told, also when it is idle: which session waits, what it asks, such as the command, and that you answer it with `claude attach {name}`. The prompt stays for you to decide. Before, the session waited unseen until someone looked, since a session tells its lead only when its turn ends. Each prompt is told once, and one answered within half a minute isn't told. Where the lead that started the task is gone, each lead open in the project is told.
+- **`project status` puts a session that waits first under "Needs you",** with what it asks and how to answer: one at a prompt, a background session with no task page, and one that stopped at a question before it began. Its list of sessions says that it waits for an answer.
+- A task's and a research session are told not to try a refused command again in another form, which after a few refusals stops the session at a question, and to tell the lead what they need instead. A project with agents of its own, in `.claude/agents/`, keeps their text; the rest works for it all the same.
+- Known limit: while the lead is in the turn it was woken for, a second session that starts to wait is told only when that turn ends.
+
 ## 0.6.4
 
 A project set up with 0.6.0 or later goes on working without a change. Start a new session in its folder after updating.
